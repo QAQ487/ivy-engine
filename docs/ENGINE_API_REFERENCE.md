@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (199 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (201 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -328,6 +328,30 @@ Vendor header `WICTextureLoader11.h` is omitted.
 **Types:** WavChunks, FormatCopy
 - `inline std::uint32_t ReadU32LE(const std::uint8_t* p) { return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) | (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);`
 - `inline bool TagEquals(const std::uint8_t* p, const char* tag) { return p[0] == static_cast<std::uint8_t>(tag[0]) && p[1] == static_cast<std::uint8_t>(tag[1]) && p[2] == static_cast<std::uint8_t>(tag[2]) && p[3] == static_cast<std::uint8_t>(tag[3]);`
+
+### `engine/cloth/cloth_goal_net.h`
+**Types:** GoalNetDesc
+- `GoalNetDesc SanitizeGoalNetDesc(const GoalNetDesc& desc);`
+- `bool BuildGoalNet(const GoalNetDesc& desc, Cloth& out);`
+
+### `engine/cloth/cloth_sim.h`
+**Types:** Vec3, Spring, Params, Sphere, Placement, Cloth, StepStats, Bounds
+**Enums:** SpringKind
+- `inline float Length(Vec3 a) { return std::sqrt(Dot(a, a));`
+- `inline bool IsFinite(Vec3 a) { return std::isfinite(a.x) && std::isfinite(a.y) && std::isfinite(a.z);`
+- `Params SanitizeParams(const Params& params);`
+- `size_t ParticleCount() const { return position.size();`
+- `bool Finalize(Cloth& cloth);`
+- `Vec3 PlacePoint(const Placement& placement, Vec3 local);`
+- `void ApplyPlacement(Cloth& cloth, const Placement& placement, bool teleport);`
+- `void ResetToPlacement(Cloth& cloth, const Placement& placement);`
+- `float EffectiveStiffness(const Cloth& cloth, const Spring& spring, float requested, float h);`
+- `float EffectiveDamping(const Cloth& cloth, const Spring& spring, float requested, float h);`
+- `StepStats Step(Cloth& cloth, const Params& params, float dt, Sphere* spheres, int sphereCount);`
+- `Vec3 ParticleVelocity(const Cloth& cloth, size_t i);`
+- `Vec3 ClothMomentum(const Cloth& cloth);`
+- `void ComputeNormals(const Cloth& cloth, std::vector<Vec3>& out);`
+- `Bounds ComputeBounds(const Cloth& cloth);`
 
 ### `engine/core/builtin_assets.h`
 **Types:** Asset, TextureEntry

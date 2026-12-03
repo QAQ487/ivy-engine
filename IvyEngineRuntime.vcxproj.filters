@@ -7,6 +7,9 @@
     <Filter Include="engine\save">
       <UniqueIdentifier>{facd360b-8714-41e7-aa2e-864693fcf26e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="engine\cloth">
+      <UniqueIdentifier>{ae54ecc6-6e7b-4bde-9d2d-2325968254c9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="engine\terrain">
       <UniqueIdentifier>{e472ac4e-5ffd-4f27-9b13-8d70001be0b7}</UniqueIdentifier>
     </Filter>
@@ -369,6 +372,12 @@
     <ClInclude Include="engine\terrain\terrain_splat.h">
       <Filter>engine\terrain</Filter>
     </ClInclude>
+    <ClInclude Include="engine\cloth\cloth_sim.h">
+      <Filter>engine\cloth</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\cloth\cloth_goal_net.h">
+      <Filter>engine\cloth</Filter>
+    </ClInclude>
     <ClInclude Include="engine\save\save_system.h">
       <Filter>engine\save</Filter>
     </ClInclude>
@@ -515,6 +524,12 @@
     </ClCompile>
     <ClCompile Include="engine\terrain\terrain_splat.cpp">
       <Filter>engine\terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_sim.cpp">
+      <Filter>engine\cloth</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_goal_net.cpp">
+      <Filter>engine\cloth</Filter>
     </ClCompile>
     <ClCompile Include="engine\save\save_system.cpp">
       <Filter>engine\save</Filter>

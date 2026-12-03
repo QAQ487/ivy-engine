@@ -77,6 +77,7 @@ Linux-runnable checks (use what matches the change; none of these is a Windows p
 | Input actions / key names | `tests/input_actions_test.cpp`; key table sync: `python3 tools/runtime_bridge_keyboard_keys_check.py` |
 | Save data / host text buffers | `tests/save_store_test.cpp` (real files in a temp dir), `tests/host_text_test.cpp` |
 | Terrain | `tests/terrain_{heightmap,draw_plan,settings,collision,brush,splat}_test.cpp`; demo assets in sync: `python3 tools/gen_terrain_demo.py --check` |
+| Cloth | `tests/cloth_sim_test.cpp`; net texture in sync: `python3 tools/gen_goal_net_texture.py --check` |
 | Other unit tests | `tests/*_test.cpp` (single-file `g++ -std=c++20 -I.` builds; see each file header) |
 
 Windows-only harnesses: `tools/run_*.cmd`, `tools/run_*.ps1` (2D regression, collider components, content reload, scene hot-load, play-scene switch, bridge acceptance).
@@ -95,6 +96,7 @@ Windows-only harnesses: `tools/run_*.cmd`, `tools/run_*.ps1` (2D regression, col
 | `engine/ui/`, `engine/input/`, `engine/audio/` | Canvas UI, keyboard/mouse/XInput + input actions (`input_actions` pure, `input_action_system`, shared `key_names.h`), XAudio2 |
 | `engine/save/` | Save slots: `save_store` (pure, Linux-tested), `save_system` (Windows folder + `MoveFileExW`) |
 | `engine/terrain/` | Terrain (ADR 0011): `terrain_heightmap` (`.r16`, height / normal queries, chunk bounds, chunk LOD), `terrain_draw_plan` (chunk mesh + skirts, per-pass cull / LOD grouping), `terrain_settings` (component JSON), `terrain_collision` (raycast, sphere / capsule / point contacts), `terrain_brush` (sculpt brushes, rect copy / paste for undo), `terrain_splat` (`.splat` layer weights, paint brush) — all pure, Linux-tested; `terrain_renderer` (D3D11). Component: `engine/ecs/terrain_component`; collider: `TerrainCollider` in `engine/physics/collider/collider.h` |
+| `engine/cloth/` | Cloth (ADR 0012, step 1: pure logic only, no component yet): `cloth_sim` (mass-spring particles, Verlet substeps, stability clamp, Provot stretch limit, ball–triangle contacts that conserve momentum, ground, placement), `cloth_goal_net` (goal net builder: roof + back sheet, side panels, pins, area masses, per-panel UVs) — Linux-tested |
 | `engine/testing/` | Debug runtime test bridge |
 | `src/app/` | `main.cpp` (WinMain, loop, debug hotkeys), `scene/game_scene.cpp`, cameras (scene/debug/third/first person, director), fades/transitions |
 | `resources/` | Read-only engine defaults (shaders, fonts, branding, primitives, skybox/IBL), mirrored beside the exe |
