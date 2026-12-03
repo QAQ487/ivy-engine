@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (206 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (207 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -328,6 +328,12 @@ Vendor header `WICTextureLoader11.h` is omitted.
 **Types:** WavChunks, FormatCopy
 - `inline std::uint32_t ReadU32LE(const std::uint8_t* p) { return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) | (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);`
 - `inline bool TagEquals(const std::uint8_t* p, const char* tag) { return p[0] == static_cast<std::uint8_t>(tag[0]) && p[1] == static_cast<std::uint8_t>(tag[1]) && p[2] == static_cast<std::uint8_t>(tag[2]) && p[3] == static_cast<std::uint8_t>(tag[3]);`
+
+### `engine/cloth/cloth_ball.h`
+**Types:** BallBody, BallUpdate
+- `Sphere MakeBallSphere(const BallBody& ball, float dt);`
+- `bool BallNearCloth(const Bounds& clothBounds, const BallBody& ball, float dt, float margin);`
+- `BallUpdate BallAfterStep(const BallBody& ball, const Sphere& sphere);`
 
 ### `engine/cloth/cloth_goal_net.h`
 **Types:** GoalNetDesc

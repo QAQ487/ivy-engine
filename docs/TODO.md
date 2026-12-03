@@ -114,7 +114,8 @@
 - [ ] **步驟 2：睇到個網**（source 已做，等 Windows 驗收）：`Cloth` component（JSON、inspector、undo、Add Component）＋ `cloth_renderer`（dynamic VB 每 frame 上傳、雙面、`PixelShaderCloth` alpha clip、CSM 投影用 `PixelShaderClothShadow`）＋ testbed `scene_cloth_goal_demo.json`。純邏輯 `cloth_settings`（JSON／clamp）同 `cloth_instance`（Edit 靜止跟物件、Play 由靜止開始模擬、Stop 還原、改網重建）有 Linux test；renderer／component／inspector 只做咗 mingw syntax check。
   - 待 Windows 確認：網睇到、兩面都有光、洞透明、影有洞；Play 時下垂同隨風擺、Stop 還原；inspector 改 Cell 即時重建、Undo 正常；龍門框 primitive Cylinder 尺寸（假設直徑 1、高 1、中心喺原點）啱唔啱；每 frame 模擬時間。
   - 已知：只有 Standard 光照（PBR／Toon 場景都用 Standard）。
-- [ ] **步驟 3：同個波互動**：用 tag／物件名揀 sphere collider，抽返 physics 嗰 frame 嘅位移再交俾 cloth sweep，寫返位置同速度；調參數（彈返、下垂）。
+- [ ] **步驟 3：同個波互動**（source 已做，等 Windows 驗收）：`collideBalls`／`ballTag`；`ClothSystem_Update` 喺 physics 之後收集 active、非 trigger `SphereCollider`＋dynamic `Rigidbody` component 嘅物件，用 `cloth_ball`（純邏輯）由 `center - velocity·dt` sweep 到 `center`，有接觸先寫返位置同速度。修咗一個能量 bug：個波夾喺地面同網底 pin 住嗰行之間，contact 嘅位置修正會變成速度（試過射出 24 m/s）；而家 contact 唔可以令個波快過佢入嚟嘅速度（＋1 m/s）。彈返：18／30 m/s 射低波最多約 22%（6.5 m/s），平均約 3 m/s。試過 internal damping、阻尼、硬度、空氣阻力，對彈返幾乎冇影響，冇加。Testbed `scene_cloth_goal_demo.json` 開咗 3D physics，`SampleShootBallScript`（Debug 編入）每 3 秒射一球。Linux：`tests/cloth_ball_test.cpp`。
+  - 待 Windows 確認：波入網網會唔會鼓起、接住、跌落網底；波有冇穿網；柱有冇擋波；每 frame 時間（波喺網附近先多咗 sweep）。
 - [ ] **步驟 4：Script API**：`ScriptApi_ClothReset`（v54），標題畫面 loop 用。
 
 ## AI 系統套件（source audit：引擎內全部 missing）

@@ -570,6 +570,9 @@
     <ClInclude Include="engine\cloth\cloth_instance.h">
       <Filter>engine\cloth</Filter>
     </ClInclude>
+    <ClInclude Include="engine\cloth\cloth_ball.h">
+      <Filter>engine\cloth</Filter>
+    </ClInclude>
     <ClInclude Include="engine\cloth\cloth_renderer.h">
       <Filter>engine\cloth</Filter>
     </ClInclude>
@@ -768,6 +771,9 @@
       <Filter>engine\cloth</Filter>
     </ClCompile>
     <ClCompile Include="engine\cloth\cloth_instance.cpp">
+      <Filter>engine\cloth</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_ball.cpp">
       <Filter>engine\cloth</Filter>
     </ClCompile>
     <ClCompile Include="engine\cloth\cloth_renderer.cpp">
@@ -1485,6 +1491,8 @@
     <ClCompile Include="samples\scripts\SampleParticleEmitterScript.cpp" />
     <ClInclude Include="samples\scripts\SampleSpinScript.h" />
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleShootBallScript.h" />
+    <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" />
     <ClCompile Include="samples\scripts\SampleSaveScript.cpp" />
     <ClInclude Include="samples\scripts\SampleRebindScript.h" />

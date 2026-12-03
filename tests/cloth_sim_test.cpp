@@ -226,11 +226,18 @@ static void TestSphereMomentumConserved() {
     ball.velocity = {0.0f, 0.0f, 20.0f};
     const Vec3 before = ball.velocity * (1.0f / ball.invMass);
 
+    // The impact (the ball slowing down): momentum is exchanged exactly.
     int contacts = 0;
-    for (int i = 0; i < 30; ++i) contacts += Step(c, p, kDt, &ball, 1).sphereContacts;
+    for (int i = 0; i < 4; ++i) contacts += Step(c, p, kDt, &ball, 1).sphereContacts;
     Expect(contacts > 0, "ball hits the sheet");
     const Vec3 after = ClothMomentum(c) + ball.velocity * (1.0f / ball.invMass);
     Expect(NearVec(before, after, 1e-3f * Length(before)), "ball + cloth momentum conserved");
+    // Afterwards the free sheet wraps the ball; contacts never speed it up (push cap).
+    for (int i = 0; i < 26; ++i) {
+        const float speed = Length(ball.velocity);
+        Step(c, p, kDt, &ball, 1);
+        Expect(Length(ball.velocity) <= std::max(speed, kSpherePushSpeed) + 1e-3f, "contacts never speed the ball up");
+    }
     Expect(ball.velocity.z < 20.0f, "the sheet slows the ball");
     Expect(ClothMomentum(c).z > 0.0f, "the ball pushes the sheet forward");
     // No external forces and dissipative contacts: kinetic energy cannot grow.

@@ -1367,8 +1367,29 @@ void DrawCloth(GameObject* n, ClothComponent* cc, bool& dirty) {
             { ICON_FA_CLOUD, "Shadows", &cs.castShadows },
             { ICON_FA_MAP, "Ground", &cs.ground, nullptr },
             { ICON_FA_THUMBTACK, "Pin Back", &cs.net.pinBackTop, nullptr },
+            { ICON_FA_FUTBOL, "Balls (sphere collider + dynamic Rigidbody)", &cs.collideBalls, nullptr },
         };
         Mark(insp::ToggleRow(toggles, IM_ARRAYSIZE(toggles)), dirty);
+        if (cs.collideBalls) {
+            TagRegistry& tags = TagRegistry::Instance();
+            const bool any = cs.ballTag == cloth::kAnyBallTag || !tags.IsValid(cs.ballTag);
+            insp::PropRow r(ICON_FA_TAG, "Ball Tag", "Only balls with this tag hit the net");
+            if (ImGui::BeginCombo("##v", any ? "Any" : tags.GetName(cs.ballTag))) {
+                if (ImGui::Selectable("Any", any)) {
+                    cs.ballTag = cloth::kAnyBallTag;
+                    dirty = true;
+                }
+                for (int i = 0; i < tags.GetCount(); ++i) {
+                    ImGui::PushID(i);
+                    if (ImGui::Selectable(tags.GetName(i), !any && cs.ballTag == i)) {
+                        cs.ballTag = i;
+                        dirty = true;
+                    }
+                    ImGui::PopID();
+                }
+                ImGui::EndCombo();
+            }
+        }
     }
     cs = cloth::SanitizeSettings(cs);
     s.EndEdit();

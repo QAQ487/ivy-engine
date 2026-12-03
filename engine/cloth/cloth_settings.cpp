@@ -81,6 +81,7 @@ Settings SanitizeSettings(const Settings& in) {
     s.colorG = Clamp(in.colorG, 0.0f, 1.0f, d.colorG);
     s.colorB = Clamp(in.colorB, 0.0f, 1.0f, d.colorB);
     s.roughness = Clamp(in.roughness, 0.0f, 1.0f, d.roughness);
+    s.ballTag = std::min(std::max(in.ballTag, kAnyBallTag), kMaxBallTag);
     return s;
 }
 
@@ -128,6 +129,8 @@ nlohmann::json SettingsToJson(const Settings& s) {
     j["stretchIterations"] = s.stretchIterations;
     j["substeps"] = s.substeps;
     j["ground"] = s.ground;
+    j["collideBalls"] = s.collideBalls;
+    j["ballTag"] = s.ballTag;
     j["texture"] = s.texture;
     j["uvTileSize"] = s.net.uvTileSize;
     j["alphaCutoff"] = s.alphaCutoff;
@@ -166,6 +169,8 @@ Settings SettingsFromJson(const nlohmann::json& j) {
     s.stretchIterations = ReadInt(j, "stretchIterations", s.stretchIterations);
     s.substeps = ReadInt(j, "substeps", s.substeps);
     s.ground = ReadBool(j, "ground", s.ground);
+    s.collideBalls = ReadBool(j, "collideBalls", s.collideBalls);
+    s.ballTag = ReadInt(j, "ballTag", s.ballTag);
     s.texture = ReadString(j, "texture", s.texture);
     s.net.uvTileSize = ReadFloat(j, "uvTileSize", s.net.uvTileSize);
     s.alphaCutoff = ReadFloat(j, "alphaCutoff", s.alphaCutoff);

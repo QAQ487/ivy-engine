@@ -19,6 +19,8 @@
 //     "maxStretch": 1.1,                         // Provot limit (<= 0 = off)
 //     "stretchIterations": 2, "substeps": 12,
 //     "ground": true,                            // ground plane at the object's Y
+//     "collideBalls": true,                      // dynamic sphere colliders hit it (step 3)
+//     "ballTag": -1,                             // only balls with this tag id (-1 = any)
 //     "texture": "rom/texture/cloth/goal_net.png",
 //     "uvTileSize": 0.5,                         // metres per texture repeat
 //     "alphaCutoff": 0.5,                        // texels below this alpha are holes
@@ -30,6 +32,10 @@
 // Placement: the GameObject's world position, rotation about Y and scale X place the
 // net (rotation about X / Z and non-uniform scale are ignored). In Play the cloth is
 // simulated; in Edit mode it rests in its built shape.
+//
+// Balls (step 3): in Play, every active object with a non-trigger sphere collider and a
+// dynamic Rigidbody (matching ballTag) near the net is swept through it after physics;
+// the net pushes it back and slows it (engine/cloth/cloth_ball.h).
 
 #pragma once
 
@@ -44,6 +50,8 @@ namespace cloth {
 inline constexpr const char* kPresetGoalNet = "goalNet";
 inline constexpr const char* kDefaultNetTexture = "rom/texture/cloth/goal_net.png";
 inline constexpr float kMaxGravityScale = 10.0f;
+inline constexpr int kAnyBallTag = -1;
+inline constexpr int kMaxBallTag = 10000;
 
 struct Settings {
     std::string preset = kPresetGoalNet;
@@ -59,6 +67,8 @@ struct Settings {
     int stretchIterations = Params{}.stretchIterations;
     int substeps = Params{}.substeps;
     bool ground = true;
+    bool collideBalls = true;
+    int ballTag = kAnyBallTag;
     std::string texture = kDefaultNetTexture;
     float alphaCutoff = 0.5f;
     float colorR = 1.0f;

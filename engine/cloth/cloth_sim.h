@@ -70,6 +70,7 @@ inline constexpr int kMinSubsteps = 1;
 inline constexpr int kMaxSubsteps = 32;
 inline constexpr float kMaxFrameDt = 1.0f / 20.0f; // longer frames are simulated as this
 inline constexpr int kMaxStretchIterations = 32;
+inline constexpr float kSpherePushSpeed = 1.0f;   // m/s: contacts may push a sphere at least this fast
 inline constexpr float kStiffnessSafety = 1.0f;    // (omega * h)^2 bound per particle; < 4 is stable
 inline constexpr float kDampingSafety = 0.5f;      // c * h * springs / m bound per particle
 
@@ -103,6 +104,7 @@ struct Sphere {
     Vec3 velocity{};
     float radius = 0.11f;
     float invMass = 1.0f / 0.43f;
+    int contacts = 0; // out: contacts in the last Step (0 = the cloth did not touch it)
 };
 
 // Rigid placement of the rest shape in the world: world = origin + R * local, where R

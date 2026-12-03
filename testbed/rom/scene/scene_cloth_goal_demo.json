@@ -2,7 +2,7 @@
   "version": 4,
   "settings": {
     "renderPath": "3d",
-    "physicsMode": "none",
+    "physicsMode": "3d",
     "camera": {
       "mode": "scene",
       "node": "GoalCamera"
@@ -156,6 +156,20 @@
           ],
           "metallic": 0.0,
           "roughness": 0.95
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
         }
       }
     },
@@ -218,6 +232,17 @@
           ],
           "metallic": 0.0,
           "roughness": 0.35
+        },
+        "CylinderCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
         }
       }
     },
@@ -249,6 +274,17 @@
           ],
           "metallic": 0.0,
           "roughness": 0.35
+        },
+        "CylinderCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
         }
       }
     },
@@ -591,9 +627,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 1.2,
+          "posX": 1.5,
           "posY": 0.11,
-          "posZ": -3.0,
+          "posZ": -7.0,
           "rotX": 0,
           "rotY": 30,
           "rotZ": 0,
@@ -613,6 +649,36 @@
           ],
           "metallic": 0.0,
           "roughness": 0.45
+        },
+        "SphereCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 0.5,
+          "showDebugCollider": false,
+          "isTrigger": false
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 0.43,
+          "drag": 0.05,
+          "restitution": 0.5,
+          "friction": 0.4
+        },
+        "Script": {
+          "scriptClass": "SampleShootBallScript",
+          "properties": {
+            "interval": 3.0,
+            "speed": 22.0,
+            "goalZ": 0.0,
+            "aimHalfWidth": 2.8,
+            "aimLowY": 0.5,
+            "aimHighY": 1.9,
+            "gravity": 9.81
+          }
         }
       }
     }

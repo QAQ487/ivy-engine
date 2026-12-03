@@ -124,6 +124,7 @@ Mass-spring cloth (ADR 0012), currently a parametric goal net. The node's world 
 | `gravityScale` | `1` | × 9.81 m/s² down (−10–10) |
 | `maxStretch`, `stretchIterations`, `substeps` | `1.1`, `2`, `12` | Stretch limit (× rest length), its passes per substep (0–32), substeps per frame (1–32; fewer lets fast balls through) |
 | `ground` | `true` | Particles stay above the node's Y |
+| `collideBalls`, `ballTag` | `true`, `-1` | In Play (3D physics), active objects with a non-trigger sphere collider and a dynamic `Rigidbody` component (with tag id `ballTag`; -1 = any) hit the net: after the physics step the net sweeps each ball's path and writes back its position and velocity. Contacts never make a ball faster than it came in. Balls should be root objects |
 | `texture`, `uvTileSize` | `rom/texture/cloth/goal_net.png`, `0.5` | Net texture (alpha = holes; the default is an engine file in `resources/`) and metres per repeat |
 | `alphaCutoff` | `0.5` | Texels with alpha below this are holes (also in the shadow pass) |
 | `color` `{r,g,b}`, `roughness` | white, `0.8` | Tint and roughness (Standard lighting) |

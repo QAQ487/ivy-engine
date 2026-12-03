@@ -28,6 +28,7 @@ static void TestDefaults() {
     Expect(s.texture == kDefaultNetTexture, "default texture is the generated net");
     Expect(s.substeps == Params{}.substeps, "default substeps match the simulation");
     Expect(s.castShadows && s.enabled && s.ground, "default toggles on");
+    Expect(s.collideBalls && s.ballTag == kAnyBallTag, "balls collide, any tag, by default");
     const Settings fromNull = SettingsFromJson(nlohmann::json());
     Expect(fromNull.net.width == 7.32f, "non-object JSON gives defaults");
 }
@@ -53,6 +54,8 @@ static void TestRoundTrip() {
     s.stretchIterations = 4;
     s.substeps = 16;
     s.ground = false;
+    s.collideBalls = false;
+    s.ballTag = 5;
     s.texture = "rom/texture/other.png";
     s.alphaCutoff = 0.3f;
     s.colorR = 0.9f;
@@ -70,6 +73,7 @@ static void TestRoundTrip() {
     Expect(r.gravityScale == 0.5f && r.maxStretch == 1.2f, "gravity / stretch round trip");
     Expect(r.stretchIterations == 4 && r.substeps == 16, "iterations round trip");
     Expect(!r.ground && !r.castShadows && !r.enabled, "toggles round trip");
+    Expect(!r.collideBalls && r.ballTag == 5, "ball fields round trip");
     Expect(r.texture == s.texture && r.alphaCutoff == 0.3f, "texture round trips");
     Expect(r.colorR == 0.9f && r.colorG == 0.8f && r.colorB == 0.7f && r.roughness == 0.4f, "surface round trips");
 }
@@ -80,6 +84,7 @@ static void TestClamping() {
         {"substeps", 1000},       {"stretchIterations", -1}, {"alphaCutoff", 3.0},
         {"gravityScale", 1e9},    {"color", {{"r", -1.0}, {"g", 2.0}, {"b", "x"}}},
         {"stiffness", "stiff"},   {"texture", 5},         {"ground", 1},
+        {"ballTag", -7},          {"collideBalls", "yes"},
     };
     const Settings s = SettingsFromJson(j);
     Expect(s.preset == kPresetGoalNet, "unknown preset -> goalNet");
@@ -93,6 +98,8 @@ static void TestClamping() {
     Expect(s.stiffness == Params{}.stiffness, "wrong-type stiffness keeps default");
     Expect(s.texture == kDefaultNetTexture, "wrong-type texture keeps default");
     Expect(s.ground, "wrong-type ground keeps default");
+    Expect(s.ballTag == kAnyBallTag, "ball tag clamped to -1 (any)");
+    Expect(s.collideBalls, "wrong-type collideBalls keeps default");
 }
 
 static void TestToParams() {

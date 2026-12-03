@@ -94,6 +94,7 @@ struct SphereContactSet {
     Vec3 start{};               // centre at the start of the substep
     float invMass = 0.0f;       // 0 = kinematic
     float reach = 0.0f;         // radius + margin
+    float maxSpeed = 0.0f;      // contacts may not make the sphere faster than this
     std::vector<uint32_t> items; // triangle index (t / 3) or particle index
 };
 
@@ -387,6 +388,15 @@ StepStats Step(Cloth& cloth, const Params& rawParams, float dt, Sphere* spheres,
     std::vector<Vec3> force(n);
     std::vector<Vec3> velocity(n);
     std::vector<SphereContactSet> contactSets(static_cast<size_t>(sphereCount));
+    // Push-out speed cap: contacts never make a sphere faster than it came in (plus
+    // kSpherePushSpeed). The net absorbs the ball and never launches it; without this a
+    // ball wedged against pinned rows or pushed into the net by its own physics (the
+    // ground) is thrown out at depth / h.
+    for (int si = 0; si < sphereCount; ++si) {
+        spheres[si].contacts = 0;
+        const float speed = IsFinite(spheres[si].velocity) ? Length(spheres[si].velocity) : 0.0f;
+        contactSets[si].maxSpeed = std::max(speed, kSpherePushSpeed);
+    }
 
     for (int step = 0; step < substeps; ++step) {
         // 1. Velocities and external forces.
@@ -468,12 +478,26 @@ StepStats Step(Cloth& cloth, const Params& rawParams, float dt, Sphere* spheres,
                 const int contacts = SolveSphereContacts(cloth, spheres[si], contactSets[si],
                                                          cloth.contactMemory.data() + si * triangleCount,
                                                          p.sphereFriction);
-                if (pass == passes - 1) stats.sphereContacts += contacts;
+                if (pass == passes - 1) {
+                    stats.sphereContacts += contacts;
+                    spheres[si].contacts += contacts;
+                }
             }
         }
         for (int si = 0; si < sphereCount; ++si) {
-            if (contactSets[si].reach > 0.0f && contactSets[si].invMass > 0.0f) {
-                spheres[si].velocity = (spheres[si].center - contactSets[si].start) * invH;
+            const SphereContactSet& set = contactSets[si];
+            if (set.reach > 0.0f && set.invMass > 0.0f) {
+                // A sphere wedged against pinned rows (or pushed into the net by its own
+                // physics, e.g. the ground) would be thrown out at depth / h. Cap the
+                // move (see maxSpeed); the rest is resolved over the next substeps.
+                Vec3 move = spheres[si].center - set.start;
+                const float len = Length(move);
+                const float maxLen = set.maxSpeed * h;
+                if (len > maxLen && len > 0.0f) {
+                    move = move * (maxLen / len);
+                    spheres[si].center = set.start + move;
+                }
+                spheres[si].velocity = move * invH;
             }
         }
 
