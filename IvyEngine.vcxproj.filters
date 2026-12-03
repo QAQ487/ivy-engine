@@ -1493,6 +1493,9 @@
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" />
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" />
+    <ClInclude Include="samples\scripts\SamplePenaltyDirectorScript.h" />
+    <ClInclude Include="samples\scripts\SamplePenaltyShotMath.h" />
+    <ClCompile Include="samples\scripts\SamplePenaltyDirectorScript.cpp" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" />
     <ClCompile Include="samples\scripts\SampleSaveScript.cpp" />
     <ClInclude Include="samples\scripts\SampleRebindScript.h" />
