@@ -44,6 +44,7 @@
 #include "engine/input/input_action_system.h"
 #include "engine/debug_draw/debug_ofstream.h"
 #include "engine/ecs/terrain_component.h"
+#include "engine/ecs/cloth_component.h"
 #endif
 #include "engine/rendering/d3d11/post_process.h"
 #include "engine/physics/core/physics_system.h"
@@ -58,7 +59,7 @@
 #include <vector>
 
 namespace {
-constexpr std::uint32_t kScriptRuntimeApiVersion = 53;
+constexpr std::uint32_t kScriptRuntimeApiVersion = 54;
 
 template <typename T>
 T* FindComponentByTypeName(GameObject& object, const char* typeName) {
@@ -962,6 +963,31 @@ bool Host_TerrainSampleHeight(float x, float z, float* outHeight, DirectX::XMFLO
     return true;
 }
 
+// --- v54 cloth ---------------------------------------------------------------
+namespace {
+int ResetClothTree(GameObject* node) {
+    if (!node) return 0;
+    int count = 0;
+    if (ClothComponent* cc = node->GetComponent<ClothComponent>()) {
+        if (cc->settings.enabled && cc->Instance().IsBuilt()) {
+            cc->Instance().Reset();
+            ++count;
+        }
+    }
+    for (const auto& child : node->GetChildren())
+        count += ResetClothTree(child.get());
+    return count;
+}
+} // namespace
+
+int Host_ClothReset(GameObject* object) {
+    if (object) return ResetClothTree(object);
+    int count = 0;
+    for (const auto& root : SceneLoader_GetSceneNodes())
+        count += ResetClothTree(root.get());
+    return count;
+}
+
 int Host_SaveListSlots(char* out, int capacity) {
     return WithSaves([&](save_store::Store& s) {
         return CopyOut(host_text::JoinLines(s.ListSlots()), out, capacity);
@@ -1141,6 +1167,7 @@ const ScriptRuntimeApi g_scriptRuntimeApi = {
     &Host_InputResetBindings,
     &Host_InputSaveBindings,
     &Host_TerrainSampleHeight,
+    &Host_ClothReset,
 };
 #else
 using GetApiFn = const ScriptRuntimeApi* (*)();
@@ -1150,7 +1177,9 @@ const ScriptRuntimeApi* ResolveScriptRuntimeApi() {
     if (!module)
         return nullptr;
 
-    auto getApi = reinterpret_cast<GetApiFn>(GetProcAddress(module, "ScriptRuntimeApi_GetV53"));
+    auto getApi = reinterpret_cast<GetApiFn>(GetProcAddress(module, "ScriptRuntimeApi_GetV54"));
+    if (!getApi)
+        getApi = reinterpret_cast<GetApiFn>(GetProcAddress(module, "ScriptRuntimeApi_GetV53"));
     if (!getApi)
         getApi = reinterpret_cast<GetApiFn>(GetProcAddress(module, "ScriptRuntimeApi_GetV52"));
     if (!getApi)
@@ -1297,6 +1326,16 @@ const ScriptRuntimeApi* ScriptRuntimeApi_GetV52() {
 
 extern "C" __declspec(dllexport)
 const ScriptRuntimeApi* ScriptRuntimeApi_GetV53() {
+    static const ScriptRuntimeApi api = [] {
+        ScriptRuntimeApi copy = g_scriptRuntimeApi;
+        copy.version = 53;
+        return copy;
+    }();
+    return &api;
+}
+
+extern "C" __declspec(dllexport)
+const ScriptRuntimeApi* ScriptRuntimeApi_GetV54() {
     return &g_scriptRuntimeApi;
 }
 
@@ -2007,6 +2046,12 @@ bool ScriptApi_TerrainSampleHeight(float x, float z, float* outHeight, DirectX::
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
     if (!api || api->version < 53 || !api->terrainSampleHeight) return false;
     return api->terrainSampleHeight(x, z, outHeight, outNormal);
+}
+
+int ScriptApi_ClothReset(GameObject* object) {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (!api || api->version < 54 || !api->clothReset) return 0;
+    return api->clothReset(object);
 }
 
 void ScriptApi_EngineGUIStopPlay() {

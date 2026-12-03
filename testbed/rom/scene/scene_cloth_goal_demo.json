@@ -677,7 +677,8 @@
             "aimHalfWidth": 2.8,
             "aimLowY": 0.5,
             "aimHighY": 1.9,
-            "gravity": 9.81
+            "gravity": 9.81,
+            "resetNet": 1
           }
         }
       }

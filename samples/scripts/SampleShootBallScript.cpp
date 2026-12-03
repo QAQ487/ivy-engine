@@ -43,6 +43,8 @@ void SampleShootBallScript::Shoot(engine::GameObject& self) {
 
     // Back to the spot without a swept path through the goal (physics sweeps from
     // m_previousPosition), then launch so the ball reaches the aim point after t.
+    if (resetNet != 0)
+        ScriptApi_ClothReset(nullptr); // the net settles before every shot
     self.SetPosition(m_spot);
     self.m_previousPosition = m_spot;
     ScriptApi_RigidbodySetAngularVelocity(self, { 0.0f, 0.0f, 0.0f });
@@ -50,6 +52,7 @@ void SampleShootBallScript::Shoot(engine::GameObject& self) {
 }
 
 bool SampleShootBallScript::Update_IsParallelSafe() const {
-    // Audited: only touches the owning object's pose and rigidbody.
-    return true;
+    // Audited: only touches the owning object's pose and rigidbody, unless it resets
+    // the scene's cloths.
+    return resetNet == 0;
 }

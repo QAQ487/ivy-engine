@@ -2514,6 +2514,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool ScriptApi_InputResetBindings(const char* action = nullptr);`
 - `bool ScriptApi_InputSaveBindings();`
 - `bool ScriptApi_TerrainSampleHeight(float x, float z, float* outHeight, DirectX::XMFLOAT3* outNormal = nullptr);`
+- `int ScriptApi_ClothReset(GameObject* object = nullptr);`
 - `void ScriptApi_CameraSetPosition(DirectX::XMFLOAT3 position);`
 - `void ScriptApi_CameraSetTarget(DirectX::XMFLOAT3 target);`
 - `void ScriptApi_CameraSetUp(DirectX::XMFLOAT3 up);`

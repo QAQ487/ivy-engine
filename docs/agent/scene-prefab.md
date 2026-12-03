@@ -130,6 +130,8 @@ Mass-spring cloth (ADR 0012), currently a parametric goal net. The node's world 
 | `color` `{r,g,b}`, `roughness` | white, `0.8` | Tint and roughness (Standard lighting) |
 | `castShadows`, `enabled` | `true`, `true` | CSM caster / simulate and draw at all |
 
+Scripts put a cloth back to rest (e.g. before each shot of a title-screen loop) with `api:ScriptApi_ClothReset` (v54).
+
 ## Prefab formats (`api:PrefabSerializer`)
 
 Node JSON (recursive), from `prefab_serializer.h`:

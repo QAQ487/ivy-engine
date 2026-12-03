@@ -360,6 +360,9 @@ void ApplyPlacement(Cloth& cloth, const Placement& placement, bool teleport) {
 
 void ResetToPlacement(Cloth& cloth, const Placement& placement) {
     ApplyPlacement(cloth, placement, true);
+    // Remembered contacts belong to the old shape: a ball the net now rests against
+    // starts fresh instead of being pushed along a stale normal.
+    std::fill(cloth.contactMemory.begin(), cloth.contactMemory.end(), Vec3{});
 }
 
 float EffectiveStiffness(const Cloth& cloth, const Spring& spring, float requested, float h) {

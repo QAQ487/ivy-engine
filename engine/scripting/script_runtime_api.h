@@ -306,6 +306,11 @@ struct ScriptRuntimeApi {
     // v53 - terrain (ADR 0011): surface height and up-facing normal of the highest
     // enabled, loaded Terrain under world (x, z). False when no terrain covers it.
     bool (*terrainSampleHeight)(float x, float z, float* outHeight, DirectX::XMFLOAT3* outNormal);
+
+    // v54 - cloth (ADR 0012): puts every enabled Cloth on object and its children
+    // (object null: the whole loaded scene) back to rest at its object's placement.
+    // Returns how many cloths were reset. Main thread only.
+    int (*clothReset)(GameObject* object);
 };
 
 const ScriptRuntimeApi* ScriptRuntimeApi_GetHost();
@@ -464,6 +469,13 @@ bool ScriptApi_InputSaveBindings();
 // highest surface wins; false when no loaded terrain covers the point.
 bool ScriptApi_TerrainSampleHeight(float x, float z, float* outHeight,
                                    DirectX::XMFLOAT3* outNormal = nullptr);
+
+// Cloth (v54 host; older hosts return 0). Puts every enabled Cloth on object and its
+// children back to rest (object null: every cloth in the loaded scene), e.g. to settle
+// the net before the next shot of a title-screen loop. In Play the cloth keeps
+// simulating from rest. Returns how many cloths were reset. Touches other objects:
+// call it only from scripts that are not Update_IsParallelSafe.
+int ScriptApi_ClothReset(GameObject* object = nullptr);
 void ScriptApi_CameraSetPosition(DirectX::XMFLOAT3 position);
 void ScriptApi_CameraSetTarget(DirectX::XMFLOAT3 target);
 void ScriptApi_CameraSetUp(DirectX::XMFLOAT3 up);

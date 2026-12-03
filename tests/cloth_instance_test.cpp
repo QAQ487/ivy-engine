@@ -116,12 +116,64 @@ static void TestResetAndSpheres() {
     Expect(AtRest(inst, pl), "reset returns to rest");
 }
 
+// A shot: 20 frames of a ball flying into the middle of the net from 1 m out.
+static Vec3 ShootFrames(ClothInstance& inst, const Settings& s, const Placement& pl, int frames) {
+    Sphere ball;
+    ball.center = {0.0f, 1.2f, -1.0f};
+    ball.velocity = {0.0f, 0.0f, 20.0f};
+    for (int i = 0; i < frames; ++i) inst.Tick(s, pl, kDt, true, &ball, 1); // Step moves the sphere
+    return ball.center;
+}
+
+static bool SamePositions(const ClothInstance& a, const ClothInstance& b) {
+    const Cloth& ca = a.GetCloth();
+    const Cloth& cb = b.GetCloth();
+    if (ca.ParticleCount() != cb.ParticleCount()) return false;
+    for (size_t i = 0; i < ca.ParticleCount(); ++i)
+        if (Length(ca.position[i] - cb.position[i]) > 1e-5f) return false;
+    return true;
+}
+
+static bool HasContactMemory(const ClothInstance& inst) {
+    for (const Vec3& m : inst.GetCloth().contactMemory)
+        if (Dot(m, m) > 0.5f) return true;
+    return false;
+}
+
+// ScriptApi_ClothReset (v54) for a title-screen loop: reset mid-Play keeps simulating
+// from rest, and every shot after a reset plays out like the first one.
+static void TestResetLoopRepeats() {
+    Settings s = SmallNet();
+    Placement pl;
+    pl.origin = {0.5f, 0.0f, 0.25f};
+
+    ClothInstance unbuilt;
+    unbuilt.Reset();
+    Expect(!unbuilt.IsBuilt(), "reset before the first tick builds nothing");
+
+    ClothInstance first;
+    const Vec3 firstBall = ShootFrames(first, s, pl, 20);
+
+    ClothInstance looped;
+    ShootFrames(looped, s, pl, 20); // the ball ends pressed into the net
+    Expect(HasContactMemory(looped), "the net remembers touching the ball");
+    looped.Reset();
+    Expect(!HasContactMemory(looped), "reset forgets remembered contacts");
+    Expect(looped.IsSimulating() && AtRest(looped, pl), "reset mid-Play: at rest, still simulating");
+    const auto version = looped.PositionsVersion();
+    const Vec3 loopBall = ShootFrames(looped, s, pl, 20);
+    Expect(looped.PositionsVersion() > version, "simulation continues after the reset");
+    Expect(SamePositions(first, looped), "a shot after a reset moves the net like the first shot");
+    Expect(Length(firstBall - loopBall) < 1e-5f, "and the ball ends in the same place");
+}
+
 int main() {
     TestEditModeRestsAndFollows();
     TestPlaySimulatesAndStopResets();
     TestPinsFollowInPlay();
     TestRebuildOnNetChange();
     TestResetAndSpheres();
+    TestResetLoopRepeats();
     if (g_failed) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failed);
         return 1;
