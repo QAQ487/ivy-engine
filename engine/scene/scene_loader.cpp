@@ -33,6 +33,7 @@
 #include "engine/ecs/model_asset_cache.h"
 #include "engine/ecs/billboard_component.h"
 #include "engine/ecs/terrain_component.h"
+#include "engine/ecs/cloth_component.h"
 #include "engine/ecs/material_component.h"
 #include "engine/ecs/rigidbody_component.h"
 #include "engine/ecs/camera_component.h"
@@ -267,6 +268,10 @@ void SceneLoader_RegisterComponentTypes() {
     ComponentFactory::Instance().Register("Terrain",
         []() -> std::unique_ptr<Component> {
             return std::make_unique<TerrainComponent>();
+        });
+    ComponentFactory::Instance().Register("Cloth",
+        []() -> std::unique_ptr<Component> {
+            return std::make_unique<ClothComponent>();
         });
 }
 

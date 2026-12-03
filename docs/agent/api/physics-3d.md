@@ -55,3 +55,7 @@ A `Terrain` component (JSON in [`../scene-prefab.md`](../scene-prefab.md)) with 
 - `bool ScriptApi_Physics_Raycast(const DirectX::XMFLOAT3& origin, const DirectX::XMFLOAT3& dir, float maxDistance, DirectX::XMFLOAT3* outPoint, DirectX::XMFLOAT3* outNormal, float* outDistance)` — `api:ScriptApi_Physics_Raycast`
 - `bool ScriptApi_CollisionVizEnabled()` — `api:ScriptApi_CollisionVizEnabled` (host F11)
 - Trigger callbacks on scripts: `api:OnTriggerEnter` / `api:OnTriggerExit`
+
+## Cloth (v54)
+
+- `int ScriptApi_ClothReset(GameObject* object = nullptr)` — `api:ScriptApi_ClothReset`: puts every enabled `Cloth` on `object` and its children (`nullptr`: every cloth in the loaded scene) back to rest at its object's placement and returns how many were reset; `0` on a host older than v54. In Play the cloth keeps simulating from rest, so a title-screen loop can settle the net before each shot and every shot plays out the same. Touches other objects: call it only from scripts that are not `Update_IsParallelSafe`. Example: `SampleShootBallScript` (`resetNet`).

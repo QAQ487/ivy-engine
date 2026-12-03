@@ -10,6 +10,8 @@
 #include "material_component.h"
 #include "terrain_component.h"
 #include "engine/terrain/terrain_renderer.h"
+#include "cloth_component.h"
+#include "engine/cloth/cloth_renderer.h"
 #include "collider_component_access.h"
 #include "engine/scripting/script_component.h"
 #include "engine/scene/render_settings.h"
@@ -483,6 +485,10 @@ void GameObject::DrawVisual(bool useRealModel) {
         // Heightmap terrain: position only (rotation / scale are ignored, ADR 0011).
         if (auto* tc = GetComponent<TerrainComponent>())
             TerrainRenderer_Draw(*tc, t->GetWorldPosition());
+
+        // Cloth: particles are simulated in world space (ADR 0012).
+        if (auto* cc = GetComponent<ClothComponent>())
+            ClothRenderer_Draw(*cc);
     }
 
     if (auto* cc = FindColliderComponent(this))

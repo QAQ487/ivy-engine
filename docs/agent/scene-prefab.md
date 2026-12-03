@@ -84,6 +84,7 @@ JSON type names come from each component's `GetTypeName()` (via `REGISTER_COMPON
 | `Audio` | `api:AudioComponent` |
 | `AudioListener` | `api:AudioListenerComponent` |
 | `Terrain` | `api:TerrainComponent` (heightmap terrain, ADR 0011; fields below) |
+| `Cloth` | `api:ClothComponent` (mass-spring goal net, ADR 0012; fields below) |
 
 ### `Terrain` fields
 
@@ -104,6 +105,32 @@ Heightmap terrain (ADR 0011). The node's position places the terrain's (0, 0) co
 | `collision` | `true` | Static heightfield collider on this object, unless it has its own collider component; makes its rigidbody kinematic |
 
 Shaded by the scene's `render.defaultShader`. Script height queries: `api:ScriptApi_TerrainSampleHeight` (v53).
+
+### `Cloth` fields
+
+Mass-spring cloth (ADR 0012), currently a parametric goal net. The node's world position, rotation Y and scale X place it. It rests in its built shape in Edit mode and is simulated in Play (from rest; pinned edges follow the node; back to rest on Stop). Missing or wrong-typed keys keep their defaults; numbers are clamped.
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `preset` | `"goalNet"` | Cloth shape; only `goalNet` exists (others read as it) |
+| `width`, `height` | `7.32`, `2.44` | Goal mouth in metres (0.5–30, 0.3–10). The goal line is the node's local z = 0; the net extends along local +Z |
+| `depthTop`, `depthBottom` | `1`, `2` | Net depth at the crossbar / ground (0–10, 0.1–10) |
+| `cellSize` | `0.12` | Spring spacing (0.03–2); grows when the net would exceed 20000 particles |
+| `mass` | `6` | Total net mass in kg, spread by area |
+| `pinBackTop` | `true` | Pin the back-top row (the stanchion bar) as well as crossbar, posts and ground |
+| `stiffness`, `shearStiffness`, `bendStiffness` | `800`, `400`, `50` | Spring constants (N/m); clamped per spring for stability |
+| `damping`, `airDrag` | `0.5`, `0.2` | Spring damping (N s/m), air drag (1/s) |
+| `wind` `{x,y,z}` | `0,0,0` | Wind velocity (m/s, world) |
+| `gravityScale` | `1` | × 9.81 m/s² down (−10–10) |
+| `maxStretch`, `stretchIterations`, `substeps` | `1.1`, `2`, `12` | Stretch limit (× rest length), its passes per substep (0–32), substeps per frame (1–32; fewer lets fast balls through) |
+| `ground` | `true` | Particles stay above the node's Y |
+| `collideBalls`, `ballTag` | `true`, `-1` | In Play (3D physics), active objects with a non-trigger sphere collider and a dynamic `Rigidbody` component (with tag id `ballTag`; -1 = any) hit the net: after the physics step the net sweeps each ball's path and writes back its position and velocity. Contacts never make a ball faster than it came in. Balls should be root objects |
+| `texture`, `uvTileSize` | `rom/texture/cloth/goal_net.png`, `0.5` | Net texture (alpha = holes; the default is an engine file in `resources/`) and metres per repeat |
+| `alphaCutoff` | `0.5` | Texels with alpha below this are holes (also in the shadow pass) |
+| `color` `{r,g,b}`, `roughness` | white, `0.8` | Tint and roughness (Standard lighting) |
+| `castShadows`, `enabled` | `true`, `true` | CSM caster / simulate and draw at all |
+
+Scripts put a cloth back to rest (e.g. before each shot of a title-screen loop) with `api:ScriptApi_ClothReset` (v54).
 
 ## Prefab formats (`api:PrefabSerializer`)
 

@@ -93,7 +93,7 @@ You should get a window (design size **1920×1080**). The editor opens a **conte
 1. Run **IvyEngine**. If a recent external project opens instead, use **File → Open Testbed**. With no recent project, a Debug build opens `testbed/` on its own.
 2. The startup scene is the sample menu inside `testbed/rom/scene/`. Other scenes there cover PBR, panorama sky, mesh LOD (`scene_lod.json`, walkable; `scene_lod_fly.json` for a script-free fly camera), 2D sprites, 2D physics and a top-down 2D sample.
 3. Press **F2** (or the toolbar Play button) and click **Play** in the menu to load `scene_sample_playground.json`.
-4. Move with **WASD** / left stick (the character always faces where the camera looks: **W** forward, **D** right, **S** back, **A** left), turn the camera and character with the **mouse** / right stick, **Space** to jump; the cursor is hidden while playing (**F6** toggles it). The testbed has no `GameScripts` of its own: script-driven behavior only runs when a script DLL that contains those classes is loaded. The Debug editor and Debug runtime host additionally compile in `SamplePlayerScript` (WASD / jump / third-person camera) and `SampleSpinScript` (the spinning objects in the playground, job-timeline and shadow-volume scenes), so those scenes work without any script build; a Release build leaves them still. Reference scripts live in `samples/scripts/`.
+4. Move with **WASD** / left stick (the character always faces where the camera looks: **W** forward, **D** right, **S** back, **A** left), turn the camera and character with the **mouse** / right stick, **Space** to jump; the cursor is hidden while playing (**F6** toggles it). The testbed has no `GameScripts` of its own: script-driven behavior only runs when a script DLL that contains those classes is loaded. The Debug editor and Debug runtime host additionally compile in `SamplePlayerScript` (WASD / jump / third-person camera) `SampleSpinScript` (the spinning objects in the playground, job-timeline and shadow-volume scenes) and `SampleShootBallScript` (the shots in the cloth goal demo), so those scenes work without any script build; a Release build leaves them still. Reference scripts live in `samples/scripts/`.
 5. Press **F2** again to stop Play mode.
 
 ### Keys to remember
@@ -162,6 +162,7 @@ Components are small data + behavior packs attached to an object. Important ones
 | `Script` | Your C++ class by name (`scriptClass`) |
 | `Billboard` | Always-facing sprite in 3D |
 | `Terrain` | Heightmap ground (hills and valleys from an `.r16` file) |
+| `Cloth` | Simulated cloth (a football goal net) that sags and moves in Play |
 | `Effect` | Effekseer effect on the node |
 | `Camera` | Scene camera |
 | `Audio` | Play one WAV clip on this node (bus, loop, spatial 3D) |
@@ -451,6 +452,20 @@ A ground surface made from a **heightmap**: a square grid of heights stored in a
 - **Paint**: the **Paint** tool (next to the sculpt tools) paints the chosen layer with the same brush (radius, strength = how many full layers per second, falloff). Each stroke is one Undo step. The layer mix is stored in a `.splat` file: Save Scene writes `rom/terrain/<scene>_<object>_splat.splat` the first time. A new terrain starts all Layer 1.
 
 Try it: open `scene_terrain_demo.json` in the testbed (512 m of hills with trees and boulders, painted with grass, rock on the steep slopes, sand in the basin and snow on the ridge). Press Play (Debug build): the sample player walks the hills with the third-person camera (WASD / stick, Space to jump) and a sphere, box, capsule and cylinder drop onto the slope in front of it. F1 switches to the fly camera. `python3 tools/gen_terrain_demo.py` regenerates its heightmap, texture and scene.
+
+### Cloth — `Cloth`
+
+A **mass-spring** cloth: a grid of small masses joined by springs, simulated every frame in Play. The only shape so far is a **football goal net** (`preset` goalNet). **Add Component → Cloth** on an empty object; the object's position is the middle of the goal line, the net extends behind it along the object's +Z, **rotation Y** turns it and **scale X** scales it. In Edit mode the net rests in its built shape; in Play it starts from that shape, sags under gravity and moves in the wind, the pinned edges (crossbar, posts, ground and the back bar) follow the object, and Stop puts it back.
+
+- The **Net** row shows how many particles and springs the current settings make.
+- **Goal Net**: **Size** (mouth width / height, default 7.32 × 2.44 m), **Depth** (at the crossbar / at the ground), **Cell** (spring spacing: smaller = finer net, more particles, slower), **Mass** (whole net, kg).
+- **Simulation**: **Stretch / Shear / Bend** (spring stiffness; values the frame rate cannot handle are lowered automatically), **Damping**, **Drag** (air), **Wind** (m/s), **Gravity** (scale), **Max Len** (no spring stretches past this × its rest length), **Substeps** (more = stiffer and catches faster balls, but slower; below 12 a hard shot can pass through), **Passes**.
+- **Surface**: **Texture** (its alpha makes the holes; default `rom/texture/cloth/goal_net.png`, an engine default from `resources/` that a project can override with its own file), **Tile** (metres per texture repeat), **Cutoff** (alpha below it is a hole), **Color**, **Rough**. Both sides of the net are lit; holes also show in the shadow.
+- Toggles: **Shadows** (casts cascaded shadows), **Ground** (stays above the object's height), **Pin Back** (pins the back top bar), **Balls** (football icon).
+- **Balls** (on by default): in Play, any object with a **Sphere Collider** (not a trigger) and a **Rigidbody 3D** that is not kinematic hits the net: the net bulges, slows the ball and catches it; the ball pushes the net and the net pushes back, and the ball's momentum goes into the net (a hard shot drops into the net rather than bouncing far out). **Ball Tag** limits this to objects with one tag (**Any** by default). The scene must use 3D physics, and the ball should be a top-level object. Keep **Substeps** at 12 or more for hard shots.
+
+Try it: open `scene_cloth_goal_demo.json` in the testbed (a full-size goal with frame, pitch and ball, seen from the penalty area) and press Play: the net settles and ripples in a light wind, and every 3 seconds the ball is shot at a different spot of the goal (corners, low and high middle) and caught by the net (`SampleShootBallScript`, compiled into Debug builds; a Release build leaves the ball on the spot). Before each shot the script puts the net back to rest (its `resetNet` property; set it to 0 to let the net keep moving between shots).
+- From scripts, `ScriptApi_ClothReset(object)` (ScriptRuntimeApi v54) puts the cloths on an object and its children back to rest, or every cloth in the scene with `nullptr`; in Play they keep simulating from there. Use it to restart a looping title-screen shot.
 
 ---
 

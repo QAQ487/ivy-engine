@@ -212,6 +212,8 @@ exit /b 0</Command>
     <None Include="shaders\PixelShaderTerrain.hlsl" />
     <None Include="shaders\PixelShaderTerrain_PBR.hlsl" />
     <None Include="shaders\PixelShaderTerrain_Toon.hlsl" />
+    <None Include="shaders\PixelShaderCloth.hlsl" />
+    <None Include="shaders\PixelShaderClothShadow.hlsl" />
     <None Include="shaders\PixelShaderShadowVolumeDarken.hlsl" />
     <None Include="shaders\SkyboxPS.hlsl" />
     <None Include="shaders\SkyboxVS.hlsl" />
@@ -223,6 +225,7 @@ exit /b 0</Command>
   <ItemGroup>
     <None Include="shaders\ShaderCommon.hlsli" />
     <None Include="shaders\LightingCommon.hlsli" />
+    <None Include="shaders\ClothCommon.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\debug_draw\debug_drawer.h" />
@@ -359,6 +362,8 @@ exit /b 0</Command>
     <ClInclude Include="engine\ecs\visual_component.h" />
     <ClInclude Include="engine\ecs\billboard_component.h" />
     <ClInclude Include="engine\ecs\terrain_component.h" />
+    <ClInclude Include="engine\ecs\cloth_component.h" />
+    <ClInclude Include="engine\ecs\cloth_system.h" />
     <ClInclude Include="engine\ecs\material_component.h" />
     <ClInclude Include="engine\ecs\rigidbody_component.h" />
     <ClInclude Include="engine\ecs\camera_component.h" />
@@ -386,6 +391,12 @@ exit /b 0</Command>
     <ClInclude Include="engine\terrain\terrain_collision.h" />
     <ClInclude Include="engine\terrain\terrain_brush.h" />
     <ClInclude Include="engine\terrain\terrain_splat.h" />
+    <ClInclude Include="engine\cloth\cloth_sim.h" />
+    <ClInclude Include="engine\cloth\cloth_goal_net.h" />
+    <ClInclude Include="engine\cloth\cloth_settings.h" />
+    <ClInclude Include="engine\cloth\cloth_instance.h" />
+    <ClInclude Include="engine\cloth\cloth_ball.h" />
+    <ClInclude Include="engine\cloth\cloth_renderer.h" />
     <ClInclude Include="engine\save\save_system.h" />
     <ClInclude Include="engine\scripting\host_text.h" />
     <ClInclude Include="engine\scripting\script_abi_layout.h" />
@@ -451,6 +462,62 @@ exit /b 0</Command>
     <ClCompile Include="engine\terrain\terrain_collision.cpp" />
     <ClCompile Include="engine\terrain\terrain_brush.cpp" />
     <ClCompile Include="engine\terrain\terrain_splat.cpp" />
+    <ClCompile Include="engine\cloth\cloth_sim.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_goal_net.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_settings.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_instance.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_ball.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_renderer.cpp" />
     <ClCompile Include="engine\save\save_system.cpp" />
     <ClCompile Include="engine\rendering\billboard\billboard.cpp" />
     <ClCompile Include="engine\rendering\particle\particle_system.cpp" />
@@ -510,6 +577,8 @@ exit /b 0</Command>
     <ClCompile Include="engine\ecs\visual_component.cpp" />
     <ClCompile Include="engine\ecs\billboard_component.cpp" />
     <ClCompile Include="engine\ecs\terrain_component.cpp" />
+    <ClCompile Include="engine\ecs\cloth_component.cpp" />
+    <ClCompile Include="engine\ecs\cloth_system.cpp" />
     <ClCompile Include="engine\ecs\material_component.cpp" />
     <ClCompile Include="engine\ecs\rigidbody_component.cpp" />
     <ClCompile Include="engine\ecs\camera_component.cpp" />
@@ -701,6 +770,8 @@ exit /b 0</Command>
     <ClCompile Include="samples\scripts\SampleParticleEmitterScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleSpinScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClCompile Include="samples\scripts\SampleSaveScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleRebindScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />

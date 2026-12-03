@@ -23,7 +23,7 @@ Ivy Engine is a from-scratch C++ / Direct3D 11 engine: an ImGui **editor** (`Ivy
 
 - **Development status:** engine development is fully unfrozen (ADR 0007, 2026-10-20). Any engine system may change within the requested task scope. `engine-v1.0-lock` is a historical tag, not a restriction.
 - **Compatibility still applies** unless the task explicitly changes it: existing content-project layout, scene/prefab JSON, and the `ScriptRuntimeApi` ABI.
-- **`ScriptRuntimeApi` is append-only.** Current version: **53** (`kScriptRuntimeApiVersion` in `engine/scripting/script_runtime_api.cpp`). New host functions go at the end, bump the version, keep older `ScriptRuntimeApi_Get*` entry points working, and scripts must check the version before calling newer entries.
+- **`ScriptRuntimeApi` is append-only.** Current version: **54** (`kScriptRuntimeApiVersion` in `engine/scripting/script_runtime_api.cpp`). New host functions go at the end, bump the version, keep older `ScriptRuntimeApi_Get*` entry points working, and scripts must check the version before calling newer entries.
 - **Engine vs game:** do not add game-specific logic to engine code. Game behavior belongs in content-project scripts/JSON. Use game files only as examples of how the engine is consumed.
 - **JSON names are contracts.** Component type names and field names are case-sensitive; preserve them unless the user asks for a migration (then also keep the loader accepting the old form).
 - **Never claim Windows verification from Linux.** This container cannot build MSVC / D3D11 or run named pipes. Report Linux checks as Linux checks; Windows Editor/Runtime acceptance is the owner's.
@@ -77,6 +77,7 @@ Linux-runnable checks (use what matches the change; none of these is a Windows p
 | Input actions / key names | `tests/input_actions_test.cpp`; key table sync: `python3 tools/runtime_bridge_keyboard_keys_check.py` |
 | Save data / host text buffers | `tests/save_store_test.cpp` (real files in a temp dir), `tests/host_text_test.cpp` |
 | Terrain | `tests/terrain_{heightmap,draw_plan,settings,collision,brush,splat}_test.cpp`; demo assets in sync: `python3 tools/gen_terrain_demo.py --check` |
+| Cloth | `tests/cloth_{sim,settings,instance,ball}_test.cpp`; net texture in sync: `python3 tools/gen_goal_net_texture.py --check` |
 | Other unit tests | `tests/*_test.cpp` (single-file `g++ -std=c++20 -I.` builds; see each file header) |
 
 Windows-only harnesses: `tools/run_*.cmd`, `tools/run_*.ps1` (2D regression, collider components, content reload, scene hot-load, play-scene switch, bridge acceptance).
@@ -95,11 +96,12 @@ Windows-only harnesses: `tools/run_*.cmd`, `tools/run_*.ps1` (2D regression, col
 | `engine/ui/`, `engine/input/`, `engine/audio/` | Canvas UI, keyboard/mouse/XInput + input actions (`input_actions` pure, `input_action_system`, shared `key_names.h`), XAudio2 |
 | `engine/save/` | Save slots: `save_store` (pure, Linux-tested), `save_system` (Windows folder + `MoveFileExW`) |
 | `engine/terrain/` | Terrain (ADR 0011): `terrain_heightmap` (`.r16`, height / normal queries, chunk bounds, chunk LOD), `terrain_draw_plan` (chunk mesh + skirts, per-pass cull / LOD grouping), `terrain_settings` (component JSON), `terrain_collision` (raycast, sphere / capsule / point contacts), `terrain_brush` (sculpt brushes, rect copy / paste for undo), `terrain_splat` (`.splat` layer weights, paint brush) — all pure, Linux-tested; `terrain_renderer` (D3D11). Component: `engine/ecs/terrain_component`; collider: `TerrainCollider` in `engine/physics/collider/collider.h` |
+| `engine/cloth/` | Cloth (ADR 0012): `cloth_sim` (mass-spring particles, Verlet substeps, stability clamp, Provot stretch limit, ball–triangle contacts that conserve momentum, ground, placement), `cloth_goal_net` (goal net builder: roof + back sheet, side panels, pins, area masses, per-panel UVs), `cloth_settings` (component JSON), `cloth_instance` (Edit rest / Play simulate / Stop reset rules), `cloth_ball` (physics ball hand-off: sweep the frame's path, write back when touched) — all pure, Linux-tested; scripts put cloths back to rest with `ScriptApi_ClothReset` (v54; in Play they keep simulating from rest); `cloth_renderer` (D3D11: dynamic VB, two-sided, `PixelShaderCloth` alpha clip, CSM caster via `PixelShaderClothShadow`). Component: `engine/ecs/cloth_component`, ticked by `ClothSystem_Update` (`engine/ecs/cloth_system.h`) from `GameScene::Update` after physics (gathers the balls: active, non-trigger `SphereCollider`, dynamic `Rigidbody` component, from the physics object list) |
 | `engine/testing/` | Debug runtime test bridge |
 | `src/app/` | `main.cpp` (WinMain, loop, debug hotkeys), `scene/game_scene.cpp`, cameras (scene/debug/third/first person, director), fades/transitions |
 | `resources/` | Read-only engine defaults (shaders, fonts, branding, primitives, skybox/IBL), mirrored beside the exe |
 | `testbed/` | In-repo content project (sample + bridge fixture scenes, `scenarios/`); has no `GameScripts` |
-| `samples/scripts/` | Reference scripts. `SamplePlayerScript`, `SampleParticleEmitterScript`, `SampleSaveScript`, `SampleRebindScript` and `SampleSpinScript` are compiled into the Debug editor and Debug runtime host (so the testbed player walks, the particle-culling scene emits and the shadow-volume demo spins without a `GameScripts` build; a content project's own DLL copy of a class overrides the built-in one); `SampleCheckpointScript` into the Debug runtime host only; the rest are not compiled in-repo |
+| `samples/scripts/` | Reference scripts. `SamplePlayerScript`, `SampleParticleEmitterScript`, `SampleSaveScript`, `SampleRebindScript`, `SampleSpinScript` and `SampleShootBallScript` are compiled into the Debug editor and Debug runtime host (so the testbed player walks, the particle-culling scene emits, the shadow-volume demo spins and the cloth goal demo shoots without a `GameScripts` build; a content project's own DLL copy of a class overrides the built-in one); `SampleCheckpointScript` into the Debug runtime host only; the rest are not compiled in-repo |
 | `external_content_template/` | Starter for an external content project (`IvyEngine.props`, `GameScripts.vcxproj`, `deploy/deploy.bat`) |
 | `libraries/` | imgui (docking 1.92.5), imguizmo, nlohmann, fbxsdk, effekseer, directxtex, box2d |
 | `tools/`, `tests/` | Checks, generators, bridge clients, Linux Win32 shim |
@@ -182,7 +184,7 @@ Saved by `SceneLoader_SaveToFile`:
 
 ### Registered component types
 
-`SceneTransform`, `BoxCollider`, `SphereCollider`, `CapsuleCollider`, `CylinderCollider`, `MeshCollider`, `Rigidbody2D`, `Collider2D`, `SpriteAnimator`, `SpriteRenderer`, `visual`, `Billboard`, `Material`, `Rigidbody`, `Script`, `Collider`, `Effect`, `DirectionalLight`, `PointLight`, `SpotLight`, `Camera`, `Audio`, `AudioListener`, `Terrain`.
+`SceneTransform`, `BoxCollider`, `SphereCollider`, `CapsuleCollider`, `CylinderCollider`, `MeshCollider`, `Rigidbody2D`, `Collider2D`, `SpriteAnimator`, `SpriteRenderer`, `visual`, `Billboard`, `Material`, `Rigidbody`, `Script`, `Collider`, `Effect`, `DirectionalLight`, `PointLight`, `SpotLight`, `Camera`, `Audio`, `AudioListener`, `Terrain`, `Cloth`.
 
 | Type | Source | JSON keys |
 |------|--------|-----------|
@@ -199,6 +201,7 @@ Saved by `SceneLoader_SaveToFile`:
 | `Audio` | `ecs/audio_component.h` | `clipPath`, `bus` (`BGM`/`SFX`/`VOICE`), `volume`, `loop`, `autoPlay`, `spatial`, `distanceScale` |
 | `AudioListener` | `ecs/audio_listener_component.h` | none (`{}`); presence selects the listener |
 | `Terrain` | `ecs/terrain_component.h` (fields: `terrain/terrain_settings.h`) | `heightmap` (`rom/...r16`, "" = flat 129² placeholder), `sizeX`, `sizeZ`, `heightScale`, `heightOffset`, `chunkQuads`, `lodBias`, `texture`, `textureTileSize` (= layer 0), `layers` (≤4 `{texture, tileSize}`), `splatmap` (`rom/...splat`, RGBA8 weights), `color {r,g,b}`, `roughness`, `metallic`, `castShadows`, `enabled`, `collision` (static heightfield collider unless the object has a collider component; forces its rigidbody kinematic). Position only (rotation / scale ignored); ADR 0011 |
+| `Cloth` | `ecs/cloth_component.h` (fields: `cloth/cloth_settings.h`) | `preset` (`goalNet`), `width`, `height`, `depthTop`, `depthBottom`, `cellSize`, `mass`, `pinBackTop`, `stiffness`, `shearStiffness`, `bendStiffness`, `damping`, `airDrag`, `wind {x,y,z}`, `gravityScale`, `maxStretch`, `stretchIterations`, `substeps`, `ground`, `collideBalls`, `ballTag` (-1 = any), `texture`, `uvTileSize`, `alphaCutoff`, `color {r,g,b}`, `roughness`, `castShadows`, `enabled`. Position, rotation Y and scale X place it; simulated in Play only; in Play, dynamic sphere-collider balls are swept through it after physics; ADR 0012 |
 | `Material`, `Effect`, `Camera`, 2D types | their headers in `engine/ecs/` | See each component's `Serialize()` |
 
 When adding a component: register it in `SceneLoader_RegisterComponentTypes()`, add an inspector section (a `Draw<Type>` function in `editor_inspector_panel.cpp` built from `Section` + `insp::` widgets; no fixed pixel offsets or `SameLine(x)` labels) + undo support, add it to this table and `docs/agent/scene-prefab.md`.

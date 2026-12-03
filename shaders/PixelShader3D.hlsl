@@ -2,6 +2,9 @@
 // Base lit 3D pixel shader.
 
 #include "LightingCommon.hlsli"
+#ifdef CLOTH_ALPHA_CLIP
+#include "ClothCommon.hlsli"
+#endif
 
 void main(
     in float4 inPosition : SV_POSITION,
@@ -9,9 +12,19 @@ void main(
     in float2 inTexCoord : TEXCOORD0,
     in float4 inDiffuse  : COLOR0,
     in float3 inPosOS    : TEXCOORD2,
+#ifdef CLOTH_ALPHA_CLIP
+    in bool inFrontFace  : SV_IsFrontFace,
+#endif
     out float4 outDiffuse : SV_Target)
 {
     BaseColorResult base = SampleBaseColor(inDiffuse, inTexCoord);
+#ifdef CLOTH_ALPHA_CLIP
+    // Cloth (ADR 0012): two-sided, texture holes are cut out.
+    if (!inFrontFace)
+        inNormal = -inNormal;
+    ClothClip(base.alpha, inTexCoord);
+    base.alpha = 1.0f;
+#endif
 
     float3 N = ApplyNormalMap(inNormal, inPosOS, inTexCoord);
     float3 V = normalize(ViewDirOS);

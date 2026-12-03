@@ -74,6 +74,12 @@
     <HlslShader Include="shaders\PixelShaderTerrain_Toon.hlsl">
       <ShaderTarget>ps_5_0</ShaderTarget>
     </HlslShader>
+    <HlslShader Include="shaders\PixelShaderCloth.hlsl">
+      <ShaderTarget>ps_5_0</ShaderTarget>
+    </HlslShader>
+    <HlslShader Include="shaders\PixelShaderClothShadow.hlsl">
+      <ShaderTarget>ps_5_0</ShaderTarget>
+    </HlslShader>
     <HlslShader Include="shaders\PixelShaderShadowVolumeDarken.hlsl">
       <ShaderTarget>ps_5_0</ShaderTarget>
     </HlslShader>
@@ -108,7 +114,7 @@
   <Target Name="CompileHlslShaders"
           BeforeTargets="PrepareForBuild"
           Condition="'$(Platform)' == 'x64'"
-          Inputs="%(HlslShader.Identity);$(ShaderCommonDir)ShaderCommon.hlsli;$(ShaderCommonDir)LightingCommon.hlsli"
+          Inputs="%(HlslShader.Identity);$(ShaderCommonDir)ShaderCommon.hlsli;$(ShaderCommonDir)LightingCommon.hlsli;$(ShaderCommonDir)ClothCommon.hlsli"
           Outputs="$(ShaderOutputDir)%(HlslShader.Filename).cso">
     <MakeDir Directories="$(ShaderOutputDir)" Condition="!Exists('$(ShaderOutputDir)')" />
     <Exec Command="&quot;$(FxcToolPath)&quot; /nologo /T %(HlslShader.ShaderTarget) /E main /Fo &quot;$(ShaderOutputDir)%(HlslShader.Filename).cso&quot; &quot;%(HlslShader.Identity)&quot;"

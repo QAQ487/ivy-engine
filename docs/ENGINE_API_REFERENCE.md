@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (199 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (207 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -329,6 +329,56 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `inline std::uint32_t ReadU32LE(const std::uint8_t* p) { return static_cast<std::uint32_t>(p[0]) | (static_cast<std::uint32_t>(p[1]) << 8) | (static_cast<std::uint32_t>(p[2]) << 16) | (static_cast<std::uint32_t>(p[3]) << 24);`
 - `inline bool TagEquals(const std::uint8_t* p, const char* tag) { return p[0] == static_cast<std::uint8_t>(tag[0]) && p[1] == static_cast<std::uint8_t>(tag[1]) && p[2] == static_cast<std::uint8_t>(tag[2]) && p[3] == static_cast<std::uint8_t>(tag[3]);`
 
+### `engine/cloth/cloth_ball.h`
+**Types:** BallBody, BallUpdate
+- `Sphere MakeBallSphere(const BallBody& ball, float dt);`
+- `bool BallNearCloth(const Bounds& clothBounds, const BallBody& ball, float dt, float margin);`
+- `BallUpdate BallAfterStep(const BallBody& ball, const Sphere& sphere);`
+
+### `engine/cloth/cloth_goal_net.h`
+**Types:** GoalNetDesc
+- `GoalNetDesc SanitizeGoalNetDesc(const GoalNetDesc& desc);`
+- `bool BuildGoalNet(const GoalNetDesc& desc, Cloth& out);`
+
+### `engine/cloth/cloth_instance.h`
+**Types:** ClothInstance
+- `StepStats Tick(const Settings& settings, const Placement& placement, float dt, bool simulate, Sphere* spheres = nullptr, int sphereCount = 0);`
+- `bool EnsureBuilt(const Settings& settings, const Placement& placement);`
+- `void Reset();`
+- `bool SamePlacement(const Placement& a, const Placement& b);`
+
+### `engine/cloth/cloth_renderer.h`
+**Types:** ClothComponent
+- `void ClothRenderer_Draw(ClothComponent& cloth);`
+- `void ClothRenderer_Finalize();`
+
+### `engine/cloth/cloth_settings.h`
+**Types:** Settings
+- `Settings SanitizeSettings(const Settings& in);`
+- `Params ToParams(const Settings& s, float groundY);`
+- `bool SameNet(const GoalNetDesc& a, const GoalNetDesc& b);`
+- `nlohmann::json SettingsToJson(const Settings& s);`
+- `Settings SettingsFromJson(const nlohmann::json& j);`
+
+### `engine/cloth/cloth_sim.h`
+**Types:** Vec3, Spring, Params, Sphere, Placement, Cloth, StepStats, Bounds
+**Enums:** SpringKind
+- `inline float Length(Vec3 a) { return std::sqrt(Dot(a, a));`
+- `inline bool IsFinite(Vec3 a) { return std::isfinite(a.x) && std::isfinite(a.y) && std::isfinite(a.z);`
+- `Params SanitizeParams(const Params& params);`
+- `size_t ParticleCount() const { return position.size();`
+- `bool Finalize(Cloth& cloth);`
+- `Vec3 PlacePoint(const Placement& placement, Vec3 local);`
+- `void ApplyPlacement(Cloth& cloth, const Placement& placement, bool teleport);`
+- `void ResetToPlacement(Cloth& cloth, const Placement& placement);`
+- `float EffectiveStiffness(const Cloth& cloth, const Spring& spring, float requested, float h);`
+- `float EffectiveDamping(const Cloth& cloth, const Spring& spring, float requested, float h);`
+- `StepStats Step(Cloth& cloth, const Params& params, float dt, Sphere* spheres, int sphereCount);`
+- `Vec3 ParticleVelocity(const Cloth& cloth, size_t i);`
+- `Vec3 ClothMomentum(const Cloth& cloth);`
+- `void ComputeNormals(const Cloth& cloth, std::vector<Vec3>& out);`
+- `Bounds ComputeBounds(const Cloth& cloth);`
+
 ### `engine/core/builtin_assets.h`
 **Types:** Asset, TextureEntry
 - `inline bool FindTexture(const std::basic_string<Char>& romPath, Asset* out) { return detail::Lookup(romPath, &TextureEntries, out);`
@@ -635,6 +685,18 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `static DirectX::XMFLOAT3 ComputeRightWS(const engine::Transform* transform);`
 - `static DirectX::XMFLOAT3 ComputeViewUpWS(const DirectX::XMFLOAT3& forwardWS);`
 - `void ApplyToGlobalCamera(const engine::Transform* transform) const;`
+
+### `engine/ecs/cloth_component.h`
+**Types:** ID3D11Buffer, ID3D11ShaderResourceView, ClothComponent
+- `std::string Serialize() const override;`
+- `void Deserialize(const std::string& jsonStr) override;`
+- `void OnReset() override { m_instance.Reset();`
+- `cloth::Placement OwnerPlacement() const;`
+- `ID3D11ShaderResourceView* GetTextureSRV();`
+- `void ReleaseGpu();`
+
+### `engine/ecs/cloth_system.h`
+- `void ClothSystem_Update(double elapsedTime, bool playing);`
 
 ### `engine/ecs/collider_component.h`
 **Types:** ColliderComponent, Name
@@ -2452,6 +2514,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool ScriptApi_InputResetBindings(const char* action = nullptr);`
 - `bool ScriptApi_InputSaveBindings();`
 - `bool ScriptApi_TerrainSampleHeight(float x, float z, float* outHeight, DirectX::XMFLOAT3* outNormal = nullptr);`
+- `int ScriptApi_ClothReset(GameObject* object = nullptr);`
 - `void ScriptApi_CameraSetPosition(DirectX::XMFLOAT3 position);`
 - `void ScriptApi_CameraSetTarget(DirectX::XMFLOAT3 target);`
 - `void ScriptApi_CameraSetUp(DirectX::XMFLOAT3 up);`
