@@ -132,6 +132,10 @@ struct Cloth {
     float lastSubstep = 0.0f;          // h of the last substep (velocity readout)
     Placement placement;               // last ApplyPlacement (rest -> world)
     std::vector<Vec3> contactMemory;   // Step scratch: last contact normal per triangle and sphere
+    // Step scratch, reused so a frame allocates nothing (not part of the cloth's state).
+    std::vector<Vec3> scratchForce, scratchVelocity;
+    std::vector<float> scratchK, scratchC; // effective stiffness / damping per spring
+    float scratchKey[5] = {};              // h, stiffness, shear, bend, damping they were made for
 
     size_t ParticleCount() const { return position.size(); }
 };

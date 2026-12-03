@@ -560,11 +560,61 @@ exit /b 0</Command>
     <ClCompile Include="engine\terrain\terrain_collision.cpp" />
     <ClCompile Include="engine\terrain\terrain_brush.cpp" />
     <ClCompile Include="engine\terrain\terrain_splat.cpp" />
-    <ClCompile Include="engine\cloth\cloth_sim.cpp" />
-    <ClCompile Include="engine\cloth\cloth_goal_net.cpp" />
-    <ClCompile Include="engine\cloth\cloth_settings.cpp" />
-    <ClCompile Include="engine\cloth\cloth_instance.cpp" />
-    <ClCompile Include="engine\cloth\cloth_ball.cpp" />
+    <ClCompile Include="engine\cloth\cloth_sim.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_goal_net.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_settings.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_instance.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="engine\cloth\cloth_ball.cpp">
+      <!-- Optimized even in Debug: the cloth runs ~30x slower at /Od (ADR 0012). /O2 needs
+           /Zi (not /ZI), no /RTC1 and no /JMC; no PCH so the PCH's /Od settings do not apply. -->
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AnySuitable</InlineFunctionExpansion>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ProgramDatabase</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</SupportJustMyCode>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Debug|x64'"></ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="engine\cloth\cloth_renderer.cpp" />
     <ClCompile Include="engine\save\save_system.cpp" />
     <ClCompile Include="engine\rendering\billboard\billboard.cpp" />

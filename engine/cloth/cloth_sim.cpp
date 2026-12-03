@@ -96,6 +96,7 @@ struct SphereContactSet {
     float reach = 0.0f;         // radius + margin
     float maxSpeed = 0.0f;      // contacts may not make the sphere faster than this
     std::vector<uint32_t> items; // triangle index (t / 3) or particle index
+    std::vector<uint32_t> frameItems; // triangles the sphere may reach this Step (pre-cull)
 };
 
 // One positional contact between a sphere and up to 3 particles meeting at a point with
@@ -137,8 +138,8 @@ void TriangleBounds(const Cloth& cloth, size_t t, Vec3& centre, float& radiusSq,
     radiusSq = std::max({Dot(a - centre, a - centre), Dot(b - centre, b - centre), Dot(c - centre, c - centre)});
 }
 
-// Candidates for this substep: anything within reach + slack of the sphere's path, plus
-// every triangle with a remembered contact.
+// Candidates for this substep (from the Step's frameItems): anything within reach +
+// slack of the sphere's path, plus every triangle with a remembered contact.
 void GatherSphereContacts(const Cloth& cloth, const Sphere& sphere, const Vec3* memory, SphereContactSet& set) {
     set.items.clear();
     const Vec3 mid = (set.start + sphere.center) * 0.5f;
@@ -152,8 +153,7 @@ void GatherSphereContacts(const Cloth& cloth, const Sphere& sphere, const Vec3* 
         }
         return;
     }
-    const size_t triangles = cloth.indices.size() / 3;
-    for (size_t t = 0; t < triangles; ++t) {
+    for (uint32_t t : set.frameItems) {
         if (Dot(memory[t], memory[t]) > 0.5f) {
             set.items.push_back(static_cast<uint32_t>(t));
             continue;
@@ -165,6 +165,32 @@ void GatherSphereContacts(const Cloth& cloth, const Sphere& sphere, const Vec3* 
         const float limit = slack + std::sqrt(radiusSq);
         const Vec3 d = centre - mid;
         if (Dot(d, d) < limit * limit) set.items.push_back(static_cast<uint32_t>(t));
+    }
+}
+
+// Pre-cull once per Step: triangles within reach of anywhere the sphere can get to this
+// Step (it moves at most `travel`: the push cap bounds its speed), with room for the
+// net moving under it, plus every triangle with a remembered contact. The per-substep
+// gather then only looks at these.
+void GatherFrameTriangles(const Cloth& cloth, const Sphere& sphere, float travel, float reach,
+                          const Vec3* memory, std::vector<uint32_t>& out) {
+    out.clear();
+    if (cloth.indices.empty() || !IsFinite(sphere.center) || !(reach > 0.0f) || !std::isfinite(travel)) return;
+    const float clothMotion = travel + 0.25f; // particles carried by the ball, plus slack
+    const float slack = travel + 2.0f * reach + clothMotion;
+    const size_t triangles = cloth.indices.size() / 3;
+    for (size_t t = 0; t < triangles; ++t) {
+        if (Dot(memory[t], memory[t]) > 0.5f) {
+            out.push_back(static_cast<uint32_t>(t));
+            continue;
+        }
+        Vec3 centre;
+        float radiusSq;
+        uint32_t ids[3];
+        TriangleBounds(cloth, t, centre, radiusSq, ids);
+        const float limit = slack + std::sqrt(radiusSq);
+        const Vec3 d = centre - sphere.center;
+        if (Dot(d, d) < limit * limit) out.push_back(static_cast<uint32_t>(t));
     }
 }
 
@@ -372,21 +398,39 @@ StepStats Step(Cloth& cloth, const Params& rawParams, float dt, Sphere* spheres,
     }
     cloth.lastSubstep = h;
 
-    // Per-spring stiffness / damping for this substep length.
-    std::vector<float> springK(cloth.springs.size());
-    std::vector<float> springC(cloth.springs.size());
-    for (size_t s = 0; s < cloth.springs.size(); ++s) {
-        const Spring& spring = cloth.springs[s];
-        springK[s] = EffectiveStiffness(cloth, spring, RequestedStiffness(p, spring.kind), h);
-        springC[s] = EffectiveDamping(cloth, spring, p.damping, h);
+    // Per-spring stiffness / damping for this substep length (rebuilt only when h or
+    // the requested values change).
+    const size_t springCount = cloth.springs.size();
+    const float key[5] = {h, p.stiffness, p.shearStiffness, p.bendStiffness, p.damping};
+    if (cloth.scratchK.size() != springCount || cloth.scratchC.size() != springCount ||
+        !std::equal(key, key + 5, cloth.scratchKey)) {
+        cloth.scratchK.resize(springCount);
+        cloth.scratchC.resize(springCount);
+        for (size_t s = 0; s < springCount; ++s) {
+            const Spring& spring = cloth.springs[s];
+            cloth.scratchK[s] = EffectiveStiffness(cloth, spring, RequestedStiffness(p, spring.kind), h);
+            cloth.scratchC[s] = EffectiveDamping(cloth, spring, p.damping, h);
+        }
+        std::copy(key, key + 5, cloth.scratchKey);
     }
+    const float* springK = cloth.scratchK.data();
+    const float* springC = cloth.scratchC.data();
+    const Spring* springs = cloth.springs.data();
 
     const size_t triangleCount = cloth.indices.size() / 3;
     const size_t memorySize = triangleCount * static_cast<size_t>(sphereCount);
     if (cloth.contactMemory.size() != memorySize) cloth.contactMemory.assign(memorySize, Vec3{});
 
-    std::vector<Vec3> force(n);
-    std::vector<Vec3> velocity(n);
+    cloth.scratchForce.resize(n);
+    cloth.scratchVelocity.resize(n);
+    // Raw pointers in the hot loops: no checked indexing in Debug builds.
+    Vec3* force = cloth.scratchForce.data();
+    Vec3* velocity = cloth.scratchVelocity.data();
+    Vec3* position = cloth.position.data();
+    Vec3* previous = cloth.previous.data();
+    const Vec3* pinTarget = cloth.pinTarget.data();
+    const float* invMass = cloth.invMass.data();
+    const float* mass = cloth.mass.data();
     std::vector<SphereContactSet> contactSets(static_cast<size_t>(sphereCount));
     // Push-out speed cap: contacts never make a sphere faster than it came in (plus
     // kSpherePushSpeed). The net absorbs the ball and never launches it; without this a
@@ -396,24 +440,27 @@ StepStats Step(Cloth& cloth, const Params& rawParams, float dt, Sphere* spheres,
         spheres[si].contacts = 0;
         const float speed = IsFinite(spheres[si].velocity) ? Length(spheres[si].velocity) : 0.0f;
         contactSets[si].maxSpeed = std::max(speed, kSpherePushSpeed);
+        GatherFrameTriangles(cloth, spheres[si], contactSets[si].maxSpeed * dt,
+                             std::max(spheres[si].radius, 0.0f) + p.collisionMargin,
+                             cloth.contactMemory.data() + si * triangleCount, contactSets[si].frameItems);
     }
 
     for (int step = 0; step < substeps; ++step) {
         // 1. Velocities and external forces.
         for (size_t i = 0; i < n; ++i) {
-            velocity[i] = (cloth.position[i] - cloth.previous[i]) * invH;
-            if (cloth.invMass[i] <= 0.0f) {
+            velocity[i] = (position[i] - previous[i]) * invH;
+            if (invMass[i] <= 0.0f) {
                 force[i] = {};
                 continue;
             }
-            const float m = cloth.mass[i];
+            const float m = mass[i];
             force[i] = p.gravity * m + (p.wind - velocity[i]) * (p.airDrag * m);
         }
 
         // 2. Springs: Hooke + damping along the spring, equal and opposite.
-        for (size_t s = 0; s < cloth.springs.size(); ++s) {
-            const Spring& spring = cloth.springs[s];
-            const Vec3 delta = cloth.position[spring.a] - cloth.position[spring.b];
+        for (size_t s = 0; s < springCount; ++s) {
+            const Spring& spring = springs[s];
+            const Vec3 delta = position[spring.a] - position[spring.b];
             const float len = Length(delta);
             if (!(len > 1.0e-7f)) continue;
             const Vec3 dir = delta * (1.0f / len);
@@ -426,15 +473,15 @@ StepStats Step(Cloth& cloth, const Params& rawParams, float dt, Sphere* spheres,
 
         // 3. Verlet integration; pinned particles sit on their targets.
         for (size_t i = 0; i < n; ++i) {
-            if (cloth.invMass[i] <= 0.0f) {
-                cloth.previous[i] = cloth.position[i];
-                cloth.position[i] = cloth.pinTarget[i];
+            if (invMass[i] <= 0.0f) {
+                previous[i] = position[i];
+                position[i] = pinTarget[i];
                 continue;
             }
-            const Vec3 x = cloth.position[i];
-            const Vec3 accel = force[i] * cloth.invMass[i];
-            cloth.position[i] = x + (x - cloth.previous[i]) + accel * (h * h);
-            cloth.previous[i] = x;
+            const Vec3 x = position[i];
+            const Vec3 accel = force[i] * invMass[i];
+            position[i] = x + (x - previous[i]) + accel * (h * h);
+            previous[i] = x;
         }
 
         // 4. Spheres move with their velocity; gather what they may touch.
@@ -459,18 +506,22 @@ StepStats Step(Cloth& cloth, const Params& rawParams, float dt, Sphere* spheres,
         const int passes = std::max(1, p.stretchIterations);
         for (int pass = 0; pass < passes; ++pass) {
             if (p.maxStretch > 0.0f && p.stretchIterations > 0) {
-                for (const Spring& spring : cloth.springs) {
-                    const float wa = cloth.invMass[spring.a];
-                    const float wb = cloth.invMass[spring.b];
+                for (size_t s = 0; s < springCount; ++s) {
+                    const Spring& spring = springs[s];
+                    const float wa = invMass[spring.a];
+                    const float wb = invMass[spring.b];
                     const float w = wa + wb;
                     if (w <= 0.0f) continue;
-                    const Vec3 delta = cloth.position[spring.a] - cloth.position[spring.b];
-                    const float len = Length(delta);
+                    const Vec3 delta = position[spring.a] - position[spring.b];
+                    // Compare squared lengths first: most springs are within the limit.
+                    const float lenSq = Dot(delta, delta);
                     const float maxLen = spring.restLength * p.maxStretch;
-                    if (!(len > maxLen) || !(len > 1.0e-7f)) continue;
+                    if (!(lenSq > maxLen * maxLen)) continue;
+                    const float len = std::sqrt(lenSq);
+                    if (!(len > 1.0e-7f)) continue;
                     const Vec3 corr = delta * ((len - maxLen) / (len * w));
-                    cloth.position[spring.a] -= corr * wa;
-                    cloth.position[spring.b] += corr * wb;
+                    position[spring.a] -= corr * wa;
+                    position[spring.b] += corr * wb;
                 }
             }
             for (int si = 0; si < sphereCount; ++si) {

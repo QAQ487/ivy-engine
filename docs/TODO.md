@@ -116,6 +116,7 @@
   - 已知：只有 Standard 光照（PBR／Toon 場景都用 Standard）。
 - [ ] **步驟 3：同個波互動**（source 已做，等 Windows 驗收）：`collideBalls`／`ballTag`；`ClothSystem_Update` 喺 physics 之後收集 active、非 trigger `SphereCollider`＋dynamic `Rigidbody` component 嘅物件，用 `cloth_ball`（純邏輯）由 `center - velocity·dt` sweep 到 `center`，有接觸先寫返位置同速度。修咗一個能量 bug：個波夾喺地面同網底 pin 住嗰行之間，contact 嘅位置修正會變成速度（試過射出 24 m/s）；而家 contact 唔可以令個波快過佢入嚟嘅速度（＋1 m/s）。彈返：18／30 m/s 射低波最多約 22%（6.5 m/s），平均約 3 m/s。試過 internal damping、阻尼、硬度、空氣阻力，對彈返幾乎冇影響，冇加。Testbed `scene_cloth_goal_demo.json` 開咗 3D physics，`SampleShootBallScript`（Debug 編入）每 3 秒射一球。Linux：`tests/cloth_ball_test.cpp`。
   - 待 Windows 確認：波入網網會唔會鼓起、接住、跌落網底；波有冇穿網；柱有冇擋波；每 frame 時間（波喺網附近先多咗 sweep）。
+  - 效能（owner 報 Debug build：撞網前 30 fps、撞網時 18 fps）：Linux `-O0`＋assertions 重現到（30／37 ms 每 frame），原因係 Debug `/Od` 跑模擬。修正：`engine/cloth/` 五個純邏輯 `.cpp` 喺 Debug 都用 `/O2`（per-file：`/Zi`、冇 `/RTC1`、冇 `/JMC`、唔用 PCH）；hot loop 用 raw pointer；每 frame 唔再 allocate（scratch 留喺 `Cloth`）；波嘅候選三角形每 Step 篩一次（之前每 substep 掃晒 4,700 個）。Linux 量度：cloth 檔 `-O2`＋assertions 約 1.5 ms／frame（撞網同唔撞網一樣），`-O2` 由 2.3 降到 1.5 ms。待 Windows Debug 確認返到 60 fps。
 - [ ] **步驟 4：Script API**：`ScriptApi_ClothReset`（v54），標題畫面 loop 用。
 
 ## AI 系統套件（source audit：引擎內全部 missing）
