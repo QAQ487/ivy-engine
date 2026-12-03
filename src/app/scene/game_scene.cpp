@@ -51,6 +51,8 @@
 #include "engine/ecs/prefab_runtime.h"
 #include "engine/ecs/visual_system.h"
 #include "engine/terrain/terrain_renderer.h"
+#include "engine/cloth/cloth_renderer.h"
+#include "engine/ecs/cloth_system.h"
 #include "engine/ecs/audio_system.h"
 #include "engine/ecs/effect_system_flush.h"
 #include "engine/core/job_system.h"
@@ -307,6 +309,7 @@ void ReleaseScene3D() {
     engine::ParticleSystem::Instance().Finalize(); Billboard::Finalize();
     Ibl_Finalize(); Skybox_Finalize(); Shadow::Finalize(); ShadowVolume::Finalize();
     TerrainRenderer_Finalize();
+    ClothRenderer_Finalize();
     s_scene3DReady=false;
 }
 void EnsureScene3D() {
@@ -533,6 +536,9 @@ void GameScene::Update(double elapsed_time) {
 		PrefabRuntime_FlushDestroyed();
 		if(s_scene3DReady) engine::ParticleSystem::Instance().Reset();
 	}
+
+	// Cloth (ADR 0012): simulated in Play after physics, at rest in Edit mode.
+	if(!SceneLoader_Is2D()) ClothSystem_Update(elapsed_time, EngineGUI_IsPlaying());
 
 	if (!DebugCamera_IsEnabled())
 		CameraDirector_Update(elapsed_time, SceneLoader_GetSceneNodes());

@@ -85,6 +85,7 @@
 #include "engine/ecs/visual_component.h"
 #include "engine/ecs/billboard_component.h"
 #include "engine/ecs/terrain_component.h"
+#include "engine/ecs/cloth_component.h"
 #include "engine/ecs/sprite_renderer_component.h"
 #include "engine/ecs/sprite_animator_component.h"
 #include "engine/ecs/material_component.h"

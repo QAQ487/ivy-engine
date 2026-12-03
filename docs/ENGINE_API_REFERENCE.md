@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (201 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (206 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -334,6 +334,26 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `GoalNetDesc SanitizeGoalNetDesc(const GoalNetDesc& desc);`
 - `bool BuildGoalNet(const GoalNetDesc& desc, Cloth& out);`
 
+### `engine/cloth/cloth_instance.h`
+**Types:** ClothInstance
+- `StepStats Tick(const Settings& settings, const Placement& placement, float dt, bool simulate, Sphere* spheres = nullptr, int sphereCount = 0);`
+- `bool EnsureBuilt(const Settings& settings, const Placement& placement);`
+- `void Reset();`
+- `bool SamePlacement(const Placement& a, const Placement& b);`
+
+### `engine/cloth/cloth_renderer.h`
+**Types:** ClothComponent
+- `void ClothRenderer_Draw(ClothComponent& cloth);`
+- `void ClothRenderer_Finalize();`
+
+### `engine/cloth/cloth_settings.h`
+**Types:** Settings
+- `Settings SanitizeSettings(const Settings& in);`
+- `Params ToParams(const Settings& s, float groundY);`
+- `bool SameNet(const GoalNetDesc& a, const GoalNetDesc& b);`
+- `nlohmann::json SettingsToJson(const Settings& s);`
+- `Settings SettingsFromJson(const nlohmann::json& j);`
+
 ### `engine/cloth/cloth_sim.h`
 **Types:** Vec3, Spring, Params, Sphere, Placement, Cloth, StepStats, Bounds
 **Enums:** SpringKind
@@ -659,6 +679,18 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `static DirectX::XMFLOAT3 ComputeRightWS(const engine::Transform* transform);`
 - `static DirectX::XMFLOAT3 ComputeViewUpWS(const DirectX::XMFLOAT3& forwardWS);`
 - `void ApplyToGlobalCamera(const engine::Transform* transform) const;`
+
+### `engine/ecs/cloth_component.h`
+**Types:** ID3D11Buffer, ID3D11ShaderResourceView, ClothComponent
+- `std::string Serialize() const override;`
+- `void Deserialize(const std::string& jsonStr) override;`
+- `void OnReset() override { m_instance.Reset();`
+- `cloth::Placement OwnerPlacement() const;`
+- `ID3D11ShaderResourceView* GetTextureSRV();`
+- `void ReleaseGpu();`
+
+### `engine/ecs/cloth_system.h`
+- `void ClothSystem_Update(double elapsedTime, bool playing);`
 
 ### `engine/ecs/collider_component.h`
 **Types:** ColliderComponent, Name

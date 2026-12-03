@@ -1272,6 +1272,109 @@ void DrawTerrain(GameObject* n, TerrainComponent* tc, bool& dirty) {
     s.Finish([n] { n->RemoveComponent<TerrainComponent>(); });
 }
 
+// --------------------------------------------------------------------- Cloth
+
+void DrawCloth(GameObject* n, ClothComponent* cc, bool& dirty) {
+    cloth::Settings& cs = cc->settings;
+    Section s(n, "Cloth", ICON_FA_FUTBOL, "Cloth", insp::Accent::Render, cc, &cs.enabled, dirty);
+    if (s.Open()) {
+        if (cc->Instance().EnsureBuilt(cs, cc->OwnerPlacement())) {
+            const cloth::Cloth& c = cc->Instance().GetCloth();
+            char info[96];
+            std::snprintf(info, sizeof(info), "%zu particles \xC2\xB7 %zu springs", c.ParticleCount(),
+                c.springs.size());
+            insp::ReadOnlyRow(ICON_FA_TABLE_CELLS, "Net", "Particles / springs", info);
+        }
+
+        insp::SubHeading(ICON_FA_RULER_COMBINED, "Goal Net", "Position, rotation Y and scale X place it", false);
+        {
+            float size[2] = { cs.net.width, cs.net.height };
+            if (insp::DragVecN(ICON_FA_EXPAND, "Size", "Mouth width / height (m)", size, 2, 0.05f,
+                    0.3f, 30.0f, 7.32f, 0.0f, "%.2f", "WH")) {
+                cs.net.width = size[0];
+                cs.net.height = size[1];
+                dirty = true;
+            }
+        }
+        {
+            float depth[2] = { cs.net.depthTop, cs.net.depthBottom };
+            if (insp::DragVecN(ICON_FA_ARROWS_LEFT_RIGHT, "Depth", "Depth at the top / ground (m)", depth, 2,
+                    0.05f, 0.0f, 10.0f, 1.0f, 0.0f, "%.2f", "TB")) {
+                cs.net.depthTop = depth[0];
+                cs.net.depthBottom = depth[1];
+                dirty = true;
+            }
+        }
+        { insp::PropRow r(ICON_FA_BORDER_ALL, "Cell", "Spring spacing (m); smaller = more particles");
+          Mark(ImGui::DragFloat("##v", &cs.net.cellSize, 0.005f, 0.03f, 2.0f, "%.3f"), dirty); }
+        { insp::PropRow r(ICON_FA_WEIGHT_HANGING, "Mass", "Total net mass (kg)");
+          Mark(ImGui::DragFloat("##v", &cs.net.mass, 0.1f, 0.01f, 1000.0f, "%.2f"), dirty); }
+
+        insp::SubHeading(ICON_FA_GAUGE, "Simulation", "Mass-spring, simulated in Play", false);
+        { insp::PropRow r(ICON_FA_LINK, "Stretch", "Structural stiffness (N/m)");
+          Mark(ImGui::DragFloat("##v", &cs.stiffness, 5.0f, 0.0f, 1.0e5f, "%.0f"), dirty); }
+        { insp::PropRow r(ICON_FA_LINK, "Shear", "Shear stiffness (N/m)");
+          Mark(ImGui::DragFloat("##v", &cs.shearStiffness, 5.0f, 0.0f, 1.0e5f, "%.0f"), dirty); }
+        { insp::PropRow r(ICON_FA_LINK, "Bend", "Bend stiffness (N/m)");
+          Mark(ImGui::DragFloat("##v", &cs.bendStiffness, 1.0f, 0.0f, 1.0e5f, "%.0f"), dirty); }
+        { insp::PropRow r(ICON_FA_DROPLET, "Damping", "Spring damping (N s/m)");
+          Mark(ImGui::DragFloat("##v", &cs.damping, 0.01f, 0.0f, 100.0f, "%.2f"), dirty); }
+        { insp::PropRow r(ICON_FA_WIND, "Drag", "Air drag per particle (1/s)");
+          Mark(ImGui::DragFloat("##v", &cs.airDrag, 0.01f, 0.0f, 10.0f, "%.2f"), dirty); }
+        {
+            float wind[3] = { cs.wind.x, cs.wind.y, cs.wind.z };
+            if (insp::DragVecN(ICON_FA_WIND, "Wind", "Wind velocity (m/s, world)", wind, 3, 0.1f,
+                    -100.0f, 100.0f, 0.0f, 0.0f, "%.1f", "XYZ")) {
+                cs.wind = { wind[0], wind[1], wind[2] };
+                dirty = true;
+            }
+        }
+        { insp::PropRow r(ICON_FA_ARROW_DOWN, "Gravity", "Gravity scale");
+          Mark(ImGui::DragFloat("##v", &cs.gravityScale, 0.05f, -cloth::kMaxGravityScale, cloth::kMaxGravityScale, "%.2f"), dirty); }
+        { insp::PropRow r(ICON_FA_ARROWS_UP_DOWN, "Max Len", "Stretch limit (x rest length)");
+          Mark(ImGui::DragFloat("##v", &cs.maxStretch, 0.01f, 1.0f, 2.0f, "%.2f"), dirty); }
+        { insp::PropRow r(ICON_FA_REPEAT, "Substeps", "Substeps per frame (more = stiffer, slower)");
+          Mark(ImGui::SliderInt("##v", &cs.substeps, 1, cloth::kMaxSubsteps), dirty); }
+        { insp::PropRow r(ICON_FA_REPEAT, "Passes", "Stretch-limit passes per substep");
+          Mark(ImGui::SliderInt("##v", &cs.stretchIterations, 0, 8), dirty); }
+
+        insp::SubHeading(ICON_FA_PALETTE, "Surface");
+        {
+            std::string tex = cs.texture;
+            if (insp::AssetField(ICON_FA_IMAGE, "Texture", "Net texture (alpha = holes)", tex, kTextureExts,
+                    IM_ARRAYSIZE(kTextureExts))) {
+                cs.texture = tex;
+                cc->InvalidateTexture();
+                dirty = true;
+            }
+        }
+        { insp::PropRow r(ICON_FA_TABLE_CELLS_LARGE, "Tile", "Texture tile size (m)");
+          Mark(ImGui::DragFloat("##v", &cs.net.uvTileSize, 0.01f, 0.01f, 100.0f, "%.2f"), dirty); }
+        { insp::PropRow r(ICON_FA_SCISSORS, "Cutoff", "Alpha below this is a hole");
+          Mark(ImGui::SliderFloat("##v", &cs.alphaCutoff, 0.0f, 1.0f), dirty); }
+        {
+            float color[3] = { cs.colorR, cs.colorG, cs.colorB };
+            insp::PropRow r(ICON_FA_PALETTE, "Color");
+            if (ImGui::ColorEdit3("##v", color)) {
+                cs.colorR = color[0];
+                cs.colorG = color[1];
+                cs.colorB = color[2];
+                dirty = true;
+            }
+        }
+        { insp::PropRow r(ICON_FA_CIRCLE_HALF_STROKE, "Rough", "Roughness"); Mark(ImGui::SliderFloat("##v", &cs.roughness, 0.0f, 1.0f), dirty); }
+        insp::Toggle toggles[] = {
+            { ICON_FA_CLOUD, "Shadows", &cs.castShadows },
+            { ICON_FA_MAP, "Ground", &cs.ground, nullptr },
+            { ICON_FA_THUMBTACK, "Pin Back", &cs.net.pinBackTop, nullptr },
+        };
+        Mark(insp::ToggleRow(toggles, IM_ARRAYSIZE(toggles)), dirty);
+    }
+    cs = cloth::SanitizeSettings(cs);
+    s.EndEdit();
+    s.Finish([n] { n->RemoveComponent<ClothComponent>(); });
+}
+
 // -------------------------------------------------------------- Add component
 
 void DrawAddComponent(GameObject* n, bool& dirty) {
@@ -1322,6 +1425,7 @@ void DrawAddComponent(GameObject* n, bool& dirty) {
     option("Render", ICON_FA_FILM, "Sprite Animator", "SpriteAnimator", !n->GetComponent<SpriteAnimatorComponent>(), [&] { n->AddComponent<SpriteAnimatorComponent>(); });
     option("Render", ICON_FA_IMAGE, "Billboard", "Billboard", !n->GetComponent<BillboardComponent>(), [&] { n->AddComponent<BillboardComponent>(); });
     option("Render", ICON_FA_MOUNTAIN, "Terrain", "Terrain", !n->GetComponent<TerrainComponent>(), [&] { n->AddComponent<TerrainComponent>(); });
+    option("Render", ICON_FA_FUTBOL, "Cloth", "Cloth", !n->GetComponent<ClothComponent>(), [&] { n->AddComponent<ClothComponent>(); });
     option("Render", ICON_FA_WAND_MAGIC_SPARKLES, "Effect", "Effect", !n->GetComponent<EffectComponent>(), [&] { n->AddComponent<EffectComponent>(); });
     option("Light", ICON_FA_VIDEO, "Camera", "Camera", !n->GetComponent<CameraComponent>(), [&] { n->AddComponent<CameraComponent>(); });
     option("Light", ICON_FA_SUN, "Directional Light", "DirectionalLight", !n->GetComponent<DirectionalLightComponent>(), [&] { n->AddComponent<DirectionalLightComponent>(); });
@@ -1396,6 +1500,7 @@ void DrawEditorInspectorPanel(bool playVisuals, bool* open)
             if (auto* sa = n->GetComponent<SpriteAnimatorComponent>()) DrawSpriteAnimator(n, sa, dirty);
             if (auto* bb = n->GetComponent<BillboardComponent>()) DrawBillboard(n, bb, dirty);
             if (auto* tc = n->GetComponent<TerrainComponent>()) DrawTerrain(n, tc, dirty);
+            if (auto* cl = n->GetComponent<ClothComponent>()) DrawCloth(n, cl, dirty);
 
             DrawAddComponent(n, dirty);
 

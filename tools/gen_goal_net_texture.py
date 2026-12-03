@@ -3,7 +3,7 @@
 
 Original procedural content (no third-party assets):
 
-  testbed/rom/texture/cloth/goal_net.png   256 x 256 RGBA, tileable
+  resources/texture/cloth/goal_net.png   256 x 256 RGBA, tileable
 
 One tile is 4 x 4 square meshes of white twisted rope with a knot at every crossing.
 Alpha is the rope coverage (anti-aliased), so the cloth pixel shader can alpha-clip the
@@ -22,7 +22,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXTURE_PATH = ROOT / "testbed/rom/texture/cloth/goal_net.png"
+TEXTURE_PATH = ROOT / "resources/texture/cloth/goal_net.png"
 
 SIZE = 256
 MESHES = 4                    # meshes per tile side

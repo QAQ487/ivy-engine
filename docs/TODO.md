@@ -109,9 +109,11 @@
 
 目標：標題畫面用嘅龍門網布料模擬（mass-spring），波射入網時網會鼓起，球同網之間動量守恆。每步一個 PR，Windows 驗收後先做下一步。
 
-- [ ] **步驟 1：地基**（source 已做；純邏輯，冇 Windows 改動要驗）：`engine/cloth/cloth_sim.{h,cpp}`——粒子＋三種彈簧（structural／shear／bend，Hooke＋沿彈簧阻尼）、Verlet 固定 substep（預設 12）、穩定性上限（彈簧太硬自動 clamp）、Provot 拉長上限、風阻、地面、球 vs 三角形碰撞（按質量比例分位移 → 球＋網動量守恆，同拉長上限一齊迭代）、placement（位置＋yaw＋scale）、reset、normal、bounds。`engine/cloth/cloth_goal_net.{h,cpp}`——參數生成龍門網（頂＋後一張、兩邊側網共用邊粒子、固定橫樑／柱／地面／後橫樑、按面積分質量、每塊網自己嘅 UV）。網紋理 `testbed/rom/texture/cloth/goal_net.png` 由 `tools/gen_goal_net_texture.py` 生成（`--check` 已入 `run_linux_checks.sh`）。已加入兩個 `.vcxproj`（未有人用；MSVC 編譯等下次 Windows build 順便確認）。Linux：`tests/cloth_sim_test.cpp`（亦用 ASan／UBSan 跑過；30 球 15／32 m/s 射角位／低／高都留喺網入面）。
+- [ ] **步驟 1：地基**（source 已做；純邏輯，冇 Windows 改動要驗）：`engine/cloth/cloth_sim.{h,cpp}`——粒子＋三種彈簧（structural／shear／bend，Hooke＋沿彈簧阻尼）、Verlet 固定 substep（預設 12）、穩定性上限（彈簧太硬自動 clamp）、Provot 拉長上限、風阻、地面、球 vs 三角形碰撞（按質量比例分位移 → 球＋網動量守恆，同拉長上限一齊迭代）、placement（位置＋yaw＋scale）、reset、normal、bounds。`engine/cloth/cloth_goal_net.{h,cpp}`——參數生成龍門網（頂＋後一張、兩邊側網共用邊粒子、固定橫樑／柱／地面／後橫樑、按面積分質量、每塊網自己嘅 UV）。網紋理（引擎預設，步驟 2 搬去 `resources/texture/cloth/goal_net.png`，content 用 `rom/texture/cloth/goal_net.png` 讀到）由 `tools/gen_goal_net_texture.py` 生成（`--check` 已入 `run_linux_checks.sh`）。已加入兩個 `.vcxproj`（未有人用；MSVC 編譯等下次 Windows build 順便確認）。Linux：`tests/cloth_sim_test.cpp`（亦用 ASan／UBSan 跑過；30 球 15／32 m/s 射角位／低／高都留喺網入面）。
   - 已知：預設網約 2,500 粒子、14,000 彈簧，Linux `-O2` 每 frame 約 2 ms（單核）；substep 少過 12 快波會穿網。波入網後會以約 5 m/s 彈返出嚟（冇重力測試），步驟 3 再調。
-- [ ] **步驟 2：睇到個網**：`Cloth` component（JSON、inspector、undo、Add Component）＋ `cloth_renderer`（dynamic VB 每 frame 上傳、雙面、`PixelShaderCloth` alpha clip、CSM 投影）＋ testbed 示範場景。
+- [ ] **步驟 2：睇到個網**（source 已做，等 Windows 驗收）：`Cloth` component（JSON、inspector、undo、Add Component）＋ `cloth_renderer`（dynamic VB 每 frame 上傳、雙面、`PixelShaderCloth` alpha clip、CSM 投影用 `PixelShaderClothShadow`）＋ testbed `scene_cloth_goal_demo.json`。純邏輯 `cloth_settings`（JSON／clamp）同 `cloth_instance`（Edit 靜止跟物件、Play 由靜止開始模擬、Stop 還原、改網重建）有 Linux test；renderer／component／inspector 只做咗 mingw syntax check。
+  - 待 Windows 確認：網睇到、兩面都有光、洞透明、影有洞；Play 時下垂同隨風擺、Stop 還原；inspector 改 Cell 即時重建、Undo 正常；龍門框 primitive Cylinder 尺寸（假設直徑 1、高 1、中心喺原點）啱唔啱；每 frame 模擬時間。
+  - 已知：只有 Standard 光照（PBR／Toon 場景都用 Standard）。
 - [ ] **步驟 3：同個波互動**：用 tag／物件名揀 sphere collider，抽返 physics 嗰 frame 嘅位移再交俾 cloth sweep，寫返位置同速度；調參數（彈返、下垂）。
 - [ ] **步驟 4：Script API**：`ScriptApi_ClothReset`（v54），標題畫面 loop 用。
 
