@@ -45,6 +45,7 @@ bool SamplePenaltyDirectorScript::Resolve() {
     if (!m_visual)
         return false;
     m_spot = FromXM(m_ball->GetPosition());
+    m_ballRotation = m_ball->GetRotation();
     m_kickerChest = FromXM(m_kicker->GetPosition()) + V3{0.0f, kChestHeight, 0.0f};
 
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
@@ -96,10 +97,7 @@ void SamplePenaltyDirectorScript::FinishCalibration(bool measured, V3 hipsWorld)
 
 void SamplePenaltyDirectorScript::StartLoop() {
     ScriptApi_ClothReset(nullptr); // the net hangs still again
-    m_ball->SetPosition(ToXM(m_spot));
-    m_ball->m_previousPosition = ToXM(m_spot); // no swept path through the goal
-    ScriptApi_RigidbodySetVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
-    ScriptApi_RigidbodySetAngularVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
+    ResetBall();
     ScriptApi_Visual_PlayClipLoop(m_visual, idleClip.c_str(), true);
     m_aim = penalty::AimPoint(m_shot++, aimHalfWidth, aimLowY, aimHighY, goalZ);
     m_launched = false;
@@ -107,11 +105,22 @@ void SamplePenaltyDirectorScript::StartLoop() {
     Enter(Phase::Spot);
 }
 
+// Ball back on the spot, as authored: no velocity, no spin (the strike's spin is physical:
+// the Rigidbody integrates it and contacts change it, so it lasts until zeroed here).
+void SamplePenaltyDirectorScript::ResetBall() {
+    m_ball->SetPosition(ToXM(m_spot));
+    m_ball->m_previousPosition = ToXM(m_spot); // no swept path through the goal
+    m_ball->SetRotation(m_ballRotation);
+    ScriptApi_RigidbodySetVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
+    ScriptApi_RigidbodySetAngularVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
+}
+
 void SamplePenaltyDirectorScript::Enter(Phase phase) {
     m_phase = phase;
     m_phaseTime = 0.0f;
     if (phase == Phase::RunUp) {
         ScriptApi_Visual_PlayClipLoop(m_visual, kickClip.c_str(), false);
+        ResetBall(); // every kick starts from a still ball, whatever happened since the loop began
         m_kickTime = 0.0f;
         m_hipsSmooth = m_hipsStart;
     }

@@ -6,6 +6,7 @@
 #include "engine/scripting/script_fields.h"
 #include "SamplePenaltyShotMath.h"
 
+#include <DirectXMath.h>
 #include <string>
 
 class VisualComponent;
@@ -19,7 +20,8 @@ class VisualComponent;
 // strike in slow motion -> camera chases the ball -> reverse angle from behind the net,
 // slow motion as the ball hits it -> wide crane while the net settles -> the net
 // (ScriptApi_ClothReset, v54), ball and kicker are reset and the next shot goes to
-// another corner. The camera uses the Intro camera mode (ScriptApi_CameraSet*).
+// another corner; before every kick the ball is put back on the spot with its authored
+// rotation, no velocity and no spin. The camera uses the Intro camera mode (ScriptApi_CameraSet*).
 //
 // The kicker is placed by the script so that the clip's foot meets the ball: clipBall*
 // is the ball centre at contact in clip units (Mixamo: centimetres, before the object's
@@ -71,6 +73,7 @@ private:
     bool Resolve();
     void FinishCalibration(bool measured, penalty::V3 hipsWorld);
     void StartLoop();
+    void ResetBall();
     void Enter(Phase phase);
     void Launch();
     penalty::V3 BallPosition() const;
@@ -93,6 +96,7 @@ private:
     float m_side = 1.0f;
     penalty::RigFrame m_rig;
     penalty::V3 m_spot;
+    DirectX::XMFLOAT3 m_ballRotation{}; // authored pose, restored before every kick
     penalty::V3 m_kickerChest;
     penalty::V3 m_hipsStart;
     penalty::V3 m_hipsSmooth;
