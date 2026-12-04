@@ -123,6 +123,7 @@ void SamplePenaltyDirectorScript::ResetBall() {
 // Keeper back on his line facing the kicker, idle; picks this shot's dive and its time.
 void SamplePenaltyDirectorScript::ResetKeeper() {
     m_keeperDived = false;
+    m_keeperDiving = false;
     if (!m_keeper)
         return;
     const V3 pos = {0.0f, m_keeper->GetPosition().y, goalZ - keeperLineOffset};
@@ -133,12 +134,37 @@ void SamplePenaltyDirectorScript::ResetKeeper() {
     m_keeperDiveTime = penalty::KeeperDiveTime(contactTime, m_spot, m_aim, shotSpeed, keeperReachTime);
 }
 
-void SamplePenaltyDirectorScript::UpdateKeeper() {
-    if (!m_keeper || m_keeperDived || m_kickTime < m_keeperDiveTime)
+void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
+    if (!m_keeper)
         return;
-    m_keeperDived = true;
-    const bool left = penalty::KeeperDivesLeft(m_rig, penalty::KeeperDiveSide(m_aim, keeperBeatenAboveY));
-    ScriptApi_Visual_PlayClipLoop(m_keeperVisual, (left ? keeperDiveLeftClip : keeperDiveRightClip).c_str(), false);
+    if (!m_keeperDived) {
+        if (m_kickTime < m_keeperDiveTime)
+            return;
+        m_keeperDived = true;
+        const bool left = penalty::KeeperDivesLeft(m_rig, penalty::KeeperDiveSide(m_aim, keeperBeatenAboveY));
+        ScriptApi_Visual_PlayClipLoop(m_keeperVisual, (left ? keeperDiveLeftClip : keeperDiveRightClip).c_str(), false);
+        m_keeperDiving = true;
+        m_keeperDiveClock = 0.0f;
+        m_keeperDiveLength = ScriptApi_Visual_GetClipDuration(m_keeperVisual);
+        return;
+    }
+    if (!m_keeperDiving)
+        return;
+    m_keeperDiveClock += dt;
+    if (m_keeperDiveClock < m_keeperDiveLength)
+        return;
+    // The dive ends with him standing, facing the kicker, away from his line. The idle
+    // clip starts with the hips over the object's origin: move the origin under the hips
+    // so the idle loop carries on from there instead of snapping back to the line.
+    m_keeperDiving = false;
+    DirectX::XMFLOAT3 hips{}, hipsRot{};
+    if (ScriptApi_Visual_TryGetBoneWorld(m_keeperVisual, keeperHipsBone.c_str(), hips, hipsRot) &&
+        penalty::IsFinite(FromXM(hips))) {
+        const DirectX::XMFLOAT3 pos = {hips.x, m_keeper->GetPosition().y, hips.z};
+        m_keeper->SetPosition(pos);
+        m_keeper->m_previousPosition = pos;
+    }
+    ScriptApi_Visual_PlayClipLoop(m_keeperVisual, keeperIdleClip.c_str(), true);
 }
 
 void SamplePenaltyDirectorScript::Enter(Phase phase) {
@@ -215,7 +241,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
 
     case Phase::RunUp: {
         m_kickTime += dt;
-        UpdateKeeper();
+        UpdateKeeper(dt);
         bool ok = false;
         const V3 hips = HipsWorld(ok);
         if (ok)
@@ -230,7 +256,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
 
     case Phase::Chase: {
         m_kickTime += dt;
-        UpdateKeeper(); // a late dive (small keeperReachTime) starts after the strike
+        UpdateKeeper(dt); // a late dive (small keeperReachTime) starts after the strike
         const V3 ball = BallPosition();
         ApplyCamera(penalty::ShotBallChase(ball, BallVelocity(), m_side), dt);
         if (ball.z > goalZ - kChaseCutDistance || m_phaseTime >= chaseMaxDuration)
@@ -240,7 +266,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
 
     case Phase::Net:
         m_kickTime += dt;
-        UpdateKeeper();
+        UpdateKeeper(dt);
         ApplyCamera(penalty::ShotNetReverse(m_aim, goalZ, m_side, m_phaseTime / netDuration), dt);
         if (!m_inGoal && BallPosition().z > goalZ) {
             m_inGoal = true;
@@ -253,6 +279,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
         return;
 
     case Phase::Wide:
+        UpdateKeeper(dt); // the dive ends here: back to idle
         ApplyCamera(penalty::ShotWide(m_spot, goalZ, m_side, m_phaseTime / wideDuration), dt);
         if (m_phaseTime >= wideDuration)
             StartLoop();

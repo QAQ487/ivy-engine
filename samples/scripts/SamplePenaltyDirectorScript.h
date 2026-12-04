@@ -27,7 +27,9 @@ class VisualComponent;
 // Mixamo "dive to the left" one being the keeper's own left): stands on the goal line
 // facing the kicker, turned with the kicker's measured clip axes. Each shot he dives
 // towards a high shot (it beats him over the top) or the wrong way from a low one, timed
-// so that he is keeperReachTime into the dive clip as the ball arrives. He has no
+// so that he is keeperReachTime into the dive clip as the ball arrives; when the dive
+// clip ends he goes straight back to his idle loop where the dive left him (read from
+// keeperHipsBone), so he never freezes on the last frame. He has no
 // collider, so the ball never touches him. Clip names are per mesh asset: when the keeper
 // shares the kicker's mesh, give his clips names the kicker does not use.
 //
@@ -49,6 +51,7 @@ public:
     X(std::string, keeperIdleClip, std::string("keeperIdle")) \
     X(std::string, keeperDiveLeftClip, std::string("keeperDiveLeft")) \
     X(std::string, keeperDiveRightClip, std::string("keeperDiveRight")) \
+    X(std::string, keeperHipsBone, std::string("mixamorig:Hips")) \
     X(float, keeperLineOffset, 0.3f) \
     X(float, keeperReachTime, 0.85f) \
     X(float, keeperBeatenAboveY, 1.6f) \
@@ -90,7 +93,7 @@ private:
     void StartLoop();
     void ResetBall();
     void ResetKeeper();
-    void UpdateKeeper();
+    void UpdateKeeper(float dt);
     void Enter(Phase phase);
     void Launch();
     penalty::V3 BallPosition() const;
@@ -105,6 +108,9 @@ private:
     VisualComponent* m_keeperVisual = nullptr;
     float m_keeperDiveTime = 0.0f;                // m_kickTime at which he dives
     bool m_keeperDived = false;
+    bool m_keeperDiving = false;                  // dive clip playing
+    float m_keeperDiveClock = 0.0f;               // time into the dive clip
+    float m_keeperDiveLength = 0.0f;              // its duration
     Phase m_phase = Phase::Resolve;
     float m_phaseTime = 0.0f;
     float m_kickTime = 0.0f;                      // since the run-up began
