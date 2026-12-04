@@ -119,6 +119,9 @@
   - 效能（owner 報 Debug build：撞網前 30 fps、撞網時 18 fps）：Linux `-O0`＋assertions 重現到（30／37 ms 每 frame），原因係 Debug `/Od` 跑模擬。修正：`engine/cloth/` 五個純邏輯 `.cpp` 喺 Debug 都用 `/O2`（per-file：`/Zi`、冇 `/RTC1`、冇 `/JMC`、唔用 PCH）；hot loop 用 raw pointer；每 frame 唔再 allocate（scratch 留喺 `Cloth`）；波嘅候選三角形每 Step 篩一次（之前每 substep 掃晒 4,700 個）。Linux 量度：cloth 檔 `-O2`＋assertions 約 1.5 ms／frame（撞網同唔撞網一樣），`-O2` 由 2.3 降到 1.5 ms。待 Windows Debug 確認返到 60 fps。
 - [ ] **步驟 4：Script API**（source 已做，等 Windows 驗收）：`int ScriptApi_ClothReset(GameObject* object = nullptr)`（ScriptRuntimeApi v54；v53 export 照留）——物件同佢嘅子物件上面 enabled 嘅 `Cloth`（`nullptr` = 成個場景）返去靜止，Play 中會由靜止繼續模擬；回傳 reset 咗幾多張網；舊 host 回傳 0。Reset 亦會清走網記住嘅接觸（之前冇清，個波貼住網時 reset 會用舊法線推個波）。`SampleShootBallScript` 加咗 `resetNet`（預設 1：每次射之前 reset 網；開咗就唔係 parallel-safe）。Linux：`tests/cloth_instance_test.cpp` 驗證 reset 之後再射同第一球一模一樣；host 只做咗 mingw syntax check。
   - 待 Windows 確認：示範場景每次射之前網即刻返到靜止；`resetNet` 改 0 網會繼續郁；舊 `GameScripts.dll`（v53）照舊載入。
+- [ ] **步驟 5：標題畫面電影感 loop**（source 已做，等 Windows 驗收）：testbed `scene_penalty_cinematic.json`——Y Bot（Idle＋Mixamo「Soccer Penalty Kick」，`rom/model/player/Soccer_Penalty_Kick.fbx`）喺 11 m 罰球點後面，`SamplePenaltyDirectorScript`（Debug 編入，Director 物件）用 Intro 鏡頭模式切 6 個鏡：草地高度影個波 → 射手 → 側面跟住助跑 → 出腳慢鏡（0.2×）→ 跟波 → 龍門後面反打（波入網慢鏡 0.3×＋震鏡）→ 大全景升降；之後 `ScriptApi_ClothReset`、波同射手重設，下一球射另一個角。場景加咗剪草條紋、禁區線、罰球點、黃昏斜陽、canvas 黑邊（2.39:1）。踢波時間由 FBX 計出：片長 1.5 s，右腳約 0.71 s 踢中，波心喺 clip 嘅 (-97, 11, 220) cm；script 開頭播幾格 kick 讀 Hips 骨，判斷 importer 有冇反轉 X／Z，再擺射手位置同方向，令腳啱啱踢中個波。純數學 `samples/scripts/SamplePenaltyShotMath.h`，Linux：`tests/sample_penalty_shot_math_test.cpp`；script 只做咗 mingw syntax check。
+  - 待 Windows 確認：射手隻腳真係踢中個波（冇早／遲／偏）；鏡頭構圖（有冇鏡頭穿入物件、射手出晒鏡）；慢鏡同震鏡感覺；Idle ↔ kick 嘅跳格係咪都俾切鏡遮住；黑邊喺 editor viewport 同全螢幕都啱位。
+  - 已知：Intro 鏡頭固定 45° FOV（冇 API 改）；kick 由 Idle 直接切入（冇動畫混合），靠切鏡遮住；`ScriptApi_Debug_PulseTimeScale` 喺 F7 唔係 1× 時唔生效。
 
 ## AI 系統套件（source audit：引擎內全部 missing）
 

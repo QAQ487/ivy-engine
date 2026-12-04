@@ -220,4 +220,18 @@ inline float SlopeTan(float nDotL) {
     return t > kMaxSlopeTan ? kMaxSlopeTan : t;
 }
 
+// CPU mirror of the shader's attached-shadow term, min()-ed into the caster light's shadow
+// factor: 0 for surfaces facing away from the light, ramping to 1 at N.L = 1/kAttachedShadowRamp.
+// Without it the edge between lit and shadowed ambient on a curved caster (e.g. a small
+// ball) sits wherever the shadow map's texels put it, past the smooth N.L terminator; a
+// texel there stretches across the surface at grazing angles, so the edge jumps between
+// frames as the object moves or spins (flicker). With it the edge follows N.L instead.
+constexpr float kAttachedShadowRamp = 10.0f;
+
+inline float AttachedShadow(float nDotL) {
+    if (!std::isfinite(nDotL)) return 0.0f;
+    const float s = nDotL * kAttachedShadowRamp;
+    return s < 0.0f ? 0.0f : (s > 1.0f ? 1.0f : s);
+}
+
 }  // namespace csm_fit

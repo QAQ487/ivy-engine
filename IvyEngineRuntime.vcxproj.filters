@@ -321,6 +321,12 @@
     <ClInclude Include="engine\rendering\model\model_util.h">
       <Filter>engine\rendering\model</Filter>
     </ClInclude>
+    <ClInclude Include="engine\rendering\model\bone_retarget.h">
+      <Filter>engine\rendering\model</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\rendering\model\pose_lerp.h">
+      <Filter>engine\rendering\model</Filter>
+    </ClInclude>
     <ClInclude Include="engine\rendering\sprite\sprite.h">
       <Filter>engine\rendering\sprite</Filter>
     </ClInclude>
@@ -938,6 +944,9 @@
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" />
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" />
+    <ClInclude Include="samples\scripts\SamplePenaltyDirectorScript.h" />
+    <ClInclude Include="samples\scripts\SamplePenaltyShotMath.h" />
+    <ClCompile Include="samples\scripts\SamplePenaltyDirectorScript.cpp" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" />
     <ClCompile Include="samples\scripts\SampleSaveScript.cpp" />
     <ClInclude Include="samples\scripts\SampleRebindScript.h" />

@@ -59,7 +59,7 @@
 #include <vector>
 
 namespace {
-constexpr std::uint32_t kScriptRuntimeApiVersion = 54;
+constexpr std::uint32_t kScriptRuntimeApiVersion = 55;
 
 template <typename T>
 T* FindComponentByTypeName(GameObject& object, const char* typeName) {
@@ -428,6 +428,12 @@ void Host_VisualPlayClip(VisualComponent* component, const char* clipName) {
 void Host_VisualPlayClipLoop(VisualComponent* component, const char* clipName, int loop) {
     if (component && clipName)
         component->PlayClip(clipName, loop != 0);
+}
+
+void Host_VisualCrossFadeClip(VisualComponent* component, const char* clipName, int loop,
+                              float fadeSeconds, int alignRoot) {
+    if (component && clipName)
+        component->CrossFadeClip(clipName, loop != 0, fadeSeconds, alignRoot != 0);
 }
 
 float Host_VisualGetClipDuration(VisualComponent* component) {
@@ -1168,6 +1174,7 @@ const ScriptRuntimeApi g_scriptRuntimeApi = {
     &Host_InputSaveBindings,
     &Host_TerrainSampleHeight,
     &Host_ClothReset,
+    &Host_VisualCrossFadeClip,
 };
 #else
 using GetApiFn = const ScriptRuntimeApi* (*)();
@@ -2052,6 +2059,15 @@ int ScriptApi_ClothReset(GameObject* object) {
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
     if (!api || api->version < 54 || !api->clothReset) return 0;
     return api->clothReset(object);
+}
+
+void ScriptApi_Visual_CrossFadeClip(VisualComponent* component, const char* clipName, bool loop,
+                                    float fadeSeconds, bool alignRoot) {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (api && api->version >= 55 && api->visualCrossFadeClip)
+        api->visualCrossFadeClip(component, clipName, loop ? 1 : 0, fadeSeconds, alignRoot ? 1 : 0);
+    else
+        ScriptApi_Visual_PlayClipLoop(component, clipName, loop);
 }
 
 void ScriptApi_EngineGUIStopPlay() {

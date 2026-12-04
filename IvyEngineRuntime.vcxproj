@@ -471,6 +471,8 @@ exit /b 0</Command>
     <ClInclude Include="engine\ecs\string_utils.h" />
     <ClInclude Include="engine\rendering\model\model.h" />
     <ClInclude Include="engine\rendering\model\model_util.h" />
+    <ClInclude Include="engine\rendering\model\bone_retarget.h" />
+    <ClInclude Include="engine\rendering\model\pose_lerp.h" />
     <ClInclude Include="engine\physics\core\physics_system.h" />
     <ClInclude Include="engine\physics\core\rigidbody.h" />
     <ClInclude Include="engine\ecs\component.h" />
@@ -767,6 +769,9 @@ exit /b 0</Command>
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <ClInclude Include="samples\scripts\SamplePenaltyDirectorScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <ClInclude Include="samples\scripts\SamplePenaltyShotMath.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <ClCompile Include="samples\scripts\SamplePenaltyDirectorScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClCompile Include="samples\scripts\SampleSaveScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleRebindScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />

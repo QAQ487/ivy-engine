@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (207 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (208 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -973,6 +973,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void Update(double elapsed_time) override;`
 - `void PlayClip(const std::string& clipName);`
 - `void PlayClip(const std::string& clipName, bool loop);`
+- `void CrossFadeClip(const std::string& clipName, bool loop, float fadeSeconds, bool alignRoot);`
 - `float GetActiveClipDuration() const;`
 - `void SetAnimationSpeed(float speed);`
 - `return GetFromCache(path);`
@@ -2053,6 +2054,9 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `std::vector<uint32_t> weld(vertexCount, 0);`
 - `void FillCornerNormals(const Topology& topo, PositionFn pos, std::vector<Vec3>& outNormals) { outNormals.resize(topo.cornerSource.size());`
 
+### `engine/rendering/model/bone_retarget.h`
+**Types:** SkeletonCompare
+
 ### `engine/rendering/model/model.h`
 **Types:** FbxScene, FbxMesh, FbxNode, FbxTime, AnimationClip, Model3D, VertexPNTC, MaterialOverride, ShadowVolumeData, Subset, SkinMeshGeo, SkinClusterBake, SkinnedMeshBake, SkinBoneBake, RigidMeshBake, BakedAnimPose, BakedAnimClip
 - `public: Model3D();`
@@ -2077,11 +2081,14 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool HasAnimation(const std::string& animName) const;`
 - `void MergeAnimScenesFrom(const Model3D& shared);`
 - `void PlayAnimation(const std::string& animName);`
+- `void CrossFadeAnimation(const std::string& animName, double fadeSec, bool alignRoot);`
 - `static std::unique_ptr<Model3D> CreateAnimInstanceFrom(const Model3D& shared);`
 - `bool LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors);`
 - `bool EnsureShadowVolume(const char* debugName);`
 - `bool ShadowVolumeNeedsCpuRefresh() const;`
 - `void ReleaseShadowVolumeInstanceData();`
+- `void ApplyCrossFade();`
+- `int FindRootBoneIndex() const;`
 - `void InitAnimationInfo();`
 - `void BakeSkinningData();`
 - `void BakeRigidMeshData();`
@@ -2445,6 +2452,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void ScriptApi_Visual_PlayClipLoop(VisualComponent* component, const char* clipName, bool loop);`
 - `float ScriptApi_Visual_GetClipDuration(VisualComponent* component);`
 - `void ScriptApi_Visual_SetAnimSpeed(VisualComponent* component, float speed);`
+- `void ScriptApi_Visual_CrossFadeClip(VisualComponent* component, const char* clipName, bool loop, float fadeSeconds, bool alignRoot = false);`
 - `void ScriptApi_Effect_Play(EffectComponent* component);`
 - `AudioComponent* ScriptApi_FindAudioComponent(engine::GameObject& object);`
 - `void ScriptApi_Audio_Play(AudioComponent* component);`
