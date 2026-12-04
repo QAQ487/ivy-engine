@@ -261,6 +261,8 @@ private:
     struct SkinBoneBake {
         fbxsdk::FbxNode* baseBone = nullptr;
         fbxsdk::FbxNode* animBone = nullptr;
+        fbxsdk::FbxAMatrix bindGlobal;   // bone global at bind (cluster link matrix)
+        bool hasBind = false;
     };
     struct RigidMeshBake {
         fbxsdk::FbxNode* meshNode = nullptr;

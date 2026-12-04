@@ -11,6 +11,7 @@
 #include "model_util.h"
 #include "engine/core/content_path.h"
 #include "engine/rendering/culling/frustum_cull_math.h"
+#include "engine/rendering/model/bone_retarget.h"
 #include "engine/rendering/model/pose_lerp.h"
 
 #include <Windows.h>
@@ -1012,7 +1013,10 @@ bool Model3D::TryGetBoneLocalMatrix(const char* boneName, DirectX::XMMATRIX& out
 	if (m_boneXformScratch.size() == m_skinBones.size() && !m_skinBones.empty()) {
 		for (size_t i = 0; i < m_skinBones.size(); ++i) {
 			const FbxNode* node = m_skinBones[i].animBone ? m_skinBones[i].animBone : m_skinBones[i].baseBone;
-			if (!node || strcmp(node->GetName(), boneName) != 0)
+			const FbxNode* base = m_skinBones[i].baseBone;
+			const bool named = (node && strcmp(node->GetName(), boneName) == 0) ||
+				(base && strcmp(base->GetName(), boneName) == 0); // clip bone matched without namespace
+			if (!named)
 				continue;
 			const FbxAMatrix& m = m_boneXformScratch[i];
 			out = XMMatrixSet(
@@ -1761,6 +1765,19 @@ FbxAnimStack* PickBestAnimStack(FbxScene* animScene, FbxScene* baseScene,
 	return bestStack;
 }
 
+// A clip scene's node for a mesh bone: the same name, else the same name without its
+// namespace ("mixamorig5:Hips" for "mixamorig:Hips"; bone_retarget.h). Null if none.
+FbxNode* FindClipNode(FbxScene* scene, const char* name) {
+	if (!scene || !name || !*name) return nullptr;
+	if (FbxNode* node = scene->FindNodeByName(name)) return node;
+	const int count = scene->GetNodeCount();
+	for (int i = 0; i < count; ++i) {
+		FbxNode* node = scene->GetNode(i);
+		if (node && bone_retarget::SameBoneName(node->GetName(), name)) return node;
+	}
+	return nullptr;
+}
+
 } // namespace
 
 void Model3D::BakeSkinningData() {
@@ -1779,7 +1796,7 @@ void Model3D::BakeSkinningData() {
 		SkinBoneBake entry {};
 		entry.baseBone = baseBone;
 		if (m_currentAnimScene)
-			entry.animBone = m_currentAnimScene->FindNodeByName(baseBone->GetName());
+			entry.animBone = FindClipNode(m_currentAnimScene, baseBone->GetName());
 		m_skinBones.push_back(entry);
 		boneIndex.emplace(baseBone, idx);
 		return idx;
@@ -1814,6 +1831,10 @@ void Model3D::BakeSkinningData() {
 				FbxAMatrix meshBind, baseBoneBind;
 				cluster->GetTransformMatrix(meshBind);
 				cluster->GetTransformLinkMatrix(baseBoneBind);
+				if (!m_skinBones[(size_t)boneIdx].hasBind) {
+					m_skinBones[(size_t)boneIdx].bindGlobal = baseBoneBind;
+					m_skinBones[(size_t)boneIdx].hasBind = true;
+				}
 
 				SkinClusterBake clusterBake {};
 				clusterBake.boneIndex = boneIdx;
@@ -1971,7 +1992,7 @@ void Model3D::EnsureClipBaked(const std::string& animName) {
 		FbxNode* baseBone = m_skinBones[i].baseBone;
 		FbxNode* node = nullptr;
 		if (baseBone)
-			node = scene->FindNodeByName(baseBone->GetName());
+			node = FindClipNode(scene, baseBone->GetName());
 		if (!node)
 			node = baseBone;
 		animBones[i] = node;
@@ -1993,6 +2014,71 @@ void Model3D::EnsureClipBaked(const std::string& animName) {
 			meshEvals[mi] = baseEval;
 	}
 
+	// A clip made for another skeleton (other bone lengths, e.g. a Mixamo clip exported on
+	// another character) is retargeted onto the mesh's bind skeleton (bone_retarget.h):
+	// bind lengths, the clip bone's world rotation relative to the clip's rest pose, root
+	// motion scaled. A clip for this skeleton keeps its exact globals (no retarget).
+	std::vector<int> parentOf(nBones, -1);       // nearest ancestor that is a skin bone
+	std::vector<char> fromClip(nBones, 0);       // bone driven by a node of the clip scene
+	std::vector<FbxAMatrix> clipRest(nBones);    // that node's global without animation
+	std::vector<FbxAMatrix> bindLocal(nBones);   // bind global relative to the parent's
+	{
+		std::unordered_map<FbxNode*, int> boneOf;
+		for (size_t i = 0; i < nBones; ++i)
+			boneOf.emplace(m_skinBones[i].baseBone, (int)i);
+		for (size_t i = 0; i < nBones; ++i) {
+			FbxNode* base = m_skinBones[i].baseBone;
+			for (FbxNode* p = base ? base->GetParent() : nullptr; p; p = p->GetParent()) {
+				const auto it = boneOf.find(p);
+				if (it != boneOf.end()) {
+					parentOf[i] = it->second;
+					break;
+				}
+			}
+			fromClip[i] = animBones[i] && animBones[i] != base && animBones[i]->GetScene() == scene &&
+				m_skinBones[i].hasBind;
+			if (fromClip[i])
+				clipRest[i] = animBones[i]->EvaluateGlobalTransform(FBXSDK_TIME_INFINITE);
+			const int p = parentOf[i];
+			if (p >= 0 && m_skinBones[i].hasBind && m_skinBones[(size_t)p].hasBind)
+				bindLocal[i] = m_skinBones[(size_t)p].bindGlobal.Inverse() * m_skinBones[i].bindGlobal;
+		}
+	}
+	auto distance = [](const FbxVector4& a, const FbxVector4& b) {
+		const double dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+		return std::sqrt(dx * dx + dy * dy + dz * dz);
+	};
+	bone_retarget::SkeletonCompare skeletons;
+	for (size_t i = 0; i < nBones; ++i) {
+		const int p = parentOf[i];
+		if (p < 0 || !fromClip[i] || !fromClip[(size_t)p])
+			continue;
+		skeletons.Add(distance(m_skinBones[i].bindGlobal.GetT(), m_skinBones[(size_t)p].bindGlobal.GetT()),
+			distance(clipRest[i].GetT(), clipRest[(size_t)p].GetT()));
+	}
+	const bool retarget = skeletons.NeedsRetarget();
+	const double rootScale = skeletons.Scale();
+	std::vector<size_t> parentsFirst;
+	if (retarget) {
+		parentsFirst.reserve(nBones);
+		std::vector<char> placed(nBones, 0);
+		for (bool progress = true; progress && parentsFirst.size() < nBones;) {
+			progress = false;
+			for (size_t i = 0; i < nBones; ++i) {
+				if (placed[i] || (parentOf[i] >= 0 && !placed[(size_t)parentOf[i]]))
+					continue;
+				parentsFirst.push_back(i);
+				placed[i] = 1;
+				progress = true;
+			}
+		}
+	}
+	auto rotationOnly = [](const FbxAMatrix& m) {
+		FbxAMatrix r;
+		r.SetTQS(FbxVector4(0.0, 0.0, 0.0), m.GetQ(), FbxVector4(1.0, 1.0, 1.0));
+		return r;
+	};
+
 	clip.samples.resize((size_t)nSamples);
 	for (int s = 0; s < nSamples; ++s) {
 		double tSec = clip.startSec + (double)s * clip.sampleDt;
@@ -2005,10 +2091,45 @@ void Model3D::EnsureClipBaked(const std::string& animName) {
 
 		BakedAnimPose& pose = clip.samples[(size_t)s];
 		pose.boneGlobals.resize(nBones);
-		for (size_t i = 0; i < nBones; ++i) {
-			FbxNode* node = animBones[i];
-			FbxAnimEvaluator* eval = boneEvals[i];
-			pose.boneGlobals[i] = (node && eval) ? eval->GetNodeGlobalTransform(node, t) : FbxAMatrix();
+		if (!retarget) {
+			for (size_t i = 0; i < nBones; ++i) {
+				FbxNode* node = animBones[i];
+				FbxAnimEvaluator* eval = boneEvals[i];
+				pose.boneGlobals[i] = (node && eval) ? eval->GetNodeGlobalTransform(node, t) : FbxAMatrix();
+			}
+		} else {
+			for (size_t i : parentsFirst) {
+				const SkinBoneBake& bone = m_skinBones[i];
+				const int p = parentOf[i];
+				const bool hasParent = p >= 0 && bone.hasBind && m_skinBones[(size_t)p].hasBind;
+				FbxAMatrix& out = pose.boneGlobals[i];
+				FbxNode* node = animBones[i];
+				FbxAnimEvaluator* eval = boneEvals[i];
+				if (!fromClip[i]) {
+					// Not in the clip: follows its parent bone as at bind.
+					if (hasParent)
+						out = pose.boneGlobals[(size_t)p] * bindLocal[i];
+					else
+						out = (node && eval) ? eval->GetNodeGlobalTransform(node, t) : FbxAMatrix();
+					continue;
+				}
+				const FbxAMatrix now = eval ? eval->GetNodeGlobalTransform(node, t) : clipRest[i];
+				FbxVector4 position;
+				if (hasParent) {
+					position = pose.boneGlobals[(size_t)p].MultT(bindLocal[i].GetT());
+				} else {
+					const FbxVector4 bind = bone.bindGlobal.GetT(), rest = clipRest[i].GetT(), cur = now.GetT();
+					const double b3[3] = { bind[0], bind[1], bind[2] };
+					const double r3[3] = { rest[0], rest[1], rest[2] };
+					const double c3[3] = { cur[0], cur[1], cur[2] };
+					double o3[3];
+					bone_retarget::RootPosition(b3, r3, c3, rootScale, o3);
+					position = FbxVector4(o3[0], o3[1], o3[2]);
+				}
+				const FbxAMatrix rotation =
+					rotationOnly(now) * rotationOnly(clipRest[i]).Inverse() * rotationOnly(bone.bindGlobal);
+				out.SetTQS(position, rotation.GetQ(), bone.bindGlobal.GetS());
+			}
 		}
 		pose.meshGlobals.resize(meshNodes.size());
 		for (size_t mi = 0; mi < meshNodes.size(); ++mi) {

@@ -489,6 +489,9 @@
     <ClInclude Include="engine\rendering\model\model_util.h">
       <Filter>engine\rendering\model</Filter>
     </ClInclude>
+    <ClInclude Include="engine\rendering\model\bone_retarget.h">
+      <Filter>engine\rendering\model</Filter>
+    </ClInclude>
     <ClInclude Include="engine\rendering\model\pose_lerp.h">
       <Filter>engine\rendering\model</Filter>
     </ClInclude>

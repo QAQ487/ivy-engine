@@ -23,6 +23,14 @@ class VisualComponent;
 // another corner; before every kick the ball is put back on the spot with its authored
 // rotation, no velocity and no spin. The camera uses the Intro camera mode (ScriptApi_CameraSet*).
 //
+// Optional goalkeeper (keeperName; a Visual with an idle clip and two diving saves, the
+// Mixamo "dive to the left" one being the keeper's own left): stands on the goal line
+// facing the kicker, turned with the kicker's measured clip axes. Each shot he dives
+// towards a high shot (it beats him over the top) or the wrong way from a low one, timed
+// so that he is keeperReachTime into the dive clip as the ball arrives. He has no
+// collider, so the ball never touches him. Clip names are per mesh asset: when the keeper
+// shares the kicker's mesh, give his clips names the kicker does not use.
+//
 // The kicker is placed by the script so that the clip's foot meets the ball: clipBall*
 // is the ball centre at contact in clip units (Mixamo: centimetres, before the object's
 // scale) and clipHips* where the clip puts the hips when it starts. At start the script
@@ -37,6 +45,13 @@ public:
     X(std::string, idleClip, std::string("idle")) \
     X(std::string, kickClip, std::string("kick")) \
     X(std::string, hipsBone, std::string("mixamorig:Hips")) \
+    X(std::string, keeperName, std::string("Keeper")) \
+    X(std::string, keeperIdleClip, std::string("keeperIdle")) \
+    X(std::string, keeperDiveLeftClip, std::string("keeperDiveLeft")) \
+    X(std::string, keeperDiveRightClip, std::string("keeperDiveRight")) \
+    X(float, keeperLineOffset, 0.3f) \
+    X(float, keeperReachTime, 0.85f) \
+    X(float, keeperBeatenAboveY, 1.6f) \
     X(float, contactTime, 0.71f) \
     X(float, clipBallX, -97.0f) \
     X(float, clipBallY, 11.0f) \
@@ -74,6 +89,8 @@ private:
     void FinishCalibration(bool measured, penalty::V3 hipsWorld);
     void StartLoop();
     void ResetBall();
+    void ResetKeeper();
+    void UpdateKeeper();
     void Enter(Phase phase);
     void Launch();
     penalty::V3 BallPosition() const;
@@ -84,9 +101,13 @@ private:
     engine::GameObject* m_kicker = nullptr;
     engine::GameObject* m_ball = nullptr;
     VisualComponent* m_visual = nullptr;
+    engine::GameObject* m_keeper = nullptr;       // optional
+    VisualComponent* m_keeperVisual = nullptr;
+    float m_keeperDiveTime = 0.0f;                // m_kickTime at which he dives
+    bool m_keeperDived = false;
     Phase m_phase = Phase::Resolve;
     float m_phaseTime = 0.0f;
-    float m_kickTime = 0.0f;
+    float m_kickTime = 0.0f;                      // since the run-up began
     float m_clock = 0.0f;
     float m_shake = 0.0f;
     int m_calibrationFrames = 0;

@@ -123,6 +123,47 @@ static void TestShotsStayAboveGround() {
     Expect(GoodPose(ShotBallOnSpot(spot, 1.0f, std::numeric_limits<float>::quiet_NaN())), "bad t is clamped");
 }
 
+static void TestKeeperFacesKickerAndDivesTheRightWay() {
+    // Where the "dive to the left" clip puts the keeper's hips at full stretch (clip cm).
+    const V3 diveLeftHips = {256.0f, 15.0f, 155.0f};
+    for (int sx : {1, -1}) {
+        for (int sz : {1, -1}) {
+            RigFrame f;
+            f.sx = sx;
+            f.sz = sz;
+            f.yawDeg = sz > 0 ? 0.0f : 180.0f; // as CalibrateRig sets it
+            const float yaw = KeeperYaw(f);
+            Expect(yaw >= 0.0f && yaw < 360.0f, "keeper yaw in range");
+            const V3 forward = RotateY(Imported(sx, sz, V3{0.0f, 0.0f, 1.0f}), yaw);
+            Expect(forward.z < -0.99f, "the keeper faces the kicker (-Z)");
+            const V3 dive = RotateY(Imported(sx, sz, diveLeftHips) * kScale, yaw);
+            Expect((dive.x > 0.0f ? 1.0f : -1.0f) == KeeperLeftWorldX(f), "the left dive goes to KeeperLeftWorldX");
+            Expect(dive.z < 0.0f, "the dive comes off the line towards the kicker");
+            for (float side : {1.0f, -1.0f}) {
+                const V3 hips = KeeperDivesLeft(f, side) ? dive : RotateY(Imported(sx, sz, V3{-256.0f, 15.0f, 155.0f}) * kScale, yaw);
+                Expect(hips.x * side > 0.0f, "the chosen clip dives to the asked side");
+            }
+        }
+    }
+}
+
+static void TestKeeperGuess() {
+    Expect(KeeperDiveSide(V3{3.0f, 2.05f, 0.0f}, 1.6f) == 1.0f, "high shot right: dives right, the ball beats him over the top");
+    Expect(KeeperDiveSide(V3{-3.0f, 2.05f, 0.0f}, 1.6f) == -1.0f, "high shot left: dives left");
+    Expect(KeeperDiveSide(V3{1.65f, 0.45f, 0.0f}, 1.6f) == -1.0f, "low shot right: sent the wrong way");
+    Expect(KeeperDiveSide(V3{-3.0f, 0.45f, 0.0f}, 1.6f) == 1.0f, "low shot left: sent the wrong way");
+}
+
+static void TestKeeperDiveTime() {
+    const V3 from = {0.0f, 0.11f, -11.0f};
+    const V3 aim = {3.0f, 2.05f, 0.0f};
+    const float flight = std::sqrt(9.0f + 121.0f) / 24.0f;
+    Expect(std::fabs(KeeperDiveTime(0.71f, from, aim, 24.0f, 0.85f) - (0.71f + flight - 0.85f)) < 1e-5f,
+           "stretched as the ball arrives");
+    Expect(KeeperDiveTime(0.1f, from, aim, 24.0f, 5.0f) == 0.0f, "never before the run-up");
+    Expect(KeeperDiveTime(std::numeric_limits<float>::quiet_NaN(), from, aim, 24.0f, 0.85f) == 0.0f, "bad input -> 0");
+}
+
 static void TestShakeBounded() {
     float peak = 0.0f;
     for (int i = 0; i < 1000; ++i) peak = std::max(peak, Length(Shake(i * 0.013f, 0.1f)));
@@ -137,6 +178,9 @@ int main() {
     TestLaunchReachesAim();
     TestAimPointsInsideTheGoal();
     TestShotsStayAboveGround();
+    TestKeeperFacesKickerAndDivesTheRightWay();
+    TestKeeperGuess();
+    TestKeeperDiveTime();
     TestShakeBounded();
     if (g_failed) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failed);

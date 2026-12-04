@@ -1226,6 +1226,44 @@
       }
     },
     {
+      "name": "Keeper",
+      "tag": 0,
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": -0.3,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "keeperIdle",
+          "animations": {
+            "keeperIdle": "rom/model/player/Goalkeeper_Idle.fbx",
+            "keeperDiveLeft": "rom/model/player/Goalkeeper_Diving_Save.fbx",
+            "keeperDiveRight": "rom/model/player/Goalkeeper_Diving_Save_2.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.78,
+            0.16
+          ],
+          "metallic": 0.0,
+          "roughness": 0.6
+        }
+      },
+      "children": []
+    },
+    {
       "name": "Director",
       "tag": 0,
       "children": [],
@@ -1256,7 +1294,11 @@
             "strikeSlowScale": 0.2,
             "strikeSlowMs": 900,
             "netSlowScale": 0.3,
-            "netSlowMs": 1400
+            "netSlowMs": 1400,
+            "keeperName": "Keeper",
+            "keeperIdleClip": "keeperIdle",
+            "keeperDiveLeftClip": "keeperDiveLeft",
+            "keeperDiveRightClip": "keeperDiveRight"
           }
         }
       }

@@ -44,6 +44,10 @@ bool SamplePenaltyDirectorScript::Resolve() {
     m_visual = ScriptApi_FindVisualComponent(*m_kicker);
     if (!m_visual)
         return false;
+    m_keeper = keeperName.empty() ? nullptr : ScriptApi_FindGameObjectByName(keeperName.c_str());
+    m_keeperVisual = m_keeper ? ScriptApi_FindVisualComponent(*m_keeper) : nullptr;
+    if (!m_keeperVisual)
+        m_keeper = nullptr; // no keeper: the loop plays without one
     m_spot = FromXM(m_ball->GetPosition());
     m_ballRotation = m_ball->GetRotation();
     m_kickerChest = FromXM(m_kicker->GetPosition()) + V3{0.0f, kChestHeight, 0.0f};
@@ -100,6 +104,7 @@ void SamplePenaltyDirectorScript::StartLoop() {
     ResetBall();
     ScriptApi_Visual_PlayClipLoop(m_visual, idleClip.c_str(), true);
     m_aim = penalty::AimPoint(m_shot++, aimHalfWidth, aimLowY, aimHighY, goalZ);
+    ResetKeeper();
     m_launched = false;
     m_inGoal = false;
     Enter(Phase::Spot);
@@ -113,6 +118,27 @@ void SamplePenaltyDirectorScript::ResetBall() {
     m_ball->SetRotation(m_ballRotation);
     ScriptApi_RigidbodySetVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
     ScriptApi_RigidbodySetAngularVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
+}
+
+// Keeper back on his line facing the kicker, idle; picks this shot's dive and its time.
+void SamplePenaltyDirectorScript::ResetKeeper() {
+    m_keeperDived = false;
+    if (!m_keeper)
+        return;
+    const V3 pos = {0.0f, m_keeper->GetPosition().y, goalZ - keeperLineOffset};
+    m_keeper->SetPosition(ToXM(pos));
+    m_keeper->m_previousPosition = ToXM(pos);
+    m_keeper->SetRotation({0.0f, penalty::KeeperYaw(m_rig), 0.0f});
+    ScriptApi_Visual_PlayClipLoop(m_keeperVisual, keeperIdleClip.c_str(), true);
+    m_keeperDiveTime = penalty::KeeperDiveTime(contactTime, m_spot, m_aim, shotSpeed, keeperReachTime);
+}
+
+void SamplePenaltyDirectorScript::UpdateKeeper() {
+    if (!m_keeper || m_keeperDived || m_kickTime < m_keeperDiveTime)
+        return;
+    m_keeperDived = true;
+    const bool left = penalty::KeeperDivesLeft(m_rig, penalty::KeeperDiveSide(m_aim, keeperBeatenAboveY));
+    ScriptApi_Visual_PlayClipLoop(m_keeperVisual, (left ? keeperDiveLeftClip : keeperDiveRightClip).c_str(), false);
 }
 
 void SamplePenaltyDirectorScript::Enter(Phase phase) {
@@ -189,6 +215,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
 
     case Phase::RunUp: {
         m_kickTime += dt;
+        UpdateKeeper();
         bool ok = false;
         const V3 hips = HipsWorld(ok);
         if (ok)
@@ -202,6 +229,8 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
     }
 
     case Phase::Chase: {
+        m_kickTime += dt;
+        UpdateKeeper(); // a late dive (small keeperReachTime) starts after the strike
         const V3 ball = BallPosition();
         ApplyCamera(penalty::ShotBallChase(ball, BallVelocity(), m_side), dt);
         if (ball.z > goalZ - kChaseCutDistance || m_phaseTime >= chaseMaxDuration)
@@ -210,6 +239,8 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
     }
 
     case Phase::Net:
+        m_kickTime += dt;
+        UpdateKeeper();
         ApplyCamera(penalty::ShotNetReverse(m_aim, goalZ, m_side, m_phaseTime / netDuration), dt);
         if (!m_inGoal && BallPosition().z > goalZ) {
             m_inGoal = true;
@@ -230,6 +261,6 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
 }
 
 bool SamplePenaltyDirectorScript::Update_IsParallelSafe() const {
-    // Moves the kicker, the ball and the camera, and resets the scene's cloths.
+    // Moves the kicker, the keeper, the ball and the camera, and resets the scene's cloths.
     return false;
 }

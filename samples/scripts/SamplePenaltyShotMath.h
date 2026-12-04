@@ -104,6 +104,39 @@ inline V3 AimPoint(int shot, float halfWidth, float lowY, float highY, float goa
     return {kX[i] * halfWidth, kHigh[i] ? highY : lowY, goalZ};
 }
 
+// --- Goalkeeper ----------------------------------------------------------------------
+// The keeper uses clips from the same importer as the kicker, so the kicker's RigFrame
+// also tells how the keeper's clip axes land in the world.
+
+// Keeper rotY: turned round from the kicker, so the clip's forward (+Z) faces the kicker.
+inline float KeeperYaw(const RigFrame& f) { return f.yawDeg >= 180.0f ? f.yawDeg - 180.0f : f.yawDeg + 180.0f; }
+
+// World X sign (+1 / -1) of the clip's +X, the keeper's left in a Mixamo clip, for a
+// keeper placed with KeeperYaw: the way the "dive to the left" clip carries him.
+inline float KeeperLeftWorldX(const RigFrame& f) {
+    return RotateY(V3{static_cast<float>(f.sx), 0.0f, 0.0f}, KeeperYaw(f)).x >= 0.0f ? 1.0f : -1.0f;
+}
+
+// World X sign of the keeper's dive: towards a high shot (it flies over his hands into
+// the top corner), away from a low one (sent the wrong way). The keeper has no collider,
+// so he never dives where the ball would pass through him.
+inline float KeeperDiveSide(V3 aim, float beatenAboveY) {
+    const float towards = aim.x >= 0.0f ? 1.0f : -1.0f;
+    return aim.y >= beatenAboveY ? towards : -towards;
+}
+
+// True: play the keeper's "dive to the left" clip for a dive to world X sign diveSide.
+inline bool KeeperDivesLeft(const RigFrame& f, float diveSide) { return KeeperLeftWorldX(f) * diveSide > 0.0f; }
+
+// Time after the run-up starts at which the keeper leaves his line, so that the dive is
+// reachTime into its clip (arms stretched) as the ball arrives: contact, plus the flight
+// at horizontal speed `speed`, minus reachTime. Never before the run-up starts.
+inline float KeeperDiveTime(float contactTime, V3 from, V3 aim, float speed, float reachTime) {
+    const float dx = aim.x - from.x, dz = aim.z - from.z;
+    const float t = contactTime + std::sqrt(dx * dx + dz * dz) / std::max(speed, 1.0f) - reachTime;
+    return std::isfinite(t) ? std::max(t, 0.0f) : 0.0f;
+}
+
 // Small camera shake: smooth pseudo-noise, amplitude in metres.
 inline V3 Shake(float time, float amplitude) {
     if (!(amplitude > 0.0f) || !std::isfinite(time)) return {};
