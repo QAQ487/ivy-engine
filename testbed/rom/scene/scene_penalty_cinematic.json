@@ -1165,14 +1165,14 @@
           "scaleZ": 0.22
         },
         "visual": {
-          "model": "rom/model/primitives/Sphere.fbx",
+          "model": "rom/model/object/football.obj",
           "shader": "standard"
         },
         "Material": {
           "color": [
-            0.97,
-            0.97,
-            0.97
+            1.0,
+            1.0,
+            1.0
           ],
           "metallic": 0.0,
           "roughness": 0.45

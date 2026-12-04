@@ -228,6 +228,10 @@ int main() {
         Expect(SlopeTan(1.0f) == 0.0f, "light along the normal: no slope bias");
         Expect(Near(SlopeTan(0.70710678f), 1.0f, 1e-4f), "45 degrees: tan = 1");
         Expect(SlopeTan(0.0f) == kMaxSlopeTan && SlopeTan(-1.0f) == kMaxSlopeTan, "grazing / back-facing: clamped");
+        Expect(AttachedShadow(-0.5f) == 0.0f && AttachedShadow(0.0f) == 0.0f, "facing away from the light: shadowed");
+        Expect(Near(AttachedShadow(0.05f), 0.5f, 1e-5f), "smooth ramp at the terminator");
+        Expect(AttachedShadow(1.0f / kAttachedShadowRamp) == 1.0f && AttachedShadow(0.42f) == 1.0f, "lit side untouched");
+        Expect(AttachedShadow(std::numeric_limits<float>::quiet_NaN()) == 0.0f, "bad N.L: shadowed");
     }
 
     if (g_failed) {

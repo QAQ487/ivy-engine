@@ -91,6 +91,7 @@ for py in \
 done
 run "tools/gen_terrain_demo.py --check" python3 tools/gen_terrain_demo.py --check
 run "tools/gen_goal_net_texture.py --check" python3 tools/gen_goal_net_texture.py --check
+run "tools/gen_football.py --check" python3 tools/gen_football.py --check
 run "python unittest (agent docs)" \
   python3 -m unittest tools/agent_docs_check_test.py tools/export_agent_docs_check.py
 

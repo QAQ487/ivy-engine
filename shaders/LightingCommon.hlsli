@@ -329,7 +329,10 @@ float EvalShadow(uint lightIndex, float3 inPosOS, float3 N)
                 shadow0 = lerp(shadow0, 1.0f, fade);
             }
 
-            result = shadow0;
+            // Attached shadow (csm_fit::AttachedShadow): a surface facing away from the
+            // light is shadowed whatever the map says, so the lit / shadowed ambient edge on
+            // curved casters follows N.L, not the map's texels (no flicker on moving balls).
+            result = min(shadow0, saturate(dot(N, L) * 10.0f)); // csm_fit::kAttachedShadowRamp
         }
     }
     return result;
