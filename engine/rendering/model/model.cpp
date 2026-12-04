@@ -11,6 +11,7 @@
 #include "model_util.h"
 #include "engine/core/content_path.h"
 #include "engine/rendering/culling/frustum_cull_math.h"
+#include "engine/rendering/model/pose_lerp.h"
 
 #include <Windows.h>
 #include <fstream>
@@ -1902,14 +1903,22 @@ FbxAMatrix LerpFbxAMatrix(const FbxAMatrix& a, const FbxAMatrix& b, double t) {
 	const double s = 1.0 - t;
 	const FbxVector4 ta = a.GetT();
 	const FbxVector4 tb = b.GetT();
-	const FbxVector4 ra = a.GetR();
-	const FbxVector4 rb = b.GetR();
 	const FbxVector4 sa = a.GetS();
 	const FbxVector4 sb = b.GetS();
-	return FbxAMatrix(
+	// Rotation on the shortest quaternion arc: lerping Euler angles flips a bone ~180
+	// degrees for one frame when an angle wraps past +-180 between samples.
+	const FbxQuaternion qa = a.GetQ();
+	const FbxQuaternion qb = b.GetQ();
+	const double qa4[4] = {qa[0], qa[1], qa[2], qa[3]};
+	const double qb4[4] = {qb[0], qb[1], qb[2], qb[3]};
+	double q4[4];
+	pose_lerp::QuatSlerpShortest(qa4, qb4, t, q4);
+	FbxAMatrix out;
+	out.SetTQS(
 		FbxVector4(ta[0] * s + tb[0] * t, ta[1] * s + tb[1] * t, ta[2] * s + tb[2] * t, 1.0),
-		FbxVector4(ra[0] * s + rb[0] * t, ra[1] * s + rb[1] * t, ra[2] * s + rb[2] * t, 1.0),
+		FbxQuaternion(q4[0], q4[1], q4[2], q4[3]),
 		FbxVector4(sa[0] * s + sb[0] * t, sa[1] * s + sb[1] * t, sa[2] * s + sb[2] * t, 1.0));
+	return out;
 }
 
 } // namespace
