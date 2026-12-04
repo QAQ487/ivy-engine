@@ -76,6 +76,8 @@ StyleCopReport.xml
 *.ilk
 *.meta
 *.obj
+# ...but OBJ meshes in the testbed content project are assets, not object files
+!testbed/rom/**/*.obj
 *.iobj
 *.pch
 *.pdb
