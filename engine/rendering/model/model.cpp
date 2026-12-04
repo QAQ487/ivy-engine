@@ -2218,6 +2218,7 @@ void Model3D::CrossFadeAnimation(const std::string& animName, double fadeSec, bo
 	if (!hasPose || m_activeClip != resolved)
 		return;
 
+	bool aligned = false;
 	if (alignRoot) {
 		const int root = FindRootBoneIndex();
 		auto baked = m_bakedClips.find(m_activeClip);
@@ -2236,6 +2237,7 @@ void Model3D::CrossFadeAnimation(const std::string& animName, double fadeSec, bo
 				t[2] += dz;
 				m.SetT(t);
 			}
+			aligned = true;
 		}
 	}
 
@@ -2243,6 +2245,14 @@ void Model3D::CrossFadeAnimation(const std::string& animName, double fadeSec, bo
 	m_fadeMeshes.swap(fromMeshes);
 	m_fadeSec = fadeSec;
 	m_fadeElapsed = 0.0;
+
+	// The caller moves the object in the same frame. If this Visual was already updated
+	// this frame (it comes before the calling script in update order), the pose evaluated
+	// for this frame is the unshifted old one, which would be drawn once from the moved
+	// object: a one-frame jump by the old clip's root offset. Re-pose now (weight 0 = the
+	// shifted old pose) so this frame already draws it where it was.
+	if (aligned)
+		UpdateAnimation(0.0);
 }
 
 void Model3D::ApplyCrossFade() {

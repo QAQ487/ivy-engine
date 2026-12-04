@@ -145,7 +145,8 @@ public:
     // (game time; rotations on the shortest quaternion arc, translation / scale lerped,
     // smoothstep weight; pose_lerp::CrossFadeWeight). alignRoot shifts the old pose
     // horizontally so its root bone stands over the new clip's first-frame root: use it
-    // when the caller moves the object to where the old clip left the character. No
+    // when the caller moves the object to where the old clip left the character (the
+    // shifted pose is applied at once, so the frame of the switch is already right). No
     // fade (fadeSec <= 0, no pose evaluated yet, non-skinned mesh): same as PlayAnimation.
     void CrossFadeAnimation(const std::string& animName, double fadeSec, bool alignRoot);
     const std::string& GetActiveClip() const { return m_activeClip; }
