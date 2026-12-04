@@ -2189,6 +2189,78 @@ bool Model3D::SampleBakedClip() {
 	return true;
 }
 
+int Model3D::FindRootBoneIndex() const {
+	for (size_t i = 0; i < m_skinBones.size(); ++i) {
+		const FbxNode* bone = m_skinBones[i].baseBone;
+		if (!bone) continue;
+		bool parentIsBone = false;
+		for (const FbxNode* p = bone->GetParent(); p && !parentIsBone; p = p->GetParent()) {
+			for (const SkinBoneBake& other : m_skinBones) {
+				if (other.baseBone == p) { parentIsBone = true; break; }
+			}
+		}
+		if (!parentIsBone) return (int)i;
+	}
+	return -1;
+}
+
+void Model3D::CrossFadeAnimation(const std::string& animName, double fadeSec, bool alignRoot) {
+	fadeSec = pose_lerp::SanitizeFadeSeconds(fadeSec);
+	const bool hasPose = fadeSec > 0.0 && !m_boneXformScratch.empty()
+		&& m_boneXformScratch.size() == m_skinBones.size();
+	std::vector<FbxAMatrix> fromBones, fromMeshes;
+	if (hasPose) {
+		fromBones = m_boneXformScratch;
+		fromMeshes = m_meshXformScratch;
+	}
+	PlayAnimation(animName);  // also clears any fade in progress
+	const std::string resolved = (animName == "base") ? std::string() : animName;
+	if (!hasPose || m_activeClip != resolved)
+		return;
+
+	if (alignRoot) {
+		const int root = FindRootBoneIndex();
+		auto baked = m_bakedClips.find(m_activeClip);
+		if (root >= 0 && baked != m_bakedClips.end() && baked->second.ready
+			&& !baked->second.samples.empty()
+			&& (size_t)root < baked->second.samples[0].boneGlobals.size()) {
+			const FbxVector4 to = baked->second.samples[0].boneGlobals[(size_t)root].GetT();
+			const FbxVector4 from = fromBones[(size_t)root].GetT();
+			// Bones only: the mesh global is divided out by skinning, so moving it too
+			// would cancel the shift. Model space is Y up (DirectX axis conversion).
+			const double dx = to[0] - from[0];
+			const double dz = to[2] - from[2];
+			for (FbxAMatrix& m : fromBones) {
+				FbxVector4 t = m.GetT();
+				t[0] += dx;
+				t[2] += dz;
+				m.SetT(t);
+			}
+		}
+	}
+
+	m_fadeBones.swap(fromBones);
+	m_fadeMeshes.swap(fromMeshes);
+	m_fadeSec = fadeSec;
+	m_fadeElapsed = 0.0;
+}
+
+void Model3D::ApplyCrossFade() {
+	if (!(m_fadeSec > 0.0))
+		return;
+	if (m_fadeElapsed >= m_fadeSec || m_fadeBones.size() != m_boneXformScratch.size()) {
+		m_fadeSec = 0.0;  // done (or the skeleton changed): the new clip alone
+		return;
+	}
+	const double w = pose_lerp::CrossFadeWeight(m_fadeElapsed, m_fadeSec);
+	for (size_t i = 0; i < m_boneXformScratch.size(); ++i)
+		m_boneXformScratch[i] = LerpFbxAMatrix(m_fadeBones[i], m_boneXformScratch[i], w);
+	if (m_fadeMeshes.size() == m_meshXformScratch.size()) {
+		for (size_t i = 0; i < m_meshXformScratch.size(); ++i)
+			m_meshXformScratch[i] = LerpFbxAMatrix(m_fadeMeshes[i], m_meshXformScratch[i], w);
+	}
+}
+
 void Model3D::SkinFromScratch() {
 	const bool hasSkinning = m_hasSkin && !m_skinBake.empty() && !m_skinPosBuf.empty();
 	if (!hasSkinning)
@@ -2247,6 +2319,8 @@ void Model3D::SkinFromScratch() {
 }
 
 void Model3D::AdvanceAnimationTime(double dtSec) {
+	if (m_fadeSec > 0.0 && dtSec > 0.0)
+		m_fadeElapsed += dtSec;  // game time, not clip speed
 	m_animTimeSec += dtSec * m_animSpeed;
 	if (m_animDurationSec > 0.0) {
 		if (m_loop) {
@@ -2273,6 +2347,7 @@ void Model3D::UpdateAnimation(double dtSec) {
 	AdvanceAnimationTime(dtSec);
 
 	if (hasSkinning && SampleBakedClip()) {
+		ApplyCrossFade();
 #if MODEL3D_CPU_SKIN_ORACLE
 		SkinFromScratch();
 #else
@@ -2312,6 +2387,7 @@ void Model3D::UpdateAnimation(double dtSec) {
 				? meshEval->GetNodeGlobalTransform(bake.meshNode, t)
 				: FbxAMatrix();
 		}
+		ApplyCrossFade();
 
 #if MODEL3D_CPU_SKIN_ORACLE
 		SkinFromScratch();
@@ -2413,6 +2489,8 @@ void Model3D::AddAnimation(const std::string& animName, const char* fileName)
 }
 
 void Model3D::PlayAnimation(const std::string& animName) {
+	m_fadeSec = 0.0;  // CrossFadeAnimation starts its fade after this
+	m_fadeElapsed = 0.0;
 	if (animName.empty() || animName == "base") {
 		m_activeClip = "";
 		m_currentAnimScene = m_baseScene;

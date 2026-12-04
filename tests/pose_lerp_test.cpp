@@ -1,6 +1,6 @@
 // pose_lerp_test.cpp
 // Linux-runnable unit tests for engine/rendering/model/pose_lerp.h (bone rotation
-// blending between baked clip samples).
+// blending between baked clip samples, clip crossfade weight).
 //
 // Build from the repo root:
 //   g++ -std=c++17 -O2 -Wall -Wextra -I. -o /tmp/pose_lerp_test tests/pose_lerp_test.cpp
@@ -91,11 +91,38 @@ static void TestUnitAndDegenerate() {
     Expect(q[0] == 0.0 && q[1] == 0.0 && q[2] == 0.0 && q[3] == 1.0, "degenerate input -> identity");
 }
 
+static void TestCrossFade() {
+    using namespace pose_lerp;
+    Expect(SanitizeFadeSeconds(0.25) == 0.25, "fade time kept");
+    Expect(SanitizeFadeSeconds(0.0) == 0.0 && SanitizeFadeSeconds(-1.0) == 0.0, "no / negative fade -> instant");
+    Expect(SanitizeFadeSeconds(std::numeric_limits<double>::quiet_NaN()) == 0.0
+               && SanitizeFadeSeconds(std::numeric_limits<double>::infinity()) == 0.0,
+           "non-finite fade -> instant");
+    Expect(SanitizeFadeSeconds(60.0) == kMaxCrossFadeSec, "long fade clamped");
+
+    Expect(CrossFadeWeight(0.0, 0.25) == 0.0, "fade starts on the old pose");
+    Expect(CrossFadeWeight(0.25, 0.25) == 1.0 && CrossFadeWeight(1.0, 0.25) == 1.0, "fade ends on the new clip");
+    Expect(std::fabs(CrossFadeWeight(0.125, 0.25) - 0.5) < 1e-12, "half way -> 0.5");
+    Expect(CrossFadeWeight(0.05, 0.25) < 0.2, "smoothstep starts slowly");
+    double prev = 0.0;
+    bool rising = true;
+    for (int i = 1; i <= 100; ++i) {
+        const double w = CrossFadeWeight(0.0025 * i, 0.25);
+        if (w < prev) rising = false;
+        prev = w;
+    }
+    Expect(rising && prev == 1.0, "weight never goes back");
+    Expect(CrossFadeWeight(0.1, 0.0) == 1.0, "no duration -> new clip only");
+    Expect(CrossFadeWeight(-0.1, 0.25) == 0.0, "negative elapsed -> old pose");
+    Expect(CrossFadeWeight(std::numeric_limits<double>::quiet_NaN(), 0.25) == 0.0, "NaN elapsed -> old pose");
+}
+
 int main() {
     TestEndpoints();
     TestWrapAround180();
     TestSignIndependent();
     TestUnitAndDegenerate();
+    TestCrossFade();
     if (g_failed) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failed);
         return 1;

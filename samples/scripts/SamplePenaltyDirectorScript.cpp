@@ -142,7 +142,8 @@ void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
             return;
         m_keeperDived = true;
         const bool left = penalty::KeeperDivesLeft(m_rig, penalty::KeeperDiveSide(m_aim, keeperBeatenAboveY));
-        ScriptApi_Visual_PlayClipLoop(m_keeperVisual, (left ? keeperDiveLeftClip : keeperDiveRightClip).c_str(), false);
+        ScriptApi_Visual_CrossFadeClip(m_keeperVisual, (left ? keeperDiveLeftClip : keeperDiveRightClip).c_str(),
+                                       false, keeperBlendTime);
         m_keeperDiving = true;
         m_keeperDiveClock = 0.0f;
         m_keeperDiveLength = ScriptApi_Visual_GetClipDuration(m_keeperVisual);
@@ -158,14 +159,17 @@ void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
     // origin under the hips so it plays from there instead of snapping back to the line.
     m_keeperDiving = false;
     DirectX::XMFLOAT3 hips{}, hipsRot{};
+    bool moved = false;
     if (ScriptApi_Visual_TryGetBoneWorld(m_keeperVisual, keeperHipsBone.c_str(), hips, hipsRot) &&
         penalty::IsFinite(FromXM(hips))) {
         const DirectX::XMFLOAT3 pos = {hips.x, m_keeper->GetPosition().y, hips.z};
         m_keeper->SetPosition(pos);
         m_keeper->m_previousPosition = pos;
+        moved = true;
     }
+    // alignRoot: the dive's last pose fades out where it stands, not shifted with the origin.
     const std::string& after = keeperDefeatedClip.empty() ? keeperIdleClip : keeperDefeatedClip;
-    ScriptApi_Visual_PlayClipLoop(m_keeperVisual, after.c_str(), true);
+    ScriptApi_Visual_CrossFadeClip(m_keeperVisual, after.c_str(), true, keeperBlendTime, moved);
 }
 
 void SamplePenaltyDirectorScript::Enter(Phase phase) {

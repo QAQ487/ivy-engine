@@ -141,6 +141,13 @@ public:
     bool HasAnimation(const std::string& animName) const;
     void MergeAnimScenesFrom(const Model3D& shared);
     void PlayAnimation(const std::string& animName);
+    // PlayAnimation, then blend from the pose shown now into the new clip over fadeSec
+    // (game time; rotations on the shortest quaternion arc, translation / scale lerped,
+    // smoothstep weight; pose_lerp::CrossFadeWeight). alignRoot shifts the old pose
+    // horizontally so its root bone stands over the new clip's first-frame root: use it
+    // when the caller moves the object to where the old clip left the character. No
+    // fade (fadeSec <= 0, no pose evaluated yet, non-skinned mesh): same as PlayAnimation.
+    void CrossFadeAnimation(const std::string& animName, double fadeSec, bool alignRoot);
     const std::string& GetActiveClip() const { return m_activeClip; }
     double GetAnimDurationSec() const { return m_animDurationSec; }
 
@@ -286,6 +293,15 @@ private:
 
     std::map<std::string, AnimationClip> m_animationLibrary;
     std::string m_activeClip;
+
+    // Crossfade (CrossFadeAnimation): the pose shown when the clip changed, blended into
+    // the new clip until m_fadeElapsed reaches m_fadeSec (0 = no fade).
+    std::vector<fbxsdk::FbxAMatrix> m_fadeBones;
+    std::vector<fbxsdk::FbxAMatrix> m_fadeMeshes;
+    double m_fadeSec = 0.0;
+    double m_fadeElapsed = 0.0;
+    void  ApplyCrossFade();
+    int   FindRootBoneIndex() const;
 
     void  InitAnimationInfo();
     void  BakeSkinningData();

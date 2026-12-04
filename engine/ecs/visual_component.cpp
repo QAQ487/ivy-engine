@@ -234,6 +234,24 @@ void VisualComponent::PlayClip(const std::string& clipName, bool loop) {
     model->SetLoop(loop);
 }
 
+void VisualComponent::CrossFadeClip(const std::string& clipName, bool loop, float fadeSeconds, bool alignRoot) {
+    EnsureAnimationsLoaded();
+
+    const std::string resolvedClip =
+        (clipName.empty() || clipName == "base") ? std::string() : clipName;
+    Model3D* model = GetRealModel();
+    if (!model || model->GetActiveClip() == resolvedClip
+        || (!resolvedClip.empty() && !model->HasAnimation(resolvedClip))) {
+        PlayClip(clipName, loop);  // same clip or nothing to fade to: plain PlayClip rules
+        return;
+    }
+
+    activeClip = resolvedClip;
+    m_lastAnimSpeed = 0.0f;
+    model->CrossFadeAnimation(resolvedClip, static_cast<double>(fadeSeconds), alignRoot);
+    model->SetLoop(loop);
+}
+
 float VisualComponent::GetActiveClipDuration() const {
     Model3D* model = GetRealModel();
     if (!model)

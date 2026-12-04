@@ -1,5 +1,6 @@
 // pose_lerp.h
-// Interpolation between two baked bone poses (Model3D::SampleBakedClip). Pure math (no
+// Interpolation between two baked bone poses (Model3D::SampleBakedClip) and the weight of
+// a clip crossfade (Model3D::CrossFadeAnimation). Pure math (no
 // FBX SDK / D3D), so it is unit-testable on Linux (tests/pose_lerp_test.cpp).
 //
 // Rotations are blended as quaternions on the shortest arc. Blending Euler angles
@@ -51,6 +52,30 @@ inline void QuatSlerpShortest(const double a[4], const double b[4], double t, do
     }
     len = std::sqrt(len);
     for (int i = 0; i < 4; ++i) out[i] /= len;
+}
+
+// Clip crossfade (Model3D::CrossFadeAnimation): the pose shown when the new clip starts
+// is blended into the new clip's own pose over the fade time.
+
+// Longest fade accepted; longer requests are clamped.
+constexpr double kMaxCrossFadeSec = 10.0;
+
+// Fade time from a caller: non-finite or <= 0 -> 0 (switch instantly), clamped to
+// kMaxCrossFadeSec.
+inline double SanitizeFadeSeconds(double seconds) {
+    if (!std::isfinite(seconds) || seconds <= 0.0) return 0.0;
+    return seconds > kMaxCrossFadeSec ? kMaxCrossFadeSec : seconds;
+}
+
+// Weight of the new clip's pose elapsed seconds into a fade of duration seconds: 0 at
+// the start, 1 at the end, smoothstep in between (no velocity jump at either end).
+// No duration -> 1 (new clip only).
+inline double CrossFadeWeight(double elapsed, double duration) {
+    if (!(duration > 0.0)) return 1.0;
+    const double x = elapsed / duration;
+    if (!(x > 0.0)) return 0.0; // also catches NaN
+    if (x >= 1.0) return 1.0;
+    return x * x * (3.0 - 2.0 * x);
 }
 
 } // namespace pose_lerp

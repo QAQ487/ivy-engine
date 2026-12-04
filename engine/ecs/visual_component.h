@@ -100,6 +100,8 @@ public:
     void Update(double elapsed_time) override;
     void PlayClip(const std::string& clipName);
     void PlayClip(const std::string& clipName, bool loop);
+    // PlayClip with a crossfade from the pose shown now (Model3D::CrossFadeAnimation).
+    void CrossFadeClip(const std::string& clipName, bool loop, float fadeSeconds, bool alignRoot);
     float GetActiveClipDuration() const;
     void SetAnimationSpeed(float speed);
 

@@ -311,6 +311,13 @@ struct ScriptRuntimeApi {
     // (object null: the whole loaded scene) back to rest at its object's placement.
     // Returns how many cloths were reset. Main thread only.
     int (*clothReset)(GameObject* object);
+
+    // v55 - clip crossfade: like visualPlayClipLoop, but blends from the pose shown now
+    // into the new clip over fadeSeconds (<= 0 or non-finite: instant, clamped to 10 s).
+    // alignRoot != 0 shifts the old pose horizontally onto the new clip's first-frame
+    // root (when the script moves the object to where the old clip left the character).
+    void (*visualCrossFadeClip)(VisualComponent* component, const char* clipName, int loop,
+                                float fadeSeconds, int alignRoot);
 };
 
 const ScriptRuntimeApi* ScriptRuntimeApi_GetHost();
@@ -331,6 +338,13 @@ bool ScriptApi_Visual_TryGetBoneWorld(VisualComponent* component,
 void ScriptApi_Visual_PlayClipLoop(VisualComponent* component, const char* clipName, bool loop);
 float ScriptApi_Visual_GetClipDuration(VisualComponent* component);
 void ScriptApi_Visual_SetAnimSpeed(VisualComponent* component, float speed);
+// Crossfade to a clip (v55 host; older hosts switch instantly, as PlayClipLoop): the
+// pose shown now blends into the new clip over fadeSeconds (smoothstep weight, game
+// time; <= 0 = instant, max 10 s). Same clip already playing: nothing changes. Set
+// alignRoot when the script moves the object to where the old clip left the character
+// (e.g. under its hips bone) in the same frame, so the old pose does not move with it.
+void ScriptApi_Visual_CrossFadeClip(VisualComponent* component, const char* clipName, bool loop,
+                                    float fadeSeconds, bool alignRoot = false);
 void ScriptApi_Effect_Play(EffectComponent* component);
 AudioComponent* ScriptApi_FindAudioComponent(engine::GameObject& object);
 void ScriptApi_Audio_Play(AudioComponent* component);

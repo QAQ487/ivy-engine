@@ -30,7 +30,8 @@ class VisualComponent;
 // so that he is keeperReachTime into the dive clip as the ball arrives; when the dive
 // clip ends he goes straight into his defeated loop (keeperDefeatedClip; the idle loop if
 // that is empty) where the dive left him (read from keeperHipsBone), so he never freezes
-// on the last frame. He has no
+// on the last frame. Idle -> dive and dive -> defeated crossfade over keeperBlendTime
+// (ScriptApi_Visual_CrossFadeClip, v55; 0 = instant switch). He has no
 // collider, so the ball never touches him. Clip names are per mesh asset: when the keeper
 // shares the kicker's mesh, give his clips names the kicker does not use.
 //
@@ -57,6 +58,7 @@ public:
     X(float, keeperLineOffset, 0.3f) \
     X(float, keeperReachTime, 0.85f) \
     X(float, keeperBeatenAboveY, 1.6f) \
+    X(float, keeperBlendTime, 0.25f) \
     X(float, contactTime, 0.71f) \
     X(float, clipBallX, -97.0f) \
     X(float, clipBallY, 11.0f) \
