@@ -28,8 +28,9 @@ class VisualComponent;
 // facing the kicker, turned with the kicker's measured clip axes. Each shot he dives
 // towards a high shot (it beats him over the top) or the wrong way from a low one, timed
 // so that he is keeperReachTime into the dive clip as the ball arrives; when the dive
-// clip ends he goes straight back to his idle loop where the dive left him (read from
-// keeperHipsBone), so he never freezes on the last frame. He has no
+// clip ends he goes straight into his defeated loop (keeperDefeatedClip; the idle loop if
+// that is empty) where the dive left him (read from keeperHipsBone), so he never freezes
+// on the last frame. He has no
 // collider, so the ball never touches him. Clip names are per mesh asset: when the keeper
 // shares the kicker's mesh, give his clips names the kicker does not use.
 //
@@ -51,6 +52,7 @@ public:
     X(std::string, keeperIdleClip, std::string("keeperIdle")) \
     X(std::string, keeperDiveLeftClip, std::string("keeperDiveLeft")) \
     X(std::string, keeperDiveRightClip, std::string("keeperDiveRight")) \
+    X(std::string, keeperDefeatedClip, std::string("keeperDefeated")) \
     X(std::string, keeperHipsBone, std::string("mixamorig:Hips")) \
     X(float, keeperLineOffset, 0.3f) \
     X(float, keeperReachTime, 0.85f) \

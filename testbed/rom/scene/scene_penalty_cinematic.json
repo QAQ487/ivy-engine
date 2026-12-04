@@ -1248,7 +1248,8 @@
           "animations": {
             "keeperIdle": "rom/model/player/Goalkeeper_Idle.fbx",
             "keeperDiveLeft": "rom/model/player/Goalkeeper_Diving_Save.fbx",
-            "keeperDiveRight": "rom/model/player/Goalkeeper_Diving_Save_2.fbx"
+            "keeperDiveRight": "rom/model/player/Goalkeeper_Diving_Save_2.fbx",
+            "keeperDefeated": "rom/model/player/Goalkeeper_Defeated.fbx"
           }
         },
         "Material": {
@@ -1298,7 +1299,8 @@
             "keeperName": "Keeper",
             "keeperIdleClip": "keeperIdle",
             "keeperDiveLeftClip": "keeperDiveLeft",
-            "keeperDiveRightClip": "keeperDiveRight"
+            "keeperDiveRightClip": "keeperDiveRight",
+            "keeperDefeatedClip": "keeperDefeated"
           }
         }
       }

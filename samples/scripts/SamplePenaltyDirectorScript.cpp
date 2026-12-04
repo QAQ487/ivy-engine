@@ -153,9 +153,9 @@ void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
     m_keeperDiveClock += dt;
     if (m_keeperDiveClock < m_keeperDiveLength)
         return;
-    // The dive ends with him standing, facing the kicker, away from his line. The idle
-    // clip starts with the hips over the object's origin: move the origin under the hips
-    // so the idle loop carries on from there instead of snapping back to the line.
+    // The dive ends with him standing, facing the kicker, away from his line. The
+    // defeated (and idle) clip starts with the hips over the object's origin: move the
+    // origin under the hips so it plays from there instead of snapping back to the line.
     m_keeperDiving = false;
     DirectX::XMFLOAT3 hips{}, hipsRot{};
     if (ScriptApi_Visual_TryGetBoneWorld(m_keeperVisual, keeperHipsBone.c_str(), hips, hipsRot) &&
@@ -164,7 +164,8 @@ void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
         m_keeper->SetPosition(pos);
         m_keeper->m_previousPosition = pos;
     }
-    ScriptApi_Visual_PlayClipLoop(m_keeperVisual, keeperIdleClip.c_str(), true);
+    const std::string& after = keeperDefeatedClip.empty() ? keeperIdleClip : keeperDefeatedClip;
+    ScriptApi_Visual_PlayClipLoop(m_keeperVisual, after.c_str(), true);
 }
 
 void SamplePenaltyDirectorScript::Enter(Phase phase) {
