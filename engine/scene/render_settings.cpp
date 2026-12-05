@@ -14,6 +14,8 @@
 #include "engine/rendering/culling/cull_settings_math.h"
 #include "engine/rendering/culling/lod_state.h"
 #include "engine/scene/render_setting_access.h"
+#include "engine/scene/post_fx_settings.h"
+#include "engine/rendering/d3d11/post_process.h"
 #include <cmath>
 #include <cstring>
 #include "engine/rendering/culling/lod_select_math.h"
@@ -250,6 +252,8 @@ RenderSettingsData RenderSettings_ParseJson(const nlohmann::json& renderJson, Re
         renderJson.value("cullDistanceScale", settings.cullDistanceScale));
     settings.shadowDistance = cull_settings::ClampShadowDistanceOverride(
         renderJson.value("shadowDistance", settings.shadowDistance));
+    if (renderJson.contains("postFx"))
+        settings.postFx = post_fx_settings::Parse(renderJson["postFx"]);
 
     return settings;
 }
@@ -259,6 +263,7 @@ void RenderSettings_ApplyFromJson(const nlohmann::json& renderJson) {
     g_renderSettings = RenderSettings_ParseJson(renderJson, g_renderSettings);
     RenderSettings_ReloadSkybox();
     RenderSettings_ApplyShadowQuality();
+    RenderSettings_ApplyPostFx();
 }
 
 nlohmann::json RenderSettings_ToJson() {
@@ -314,6 +319,7 @@ nlohmann::json RenderSettings_ToJson() {
     render["lodDebugLabels"] = g_renderSettings.lodDebugLabels;
     render["cullDistanceScale"] = g_renderSettings.cullDistanceScale;
     render["shadowDistance"] = g_renderSettings.shadowDistance;
+    render["postFx"] = post_fx_settings::ToJson(g_renderSettings.postFx);
     return render;
 }
 
@@ -321,6 +327,11 @@ void RenderSettings_ReloadSkybox() {
     if(SceneLoader_Is2D()) return;
     Skybox_ReloadFromSettings();
     Ibl_ReloadFromSettings();
+}
+
+void RenderSettings_ApplyPostFx() {
+    PostProcess_SetEffects(post_fx_settings::Clamp(g_renderSettings.postFx));
+    PostProcess_TriggerBurst(0.0f, 0.0f);
 }
 
 Shader3DVariant RenderSettings_GetDefaultShader() {

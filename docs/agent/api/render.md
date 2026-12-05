@@ -32,7 +32,13 @@ Script-facing helpers from `api:ScriptRuntimeApi` / `script_runtime_api.h`. Scen
 - `api:ScriptApi_SpriteDraw` — screen-space textured quad (`texId`, x/y/width/height, source rect, angle, color)
 - `api:ScriptApi_BillboardAdd` / `api:ScriptApi_BillboardAddUv` — billboards are frustum-culled when drawn (`render.billboardCullingEnabled`); a billboard fully outside the camera view is simply not drawn, so re-submit it every frame as before
 - `void ScriptApi_Effect_Play(EffectComponent* component)` — `api:ScriptApi_Effect_Play`. Effects keep simulating off-screen; drawing is skipped while the effect (assumed radius `render.effectCullRadius` × scale) is outside the camera frustum (`render.effectCullingEnabled`)
-- `void ScriptApi_PostFX_Burst(float rgbShift, float durationSeconds)` — `api:ScriptApi_PostFX_Burst`
+- `void ScriptApi_PostFX_Burst(float rgbShift, float durationSeconds)` — `api:ScriptApi_PostFX_Burst`: an RGB split that fades out over `durationSeconds`, on top of the look below
+- Post-process look (v56; older hosts return `false` and change nothing), `api:ScriptPostFx` (`mod:script_post_fx`): bloom, vignette, contrast, grayscale, noise, scanline, flicker, RGB shift, posterize, mosaic — the fields and ranges of the scene's `settings.render.postFx` (see [`../scene-prefab.md`](../scene-prefab.md)). The struct starts with its `size`; leave it as constructed.
+  - `bool ScriptApi_PostFX_Get(ScriptPostFx& outFx)` — `api:ScriptApi_PostFX_Get`: the live look
+  - `bool ScriptApi_PostFX_GetScene(ScriptPostFx& outFx)` — `api:ScriptApi_PostFX_GetScene`: the scene's own look (`settings.render.postFx`)
+  - `bool ScriptApi_PostFX_Set(const ScriptPostFx& fx)` — `api:ScriptApi_PostFX_Set`: replaces the live look (clamped) until the next `Set`, `ResetToScene`, scene load or editor Play stop. Start from `Get` / `GetScene` and change only what you need; two scripts calling `Set` every frame overwrite each other
+  - `bool ScriptApi_PostFX_ResetToScene()` — `api:ScriptApi_PostFX_ResetToScene`: back to the scene's look, cancels a burst. Call it in `OnDestroy` if the script changed the look
+  - Example: `SamplePenaltyDirectorScript` with `cameraFx` (per-shot look eased in real time, goal flash; math in `SamplePenaltyFxMath.h`)
 - `void ScriptApi_LineSprite_Draw(const DirectX::XMFLOAT3& a, const DirectX::XMFLOAT3& b, float thicknessWorld, const DirectX::XMFLOAT4& color)` — `api:ScriptApi_LineSprite_Draw`
 - `api:ScriptApi_DebugDrawSphereWire` / `api:ScriptApi_DebugDrawLine`
 - Particles (individual particles outside the camera frustum are not drawn, simulation is unaffected — `render.billboardCullingEnabled`): `api:ScriptApi_ParticleCreateEmitter`, `api:ScriptApi_ParticleSetEmitterPosition`, `api:ScriptApi_ParticleSetEmitterEmitting`, `api:ScriptApi_ParticleStopEmitter`, `api:ScriptApi_ParticleDestroyEmitter`, `api:ScriptApi_ParticleSpawnAt`

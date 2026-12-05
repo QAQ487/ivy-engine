@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (208 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (210 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -2251,6 +2251,13 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `const std::string padClose((indent > 0) ? static_cast<size_t>(depth * indent) : 0u, ' ');`
 - `return JsonFloat_Dump(nlohmann::json::parse(a)) == JsonFloat_Dump(nlohmann::json::parse(b));`
 
+### `engine/scene/post_fx_settings.h`
+**Types:** Field
+- `inline PostFXParams Parse(const nlohmann::json& j) { if (!j.is_object()) throw std::runtime_error("settings.render.postFx must be an object");`
+- `throw std::runtime_error(std::string("Invalid type: settings.render.postFx.") + fields[i].key);`
+- `return Clamp(p);`
+- `inline nlohmann::json ToJson(const PostFXParams& p) { nlohmann::json j = nlohmann::json::object();`
+
 ### `engine/scene/prepared_scene.h`
 **Types:** PreparedScene
 
@@ -2268,6 +2275,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void RenderSettings_ApplyFromJson(const nlohmann::json& renderJson);`
 - `nlohmann::json RenderSettings_ToJson();`
 - `void RenderSettings_ReloadSkybox();`
+- `void RenderSettings_ApplyPostFx();`
 - `Shader3DVariant RenderSettings_GetDefaultShader();`
 - `ShadowQualityPreset RenderSettings_GetShadowPreset();`
 - `ShadowQualityPreset RenderSettings_GetShadowPreset(ShadowQuality quality);`
@@ -2430,6 +2438,10 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool InvokeExportOnLoadedDlls(const char* exportName) const;`
 - `void* ResolveDllExport(const char* exportName) const;`
 
+### `engine/scripting/script_post_fx.h`
+**Types:** ScriptPostFx, Pair
+- `inline bool IsUsable(const ScriptPostFx* fx) { return fx && Fits(fx->size, offsetof(ScriptPostFx, rgbShift));`
+
 ### `engine/scripting/script_register.h`
 **Types:** TYPE
 
@@ -2461,6 +2473,10 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `float ScriptApi_AudioGetMasterVolume();`
 - `void ScriptApi_MouseGetPosition(int& x, int& y);`
 - `void ScriptApi_PostFX_Burst(float rgbShift, float durationSeconds);`
+- `bool ScriptApi_PostFX_Set(const ScriptPostFx& fx);`
+- `bool ScriptApi_PostFX_Get(ScriptPostFx& outFx);`
+- `bool ScriptApi_PostFX_GetScene(ScriptPostFx& outFx);`
+- `bool ScriptApi_PostFX_ResetToScene();`
 - `bool ScriptApi_Physics_Raycast(const DirectX::XMFLOAT3& origin, const DirectX::XMFLOAT3& dir, float maxDistance, DirectX::XMFLOAT3* outPoint, DirectX::XMFLOAT3* outNormal, float* outDistance);`
 - `void ScriptApi_Camera_AddTrauma(float amount01);`
 - `void ScriptApi_Camera_SetSpeedFactor(float speed01);`

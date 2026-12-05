@@ -24,6 +24,7 @@
 #include "engine/ui/ui_element.h"
 #include "engine/ui/ui_sprite.h"
 #include "engine/ui/ui_text.h"
+#include "engine/scripting/script_post_fx.h"
 
 #include <cstdint>
 #include <string>
@@ -318,6 +319,15 @@ struct ScriptRuntimeApi {
     // root (when the script moves the object to where the old clip left the character).
     void (*visualCrossFadeClip)(VisualComponent* component, const char* clipName, int loop,
                                 float fadeSeconds, int alignRoot);
+
+    // v56 - post-process look (engine/scripting/script_post_fx.h). postFxSet replaces the
+    // live look with the fields that fit in fx->size (clamped; the rest are kept);
+    // postFxGet copies the live (source 0) or the scene's settings.render.postFx
+    // (source 1) look; postFxResetToScene puts the scene's look back and cancels a
+    // burst. The scene's look also comes back on scene load and editor Play stop.
+    bool (*postFxSet)(const ScriptPostFx* fx);
+    bool (*postFxGet)(ScriptPostFx* outFx, int source);
+    void (*postFxResetToScene)();
 };
 
 const ScriptRuntimeApi* ScriptRuntimeApi_GetHost();
@@ -353,6 +363,14 @@ void ScriptApi_AudioSetMasterVolume(float volume);
 float ScriptApi_AudioGetMasterVolume();
 void ScriptApi_MouseGetPosition(int& x, int& y);
 void ScriptApi_PostFX_Burst(float rgbShift, float durationSeconds);
+// Post-process look (v56 host; older hosts: false / nothing happens). Set replaces the
+// live look (bloom, vignette, contrast, ...; clamped) until the next Set, ResetToScene,
+// scene load or editor Play stop. Get reads the live look, GetScene the scene's
+// settings.render.postFx. Start from Get / GetScene and change only what you need.
+bool ScriptApi_PostFX_Set(const ScriptPostFx& fx);
+bool ScriptApi_PostFX_Get(ScriptPostFx& outFx);
+bool ScriptApi_PostFX_GetScene(ScriptPostFx& outFx);
+bool ScriptApi_PostFX_ResetToScene();
 bool ScriptApi_Physics_Raycast(const DirectX::XMFLOAT3& origin,
     const DirectX::XMFLOAT3& dir, float maxDistance,
     DirectX::XMFLOAT3* outPoint, DirectX::XMFLOAT3* outNormal,

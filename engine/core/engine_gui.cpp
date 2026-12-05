@@ -1067,6 +1067,8 @@ void ReturnToStart() {
     g_holdPlayVisuals = false;
     TeardownPlaySession(true);
     DebugSystem::ResetTimeScale();
+    // Scripts may have changed the post-process look in Play: back to the scene's.
+    RenderSettings_ApplyPostFx();
     // Next Play re-reads saves from disk; uncommitted values are dropped.
     SaveSystem_Reset();
     // Unsaved rebinding from Play is dropped too (defaults + saved bindings).
