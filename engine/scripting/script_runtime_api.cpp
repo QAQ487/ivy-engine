@@ -45,6 +45,7 @@
 #include "engine/debug_draw/debug_ofstream.h"
 #include "engine/ecs/terrain_component.h"
 #include "engine/ecs/cloth_component.h"
+#include "engine/scene/post_fx_settings.h"
 #endif
 #include "engine/rendering/d3d11/post_process.h"
 #include "engine/physics/core/physics_system.h"
@@ -59,7 +60,7 @@
 #include <vector>
 
 namespace {
-constexpr std::uint32_t kScriptRuntimeApiVersion = 55;
+constexpr std::uint32_t kScriptRuntimeApiVersion = 56;
 
 template <typename T>
 T* FindComponentByTypeName(GameObject& object, const char* typeName) {
@@ -551,6 +552,31 @@ void Host_MouseGetPosition(int* x, int* y) {
 
 void Host_PostFxBurst(float rgbShift, float durationSeconds) {
     PostProcess_TriggerBurst(rgbShift, durationSeconds);
+}
+
+bool Host_PostFxSet(const ScriptPostFx* fx) {
+    if (!script_post_fx::IsUsable(fx))
+        return false;
+    PostFXParams live{};
+    PostProcess_GetEffects(live);
+    PostProcess_SetEffects(post_fx_settings::Clamp(script_post_fx::Apply(*fx, live)));
+    return true;
+}
+
+bool Host_PostFxGet(ScriptPostFx* outFx, int source) {
+    if (!script_post_fx::IsUsable(outFx) || (source != 0 && source != 1))
+        return false;
+    PostFXParams p{};
+    if (source == 0)
+        PostProcess_GetEffects(p);
+    else
+        p = RenderSettings_GetConst().postFx;
+    script_post_fx::Fill(p, *outFx);
+    return true;
+}
+
+void Host_PostFxResetToScene() {
+    RenderSettings_ApplyPostFx();
 }
 
 bool Host_PhysicsRaycast(const DirectX::XMFLOAT3* origin, const DirectX::XMFLOAT3* dir,
@@ -1175,6 +1201,9 @@ const ScriptRuntimeApi g_scriptRuntimeApi = {
     &Host_TerrainSampleHeight,
     &Host_ClothReset,
     &Host_VisualCrossFadeClip,
+    &Host_PostFxSet,
+    &Host_PostFxGet,
+    &Host_PostFxResetToScene,
 };
 #else
 using GetApiFn = const ScriptRuntimeApi* (*)();
@@ -2068,6 +2097,31 @@ void ScriptApi_Visual_CrossFadeClip(VisualComponent* component, const char* clip
         api->visualCrossFadeClip(component, clipName, loop ? 1 : 0, fadeSeconds, alignRoot ? 1 : 0);
     else
         ScriptApi_Visual_PlayClipLoop(component, clipName, loop);
+}
+
+bool ScriptApi_PostFX_Set(const ScriptPostFx& fx) {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (!api || api->version < 56 || !api->postFxSet) return false;
+    return api->postFxSet(&fx);
+}
+
+bool ScriptApi_PostFX_Get(ScriptPostFx& outFx) {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (!api || api->version < 56 || !api->postFxGet) return false;
+    return api->postFxGet(&outFx, 0);
+}
+
+bool ScriptApi_PostFX_GetScene(ScriptPostFx& outFx) {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (!api || api->version < 56 || !api->postFxGet) return false;
+    return api->postFxGet(&outFx, 1);
+}
+
+bool ScriptApi_PostFX_ResetToScene() {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (!api || api->version < 56 || !api->postFxResetToScene) return false;
+    api->postFxResetToScene();
+    return true;
 }
 
 void ScriptApi_EngineGUIStopPlay() {

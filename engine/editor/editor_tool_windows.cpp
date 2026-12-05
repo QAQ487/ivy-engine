@@ -9,6 +9,7 @@
 #include "engine/rendering/culling/lod_state.h"
 #include "engine/rendering/lighting/lighting.h"
 #include "engine/rendering/lighting/shadow_volume.h"
+#include "engine/scene/post_fx_settings.h"
 
 std::string ShaderVariantPreviewLabel(Shader3DVariant v) {
     const char* label = Shader3DVariantLabel(v);
@@ -26,18 +27,20 @@ void DrawPostFxShowcaseWindow(bool* open) {
         return;
     }
 
+    // Follow the live look (scene Post FX, scripts in Play) every frame.
     static PostFXParams s_fx;
-    static bool s_synced = false;
-    if (!s_synced) {
-        PostProcess_GetEffects(s_fx);
-        s_synced = true;
-    }
+    PostProcess_GetEffects(s_fx);
 
     auto applyFx = [&]() { PostProcess_SetEffects(s_fx); };
 
     ImGui::TextWrapped(
         "Live stackable post-process over the game viewport. "
-        "Strength 0 = off for each effect.");
+        "Strength 0 = off for each effect. Changes here are not saved: "
+        "Copy To Scene stores them in the scene's Post FX (Project Settings > Rendering).");
+    if (ImGui::Button("Copy To Scene")) {
+        RenderSettings_Get().postFx = post_fx_settings::Clamp(s_fx);
+        EngineGUI_MarkSceneDirty();
+    }
     ImGui::Separator();
 
     if (ImGui::SliderFloat("RGB Shift", &s_fx.rgbShift, 0.0f, 0.04f, "%.4f"))
@@ -387,6 +390,43 @@ void DrawRenderingSettingsBody() {
         const ShadowQualityPreset preset = RenderSettings_GetShadowPreset();
         ImGui::TextDisabled("%u px  |  %d cascades  |  range %.0f",
             preset.mapSize, preset.cascadeCount, preset.maxDistance);
+    }
+
+    ImGui::Spacing();
+    ImGui::Text("Post FX");
+    ImGui::Separator();
+    {
+        // Scene look (settings.render.postFx); scripts change the live look on top in Play.
+        PostFXParams& fx = rs.postFx;
+        bool changed = false;
+        bool edited = false;
+        auto slider = [&](const char* label, float* v, float lo, float hi, const char* fmt) {
+            changed |= ImGui::SliderFloat(label, v, lo, hi, fmt);
+            edited |= ImGui::IsItemDeactivatedAfterEdit();
+        };
+        slider("Bloom Intensity", &fx.bloomIntensity, 0.0f, 2.5f, "%.2f");
+        slider("Bloom Threshold", &fx.bloomThreshold, 0.0f, 1.5f, "%.2f");
+        slider("Bloom Spread", &fx.bloomSpread, 0.1f, 4.0f, "%.2f");
+        slider("Vignette", &fx.vignette, 0.0f, 1.0f, "%.2f");
+        slider("Contrast", &fx.contrast, 0.0f, 2.0f, fx.contrast > 0.0f ? "%.2f" : "Off");
+        slider("Grayscale", &fx.grayscale, 0.0f, 1.0f, "%.2f");
+        slider("Noise", &fx.noise, 0.0f, 1.0f, "%.3f");
+        slider("Scanline", &fx.scanline, 0.0f, 1.0f, "%.2f");
+        slider("Flicker", &fx.flicker, 0.0f, 1.0f, "%.2f");
+        slider("RGB Shift", &fx.rgbShift, 0.0f, 0.04f, "%.4f");
+        slider("Posterize", &fx.posterize, 0.0f, 32.0f, "%.0f");
+        slider("Mosaic Blocks", &fx.mosaicBlocks, 0.0f, 80.0f, "%.0f");
+        if (ImGui::Button("Reset Post FX")) {
+            fx = PostFXParams{};
+            changed = edited = true;
+        }
+        if (changed) {
+            fx = post_fx_settings::Clamp(fx);
+            RenderSettings_ApplyPostFx();
+        }
+        if (edited)
+            EngineGUI_MarkSceneDirty();
+        ImGui::TextDisabled("Contrast 0 = off (1 = neutral). Not drawn in 2D scenes.");
     }
 
     ImGui::Spacing();

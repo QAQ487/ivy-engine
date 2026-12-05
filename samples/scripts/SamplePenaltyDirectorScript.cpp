@@ -34,6 +34,18 @@ void SamplePenaltyDirectorScript::OnCreate(engine::GameObject&) {
     m_clock = 0.0f;
     m_shake = 0.0f;
     m_shot = 0;
+    m_fxActive = false;
+    m_fxUnavailable = false;
+    m_fxLook = {};
+    m_fxLastReal = -1.0;
+    m_fxStrikeHold = 0.0f;
+    m_fxFlashTime = -1.0f;
+}
+
+void SamplePenaltyDirectorScript::OnDestroy(engine::GameObject&) {
+    if (m_fxActive)
+        ScriptApi_PostFX_ResetToScene();
+    m_fxActive = false;
 }
 
 bool SamplePenaltyDirectorScript::Resolve() {
@@ -193,6 +205,7 @@ void SamplePenaltyDirectorScript::Launch() {
         ScriptApi_Debug_PulseTimeScale(strikeSlowScale, static_cast<unsigned>(strikeSlowMs));
     m_shake = std::max(m_shake, shakeAmount * 0.5f);
     m_launched = true;
+    m_fxStrikeHold = std::max(0.25f, static_cast<float>(strikeSlowMs) / 1000.0f);
 }
 
 void SamplePenaltyDirectorScript::ApplyCamera(const Pose& pose, float dt) {
@@ -203,11 +216,65 @@ void SamplePenaltyDirectorScript::ApplyCamera(const Pose& pose, float dt) {
     ScriptApi_CameraSetUp({0.0f, 1.0f, 0.0f});
 }
 
+void SamplePenaltyDirectorScript::UpdateFx() {
+    if (!cameraFx || m_fxUnavailable) {
+        if (m_fxActive) { // switched off at run time: back to the scene look
+            ScriptApi_PostFX_ResetToScene();
+            m_fxActive = false;
+        }
+        return;
+    }
+    if (!m_fxActive) {
+        if (!ScriptApi_PostFX_GetScene(m_fxScene)) {
+            m_fxUnavailable = true; // host older than v56: no camera look
+            return;
+        }
+        m_fxActive = true;
+        m_fxLook = {};
+    }
+
+    // Real time, so the look eases at the same speed during slow motion.
+    const double now = ScriptApi_GetRealTimeSeconds();
+    float realDt = m_fxLastReal < 0.0 ? 0.0f : static_cast<float>(now - m_fxLastReal);
+    m_fxLastReal = now;
+    if (!(realDt >= 0.0f) || realDt > 0.1f)
+        realDt = 0.1f;
+
+    using penalty_fx::Beat;
+    Beat beat = Beat::Neutral;
+    switch (m_phase) {
+    case Phase::Spot: beat = Beat::Spot; break;
+    case Phase::Kicker: beat = Beat::Kicker; break;
+    case Phase::RunUp: beat = Beat::RunUp; break;
+    case Phase::Chase: beat = Beat::Chase; break;
+    case Phase::Net: beat = Beat::Net; break;
+    default: break;
+    }
+    if (m_fxStrikeHold > 0.0f) {
+        m_fxStrikeHold -= realDt;
+        if (m_phase == Phase::RunUp || m_phase == Phase::Chase)
+            beat = Beat::Strike;
+    }
+    const float rate = beat == Beat::Strike ? 12.0f : 3.0f;
+    m_fxLook = penalty_fx::Approach(m_fxLook, penalty_fx::TargetLook(beat), rate, realDt);
+
+    float flash = 0.0f;
+    if (m_fxFlashTime >= 0.0f) {
+        flash = penalty_fx::FlashEnvelope(m_fxFlashTime, goalFlashSeconds);
+        m_fxFlashTime += realDt;
+        if (flash <= 0.0f)
+            m_fxFlashTime = -1.0f;
+    }
+    const penalty_fx::Look look = penalty_fx::Add(m_fxLook, penalty_fx::GoalFlash(), flash);
+    ScriptApi_PostFX_Set(penalty_fx::Compose(m_fxScene, look, cameraFxStrength));
+}
+
 void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
     if (!(dt > 0.0f))
         return;
     m_clock += dt;
     m_phaseTime += dt;
+    UpdateFx();
 
     switch (m_phase) {
     case Phase::Resolve:
@@ -278,6 +345,10 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
             if (netSlowMs > 0)
                 ScriptApi_Debug_PulseTimeScale(netSlowScale, static_cast<unsigned>(netSlowMs));
             m_shake = std::max(m_shake, shakeAmount);
+            if (cameraFx && m_fxActive) {
+                m_fxFlashTime = 0.0f;
+                ScriptApi_PostFX_Burst(goalFlashRgbShift, goalFlashSeconds);
+            }
         }
         if (m_phaseTime >= netDuration)
             Enter(Phase::Wide);

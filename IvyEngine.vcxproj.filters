@@ -594,6 +594,9 @@
     <ClInclude Include="engine\scripting\script_abi_fill.h">
       <Filter>engine\scripting</Filter>
     </ClInclude>
+    <ClInclude Include="engine\scripting\script_post_fx.h">
+      <Filter>engine\scripting</Filter>
+    </ClInclude>
     <ClInclude Include="engine\scripting\script_watcher.h">
       <Filter>engine\scripting</Filter>
     </ClInclude>
@@ -712,6 +715,9 @@
       <Filter>engine\core</Filter>
     </ClInclude>
     <ClInclude Include="engine\scene\shadow_mode.h">
+      <Filter>engine\core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\scene\post_fx_settings.h">
       <Filter>engine\core</Filter>
     </ClInclude>
     <ClInclude Include="engine\scene\render_setting_access.h">
@@ -1501,10 +1507,14 @@
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" />
     <ClInclude Include="samples\scripts\SamplePenaltyDirectorScript.h" />
     <ClInclude Include="samples\scripts\SamplePenaltyShotMath.h" />
+    <ClInclude Include="samples\scripts\SamplePenaltyFxMath.h" />
     <ClCompile Include="samples\scripts\SamplePenaltyDirectorScript.cpp" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" />
     <ClCompile Include="samples\scripts\SampleSaveScript.cpp" />
     <ClInclude Include="samples\scripts\SampleRebindScript.h" />
     <ClCompile Include="samples\scripts\SampleRebindScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleTitleScreenScript.h" />
+    <ClInclude Include="samples\scripts\SampleTitleScreenMath.h" />
+    <ClCompile Include="samples\scripts\SampleTitleScreenScript.cpp" />
   </ItemGroup>
 </Project>

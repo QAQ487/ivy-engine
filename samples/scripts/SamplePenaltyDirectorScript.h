@@ -5,6 +5,7 @@
 #include "engine/scripting/Script.h"
 #include "engine/scripting/script_fields.h"
 #include "SamplePenaltyShotMath.h"
+#include "SamplePenaltyFxMath.h"
 
 #include <DirectXMath.h>
 #include <string>
@@ -41,6 +42,13 @@ class VisualComponent;
 // plays the kick for a few frames and reads the hips bone, which tells how the importer
 // mapped the clip's axes, then moves and turns the kicker. Touches other objects: not
 // parallel-safe.
+//
+// Optional camera post-process (cameraFx, off by default; ScriptApi_PostFX_*, v56): each
+// shot eases its own look in over the scene's settings.render.postFx (SamplePenaltyFxMath.h)
+// in real time: vignette closing in on the run-up, a desaturated high-contrast strike held
+// for the slow motion, a slight RGB split on the chase, and at the goal a bloom flash plus
+// an RGB burst; the wide shot returns to the scene look. cameraFxStrength scales it all.
+// The scene look is restored when the script is destroyed (and on scene load / Play stop).
 class SamplePenaltyDirectorScript : public Script {
 public:
 #define SAMPLE_PENALTY_DIRECTOR_FIELDS(X) \
@@ -80,13 +88,18 @@ public:
     X(float, kickerDuration, 1.7f) \
     X(float, chaseMaxDuration, 0.8f) \
     X(float, netDuration, 2.6f) \
-    X(float, wideDuration, 2.8f)
+    X(float, wideDuration, 2.8f) \
+    X(bool, cameraFx, false) \
+    X(float, cameraFxStrength, 1.0f) \
+    X(float, goalFlashSeconds, 0.7f) \
+    X(float, goalFlashRgbShift, 0.012f)
 
     SAMPLE_PENALTY_DIRECTOR_FIELDS(SCRIPT_DECLARE_FIELD)
     SCRIPT_SERIALIZE_METHODS(SAMPLE_PENALTY_DIRECTOR_FIELDS)
 
     void OnCreate(engine::GameObject& self) override;
     void OnUpdate(engine::GameObject& self, float dt) override;
+    void OnDestroy(engine::GameObject& self) override;
     bool Update_IsParallelSafe() const override;
 
 private:
@@ -104,6 +117,7 @@ private:
     penalty::V3 BallVelocity() const;
     penalty::V3 HipsWorld(bool& ok) const;
     void ApplyCamera(const penalty::Pose& pose, float dt);
+    void UpdateFx();
 
     engine::GameObject* m_kicker = nullptr;
     engine::GameObject* m_ball = nullptr;
@@ -132,4 +146,13 @@ private:
     penalty::V3 m_hipsStart;
     penalty::V3 m_hipsSmooth;
     penalty::V3 m_aim;
+
+    // cameraFx state
+    bool m_fxActive = false;                      // the scene look has been read
+    bool m_fxUnavailable = false;                 // host older than v56
+    ScriptPostFx m_fxScene{};
+    penalty_fx::Look m_fxLook{};
+    double m_fxLastReal = -1.0;
+    float m_fxStrikeHold = 0.0f;                  // real seconds of the strike look left
+    float m_fxFlashTime = -1.0f;                  // real seconds since the goal (< 0: none)
 };

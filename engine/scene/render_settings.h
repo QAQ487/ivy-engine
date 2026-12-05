@@ -9,6 +9,7 @@
 #include "engine/rendering/d3d11/shader.h"
 #include "engine/core/builtin_paths.h"
 #include "engine/scene/shadow_mode.h"
+#include "engine/rendering/d3d11/post_process.h"
 
 enum class ShadowQuality {
     Low = 0,
@@ -89,6 +90,10 @@ struct RenderSettingsData {
     // Shadow range override in world units. 0 = use the Shadow Quality preset; positive values
     // replace the preset range and are clamped to [5, 1000].
     float shadowDistance = 0.0f;
+    // Post-process look of the scene (JSON "postFx", engine/scene/post_fx_settings.h).
+    // Neutral when the scene has none; applied by RenderSettings_ApplyPostFx on scene
+    // load and editor Play stop. Scripts change the live look on top (ScriptApi_PostFX_*).
+    PostFXParams postFx;
 };
 
 void RenderSettings_ResetToDefaults();
@@ -112,6 +117,8 @@ void RenderSettings_ApplyFromJson(const nlohmann::json& renderJson);
 nlohmann::json RenderSettings_ToJson();
 
 void RenderSettings_ReloadSkybox();
+// Push postFx to the post-process pass (replacing any script look) and cancel a running burst.
+void RenderSettings_ApplyPostFx();
 Shader3DVariant RenderSettings_GetDefaultShader();
 
 ShadowQualityPreset RenderSettings_GetShadowPreset();

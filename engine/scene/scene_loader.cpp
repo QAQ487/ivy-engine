@@ -179,6 +179,7 @@ static void ApplySceneSettings(const PreparedScene& prepared, bool preserveEdito
     RenderSettings_Get() = prepared.render;
     RenderSettings_ReloadSkybox();
     RenderSettings_ApplyShadowQuality();
+    RenderSettings_ApplyPostFx();
 }
 
 static std::string ResolveRuntimeScriptBinDir() {
