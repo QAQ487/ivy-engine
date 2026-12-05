@@ -28,6 +28,7 @@ enum class Play {
     Scissor,    // cross, the striker (back to goal) scores with an overhead kick
     Claim,      // the keeper comes out and catches the cross above the striker
     HeaderSave, // header on target, the keeper dives and pushes it round the post
+    Tackle,     // low cross, the striker shapes to shoot, a defender slides in and clears it
 };
 
 inline const char* PlayName(Play p) {
@@ -36,12 +37,13 @@ inline const char* PlayName(Play p) {
     case Play::Scissor: return "scissor";
     case Play::Claim: return "claim";
     case Play::HeaderSave: return "headerSave";
+    case Play::Tackle: return "tackle";
     }
     return "header";
 }
 
 inline bool ParsePlay(const std::string& token, Play& out) {
-    for (Play p : {Play::Header, Play::Scissor, Play::Claim, Play::HeaderSave}) {
+    for (Play p : {Play::Header, Play::Scissor, Play::Claim, Play::HeaderSave, Play::Tackle}) {
         if (token == PlayName(p)) {
             out = p;
             return true;
@@ -74,8 +76,11 @@ inline std::vector<Play> ParsePlayList(const std::string& text) {
 }
 
 inline bool PlayScores(Play p) { return p == Play::Header || p == Play::Scissor; }
-// The striker's touch decides where the cross goes (the claim goes to the keeper's hands).
-inline bool StrikerTouches(Play p) { return p != Play::Claim; }
+// The striker's touch decides where the cross goes (the claim goes to the keeper's hands,
+// the tackle to the defender's boot).
+inline bool StrikerTouches(Play p) { return p != Play::Claim && p != Play::Tackle; }
+// Someone else gets there first: the striker's clip starts late.
+inline bool StrikerBeaten(Play p) { return p == Play::Claim || p == Play::Tackle; }
 // The striker turns his back to the goal for the overhead kick.
 inline bool BackToGoal(Play p) { return p == Play::Scissor; }
 
@@ -90,6 +95,9 @@ inline ClipTouch CrossKickTouch() { return {0.42f, {-7.5f, 11.0f, 38.0f}}; }
 inline ClipTouch HeaderTouch() { return {0.94f, {-1.5f, 168.0f, -3.0f}}; }
 // Scissor_Kick: the right instep high in front of him, swinging up and back.
 inline ClipTouch ScissorTouch() { return {0.75f, {-39.5f, 142.0f, 58.0f}}; }
+// Soccer_Tackle_2: a slide from a sprint, the right boot along the grass in front of him
+// (the clip slides ~4 m: it keeps its root motion while it plays).
+inline ClipTouch SlideTouch() { return {0.50f, {7.0f, 11.0f, 340.0f}}; }
 // Goalkeeper_Catch_3: he runs out ~3 m and takes the ball above his head.
 inline penalty::KeeperMove ClaimMove() { return {1.50f, {23.0f, 221.0f, 296.0f}}; }
 
@@ -133,8 +141,8 @@ struct Timing {
     float keeperClip = 0.0f;  // keeper's claim clip starts (Claim only)
 };
 
-// strikerLate: extra delay of the striker's jump when the keeper claims (he is beaten to
-// it). runSeconds: wanted run length; shorter when the loop has no room for it.
+// strikerLate: extra delay of the striker's clip when someone else reaches the cross first
+// (claim, tackle). runSeconds: wanted run length; shorter when the loop has no room for it.
 inline Timing PlanTiming(Play play, float kickStart, float crossFlight, float strikerTouchTime, float runSeconds,
                          float strikerLate) {
     Timing t;
@@ -142,7 +150,7 @@ inline Timing PlanTiming(Play play, float kickStart, float crossFlight, float st
     t.kickStart = safe(kickStart, 0.0f);
     t.crossTime = t.kickStart + CrossKickTouch().time;
     t.arrival = t.crossTime + std::max(safe(crossFlight, 1.0f), 0.2f);
-    const float late = play == Play::Claim ? safe(strikerLate, 0.0f) : 0.0f;
+    const float late = StrikerBeaten(play) ? safe(strikerLate, 0.0f) : 0.0f;
     t.strikerClip = std::max(t.arrival - safe(strikerTouchTime, 0.0f) + late, 0.0f);
     t.runStart = std::max(t.strikerClip - safe(runSeconds, 0.0f), 0.0f);
     t.keeperClip = play == Play::Claim ? std::max(t.arrival - ClaimMove().contactTime, 0.0f) : -1.0f;
@@ -231,6 +239,13 @@ inline float BlendYaw(float from, float to, float u) {
     if (d > 180.0f) d -= 360.0f;
     if (d < -180.0f) d += 360.0f;
     return from + d * penalty::Clamp01(u);
+}
+
+// Ball off a sliding boot: on along the slide, back away from goal, and up.
+inline V3 DeflectFromSlide(V3 slideDir, V3 goalDir, float speed) {
+    const V3 s = penalty::Normalize(V3{slideDir.x, 0.0f, slideDir.z});
+    const V3 g = penalty::Normalize(V3{goalDir.x, 0.0f, goalDir.z});
+    return penalty::Normalize(s * 0.7f - g * 0.4f + V3{0.0f, 0.45f, 0.0f}) * std::max(speed, 0.0f);
 }
 
 // --- Camera ---------------------------------------------------------------------------

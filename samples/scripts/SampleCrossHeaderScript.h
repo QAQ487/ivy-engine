@@ -20,7 +20,10 @@ class VisualComponent;
 //   motion) authored where he stands when he jumps;
 // - a keeper (Visual with idle, claim, left / right dive and defeated clips) on the line.
 //
-// plays (SampleCrossHeaderMath.h) cycles header, scissor, claim and headerSave. Each loop
+// - optionally a defender (Visual with idle, sprint, header and slide clips, rootMotion
+//   "inPlace"): he tracks the striker, or in the tackle play slides in and clears the ball.
+//
+// plays (SampleCrossHeaderMath.h) cycles header, tackle, claim, scissor and headerSave. Each loop
 // the winger idles, then crosses; the cross is timed to meet the striker's forehead (or
 // instep, or the keeper's hands) exactly when his clip reaches the touch: every player's
 // clip start is planned back from that moment, and the striker's run starts so it ends on
@@ -38,7 +41,7 @@ public:
     X(std::string, keeperName, std::string("Keeper")) \
     X(std::string, ballName, std::string("Ball")) \
     X(std::string, bonePrefix, std::string("mixamorig:")) \
-    X(std::string, plays, std::string("header, claim, scissor, headerSave")) \
+    X(std::string, plays, std::string("header, tackle, claim, scissor, headerSave")) \
     X(std::string, wingerIdleClip, std::string("idle")) \
     X(std::string, crossClip, std::string("cross")) \
     X(std::string, strikerIdleClip, std::string("idle")) \
@@ -53,6 +56,10 @@ public:
     X(std::string, keeperDefeatedClip, std::string("keeperDefeated")) \
     X(std::string, sprintClip, std::string("sprint")) \
     X(std::string, defenderName, std::string("Defender")) \
+    X(std::string, defenderSlideClip, std::string("slide")) \
+    X(std::string, strikerShotClip, std::string("shoot")) \
+    X(float, tackleCrossFlight, 0.8f) \
+    X(float, tackleRunSeconds, 0.8f) \
     X(float, sprintSpeed, 5.6f) \
     X(float, sprintAngle, 28.0f) \
     X(float, carrySeconds, 0.45f) \
@@ -124,6 +131,7 @@ private:
     bool Bone(VisualComponent* visual, const char* bone, cross::V3& out) const;
     bool KeeperHands(cross::V3& out) const;
     cross::V3 StrikerTouchLive() const;
+    cross::V3 DefenderBootLive() const;
     cross::V3 StrikerFacing() const;
     float Scale(const engine::GameObject* o) const;
 
@@ -173,6 +181,9 @@ private:
     float m_defenderRunYaw = 0.0f;
     int m_defenderStage = 0;        // 0 idle, 1 sprint, 2 header, 3 after
     float m_defenderClipLength = 0.0f;
+    cross::V3 m_tackleDir;          // horizontal unit: the defender's slide
+    cross::V3 m_slideFrom;          // where his slide clip starts
+    cross::V3 m_tackleTarget;       // the boot meets the cross here
     bool m_airSlowDone = false;
     float m_shake = 0.0f;
     float m_clock = 0.0f;

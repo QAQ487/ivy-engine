@@ -27,7 +27,7 @@ static bool Near(float a, float b, float eps) { return std::fabs(a - b) <= eps; 
 static bool Near(V3 a, V3 b, float eps) { return penalty::Length(a - b) <= eps; }
 
 static void TestPlays() {
-    for (Play p : {Play::Header, Play::Scissor, Play::Claim, Play::HeaderSave}) {
+    for (Play p : {Play::Header, Play::Scissor, Play::Claim, Play::HeaderSave, Play::Tackle}) {
         Play back = Play::Claim;
         Expect(ParsePlay(PlayName(p), back) && back == p, "name round-trips");
     }
@@ -40,7 +40,10 @@ static void TestPlays() {
     Expect(PlayScores(Play::Header) && PlayScores(Play::Scissor) && !PlayScores(Play::Claim) &&
                !PlayScores(Play::HeaderSave),
            "scoring plays");
-    Expect(!StrikerTouches(Play::Claim) && StrikerTouches(Play::HeaderSave), "who touches the cross");
+    Expect(!StrikerTouches(Play::Claim) && !StrikerTouches(Play::Tackle) && StrikerTouches(Play::HeaderSave),
+           "who touches the cross");
+    Expect(StrikerBeaten(Play::Tackle) && StrikerBeaten(Play::Claim) && !StrikerBeaten(Play::Header), "beaten to it");
+    Expect(!PlayScores(Play::Tackle) && !BackToGoal(Play::Tackle), "tackle clears it");
     Expect(BackToGoal(Play::Scissor) && !BackToGoal(Play::Header), "overhead kick faces away");
 }
 
@@ -48,6 +51,7 @@ static void TestClipTouches() {
     Expect(CrossKickTouch().point.y > 5.0f && CrossKickTouch().point.y < 20.0f, "cross from the grass");
     Expect(HeaderTouch().point.y > 150.0f && HeaderTouch().point.y < 190.0f, "header at head height");
     Expect(ScissorTouch().point.y > 100.0f && ScissorTouch().point.z > 0.0f, "scissor high and in front");
+    Expect(SlideTouch().point.y < 20.0f && SlideTouch().point.z > 250.0f, "slide boot on the grass, well ahead");
     Expect(ClaimMove().clipPoint.y > 200.0f && ClaimMove().clipPoint.z > 200.0f, "claim high and off his line");
 }
 
@@ -83,13 +87,16 @@ static void TestVelocity() {
 }
 
 static void TestTiming() {
-    for (Play p : {Play::Header, Play::Scissor, Play::Claim, Play::HeaderSave}) {
+    for (Play p : {Play::Header, Play::Scissor, Play::Claim, Play::HeaderSave, Play::Tackle}) {
         const float touch = p == Play::Scissor ? ScissorTouch().time : HeaderTouch().time;
         const Timing t = PlanTiming(p, 1.0f, 1.25f, touch, 1.6f, 0.2f);
         Expect(Near(t.crossTime, 1.42f, 1e-5f) && Near(t.arrival, 2.67f, 1e-5f), "kick and arrival");
         if (p == Play::Claim) {
             Expect(Near(t.keeperClip + ClaimMove().contactTime, t.arrival, 1e-5f), "keeper's hands on the arrival");
             Expect(Near(t.strikerClip + touch, t.arrival + 0.2f, 1e-5f), "striker late on a claim");
+        } else if (p == Play::Tackle) {
+            Expect(t.keeperClip < 0.0f, "keeper stays on a tackle");
+            Expect(Near(t.strikerClip + touch, t.arrival + 0.2f, 1e-5f), "striker late on a tackle");
         } else {
             Expect(t.keeperClip < 0.0f, "no claim clip");
             Expect(Near(t.strikerClip + touch, t.arrival, 1e-5f), "striker's touch on the arrival");
@@ -123,6 +130,16 @@ static void TestAims() {
         Expect(penalty::InGoalMouth(V3{a.x, a.y, 0.01f}, 0.0f, 3.66f, 2.44f), "aim in the mouth");
         Expect((GoalAim(i, 3.0f, 2.05f, 0.0f).x > 0.0f) != (GoalAim(i + 1, 3.0f, 2.05f, 0.0f).x > 0.0f),
                "alternates sides");
+    }
+}
+
+static void TestDeflect() {
+    const V3 goalDir = {0.0f, 0.0f, 1.0f};
+    for (V3 slide : {V3{0.8f, 0.0f, -0.6f}, V3{-0.8f, 0.0f, -0.6f}, V3{1.0f, 0.0f, 0.0f}}) {
+        const V3 v = DeflectFromSlide(slide, goalDir, 8.0f);
+        Expect(Near(penalty::Length(v), 8.0f, 1e-3f), "speed kept");
+        Expect(v.z < 0.0f && v.y > 0.0f, "away from goal and up");
+        Expect(penalty::Dot(V3{v.x, 0.0f, v.z}, slide) > 0.0f, "on along the slide");
     }
 }
 
@@ -194,6 +211,7 @@ int main() {
     TestTiming();
     TestRun();
     TestAims();
+    TestDeflect();
     TestCamera();
     if (g_failed) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failed);

@@ -1263,7 +1263,8 @@
             "runLeft": "rom/model/player/soccer/Jog_Forward_Diagonal_2.fbx",
             "sprint": "rom/model/player/Running.fbx",
             "header": "rom/model/player/soccer/Header_Soccerball.fbx",
-            "scissor": "rom/model/player/soccer/Scissor_Kick.fbx"
+            "scissor": "rom/model/player/soccer/Scissor_Kick.fbx",
+            "shoot": "rom/model/player/soccer/Kick_Soccerball_2.fbx"
           },
           "rootMotion": "inPlace"
         },
@@ -1302,7 +1303,8 @@
           "animations": {
             "idle": "rom/model/player/soccer/Offensive_Idle.fbx",
             "sprint": "rom/model/player/Running.fbx",
-            "header": "rom/model/player/soccer/Header_Soccerball.fbx"
+            "header": "rom/model/player/soccer/Header_Soccerball.fbx",
+            "slide": "rom/model/player/soccer/Soccer_Tackle_2.fbx"
           },
           "rootMotion": "inPlace"
         },
@@ -1382,7 +1384,7 @@
             "ballName": "Ball",
             "defenderName": "Defender",
             "sprintClip": "sprint",
-            "plays": "header, claim, scissor, headerSave"
+            "plays": "header, tackle, claim, scissor, headerSave"
           }
         }
       }

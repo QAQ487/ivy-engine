@@ -128,14 +128,40 @@ void SampleCrossHeaderScript::StartLoop() {
     m_inGoal = false;
     ScriptApi_ClothReset(nullptr);
 
+    m_useSprint = sprintSpeed > 0.0f && !sprintClip.empty();
+    if (m_play == Play::Tackle && (!m_defender || !m_useSprint || defenderSlideClip.empty()))
+        m_play = Play::Header; // the slide needs the sprinting defender
+
     // Striker: facing the goal (or away from it for the overhead kick), on his mark.
     const V3 toGoal = {-m_mark.x, 0.0f, goalZ - m_mark.z};
+    const V3 goalDir = penalty::Normalize(toGoal);
     m_strikerYaw = cross::FacingYaw(m_rig, cross::BackToGoal(m_play) ? toGoal * -1.0f : toGoal);
-    const cross::ClipTouch touch = m_play == Play::Scissor ? cross::ScissorTouch() : cross::HeaderTouch();
-    m_useSprint = sprintSpeed > 0.0f && !sprintClip.empty();
-    m_leap = m_useSprint && m_play != Play::Scissor ? std::max(headerLeap, 0.0f) : 0.0f;
-    const V3 strikerTouch = cross::AttackerClipToWorld(m_rig, m_strikerYaw, m_mark, touch.point, Scale(m_striker)) +
-                            V3{0.0f, m_leap, 0.0f};
+    const cross::ClipTouch touch = m_play == Play::Scissor  ? cross::ScissorTouch()
+                                   : m_play == Play::Tackle ? cross::CrossKickTouch()
+                                                            : cross::HeaderTouch();
+    m_leap = m_useSprint && m_play != Play::Scissor && m_play != Play::Tackle ? std::max(headerLeap, 0.0f) : 0.0f;
+    V3 strikerMark = m_mark;
+    V3 strikerTouch = cross::AttackerClipToWorld(m_rig, m_strikerYaw, m_mark, touch.point, Scale(m_striker)) +
+                      V3{0.0f, m_leap, 0.0f};
+
+    // Tackle: a low cross into the six-yard box. The defender's boot meets it a little
+    // goal-side of the striker's mark; the striker, shaping to shoot, would have met it
+    // just beyond on the ball's line.
+    if (m_play == Play::Tackle) {
+        const V3 c = m_mark + goalDir * 1.0f;
+        const V3 toWinger = penalty::Normalize(V3{m_spot.x - c.x, 0.0f, m_spot.z - c.z});
+        m_tackleDir = penalty::Normalize(goalDir * -0.35f + toWinger * 0.95f); // covering across from the far post
+        const float slideYaw = cross::FacingYaw(m_rig, m_tackleDir);
+        const V3 boot = cross::AttackerClipToWorld(m_rig, slideYaw, V3{}, cross::SlideTouch().point, Scale(m_defender));
+        m_slideFrom = V3{c.x - boot.x, m_defender->GetPosition().y, c.z - boot.z};
+        m_tackleTarget = m_slideFrom + boot;
+        const V3 line = penalty::Normalize(V3{c.x - m_spot.x, 0.0f, c.z - m_spot.z});
+        const V3 shot = c + line * 1.2f; // clear of the slide line
+        m_strikerYaw = cross::FacingYaw(m_rig, V3{-shot.x, 0.0f, goalZ - shot.z});
+        const V3 foot = cross::AttackerClipToWorld(m_rig, m_strikerYaw, V3{}, touch.point, Scale(m_striker));
+        strikerMark = V3{shot.x - foot.x, m_mark.y, shot.z - foot.z};
+        strikerTouch = m_tackleTarget;
+    }
 
     // Keeper on his line, idle.
     m_keeperPos = {m_keeper ? m_keeper->GetPosition().x : 0.0f, m_keeper ? m_keeper->GetPosition().y : 0.0f,
@@ -151,7 +177,8 @@ void SampleCrossHeaderScript::StartLoop() {
                                                  keeperReachScale, ballRadius)
                         : strikerTouch;
 
-    m_timing = cross::PlanTiming(m_play, kickDelay, crossFlight, touch.time, runSeconds, strikerLate);
+    m_timing = cross::PlanTiming(m_play, kickDelay, m_play == Play::Tackle ? tackleCrossFlight : crossFlight,
+                                 touch.time, runSeconds, strikerLate);
     m_crossVelocity = cross::VelocityFor(m_spot, m_crossTarget, m_timing.arrival - m_timing.crossTime, gravity);
     m_touchTime = m_timing.strikerClip + touch.time;
 
@@ -165,6 +192,8 @@ void SampleCrossHeaderScript::StartLoop() {
         const float flight = penalty::FlightTime(m_crossTarget, m_aim, shotSpeed);
         m_saveArrival = m_timing.arrival + flight;
         m_keeperStart = std::max(m_saveArrival - keeperSaveTime, 0.0f);
+    } else if (m_play == Play::Tackle) {
+        m_keeperStart = -1.0f; // he only watches it go
     } else if (m_play != Play::Claim) {
         m_aim = cross::GoalAim(m_shotIndex++, aimHalfWidth, aimHighY, goalZ);
         const float flight = penalty::FlightTime(m_crossTarget, m_aim, shotSpeed);
@@ -180,7 +209,7 @@ void SampleCrossHeaderScript::StartLoop() {
     const float runSide = m_run == 0 ? 1.0f : -1.0f;
     if (m_useSprint) {
         const float angle = (cross::BackToGoal(m_play) ? 80.0f : sprintAngle) * runSide;
-        m_sprint.mark = m_mark;
+        m_sprint.mark = strikerMark;
         m_sprint.dir = cross::RunDirection(toGoal, angle);
         m_sprint.speed = sprintSpeed;
         m_sprint.carry = std::min(std::max(carrySeconds, 0.0f), touch.time * 0.8f);
@@ -204,8 +233,22 @@ void SampleCrossHeaderScript::StartLoop() {
 
     // Defender: tracks the striker goal-side, a step behind, and jumps a moment late.
     m_defenderStage = 0;
-    if (m_defender) {
-        const V3 goalDir = penalty::Normalize(toGoal);
+    if (m_defender)
+        ScriptApi_Visual_SetRootMotion(m_defenderVisual, true); // the slide turns it off
+    if (m_defender && m_play == Play::Tackle) {
+        // Sprints along his slide line and goes to ground so the boot meets the cross.
+        m_defenderSprint = cross::Sprint{};
+        m_defenderSprint.mark = m_slideFrom;
+        m_defenderSprint.dir = m_tackleDir;
+        m_defenderSprint.speed = sprintSpeed;
+        m_defenderSprint.carry = 0.0f; // the slide clip carries his speed itself
+        m_defenderSprint.brakeStart = std::max(m_timing.arrival - cross::SlideTouch().time, 0.0f);
+        m_defenderSprint.runStart = std::max(m_defenderSprint.brakeStart - std::max(tackleRunSeconds, 0.0f), 0.0f);
+        m_defenderYaw = m_defenderRunYaw = cross::FacingYaw(m_rig, m_tackleDir);
+        const V3 at = cross::SprintAt(m_defenderSprint, 0.0f);
+        SetPose(m_defender, V3{at.x, m_slideFrom.y, at.z}, m_defenderRunYaw);
+        ScriptApi_Visual_PlayClipLoop(m_defenderVisual, strikerIdleClip.c_str(), true);
+    } else if (m_defender) {
         const V3 across = {goalDir.z, 0.0f, -goalDir.x};
         m_defenderSprint = m_sprint;
         m_defenderSprint.mark = m_mark + goalDir * 0.7f + across * (0.6f * runSide);
@@ -265,6 +308,17 @@ V3 SampleCrossHeaderScript::StrikerFacing() const {
     return cross::AttackerClipToWorld(m_rig, m_strikerYaw, V3{}, V3{0.0f, 0.0f, 1.0f}, 1.0f);
 }
 
+// The sliding defender's right boot, with the ball just in front of it along the slide.
+V3 SampleCrossHeaderScript::DefenderBootLive() const {
+    V3 toe;
+    if (!Bone(m_defenderVisual, "RightToeBase", toe))
+        return m_tackleTarget;
+    const float k = Scale(m_defender) / 0.01f;
+    V3 ball = toe + m_tackleDir * (0.10f * k) + V3{0.0f, 0.02f * k, 0.0f};
+    ball.y = std::max(ball.y, m_slideFrom.y + ballRadius); // never into the grass
+    return ball;
+}
+
 V3 SampleCrossHeaderScript::StrikerTouchLive() const {
     const bool scissor = m_play == Play::Scissor;
     V3 bone;
@@ -322,7 +376,9 @@ void SampleCrossHeaderScript::UpdateStriker() {
         m_strikerStage = 1;
     }
     if (m_strikerStage <= 1 && m_time >= m_timing.strikerClip) {
-        const std::string& clip = m_play == Play::Scissor ? scissorClip : headerClip;
+        const std::string& clip = m_play == Play::Scissor  ? scissorClip
+                                  : m_play == Play::Tackle ? strikerShotClip
+                                                           : headerClip;
         ScriptApi_Visual_CrossFadeClip(m_strikerVisual, clip.c_str(), false, clipFade);
         m_strikerClipLength = ScriptApi_Visual_GetClipDuration(m_strikerVisual);
         m_strikerStage = 2;
@@ -337,9 +393,13 @@ void SampleCrossHeaderScript::UpdateDefender() {
     if (!m_defender || !m_useSprint)
         return;
     const cross::Sprint& s = m_defenderSprint;
+    const bool tackle = m_play == Play::Tackle;
+    if (tackle && m_defenderStage == 3)
+        return; // back on his feet where the slide left him
     V3 p = cross::SprintAt(s, m_time);
-    p.y = s.mark.y + cross::LeapHeight(m_time, m_touchTime + std::max(defenderLag, 0.0f), leapRise, leapFall,
-                                       std::max(defenderLeap, 0.0f));
+    p.y = s.mark.y + (tackle ? 0.0f
+                             : cross::LeapHeight(m_time, m_touchTime + std::max(defenderLag, 0.0f), leapRise,
+                                                 leapFall, std::max(defenderLeap, 0.0f)));
     const float turn = std::max(turnSeconds, 1.0e-3f);
     const float u = (m_time - (s.brakeStart - turn)) / turn;
     m_defender->SetPosition(ToXM(p));
@@ -350,11 +410,21 @@ void SampleCrossHeaderScript::UpdateDefender() {
         m_defenderStage = 1;
     }
     if (m_defenderStage <= 1 && m_time >= s.brakeStart) {
-        ScriptApi_Visual_CrossFadeClip(m_defenderVisual, headerClip.c_str(), false, clipFade);
+        if (tackle) // the slide carries him ~4 m: its own root motion, from where the sprint ends
+            ScriptApi_Visual_SetRootMotion(m_defenderVisual, false);
+        const std::string& clip = tackle ? defenderSlideClip : headerClip;
+        ScriptApi_Visual_CrossFadeClip(m_defenderVisual, clip.c_str(), false, clipFade);
         m_defenderClipLength = ScriptApi_Visual_GetClipDuration(m_defenderVisual);
         m_defenderStage = 2;
     } else if (m_defenderStage == 2 && m_time >= s.brakeStart + std::max(m_defenderClipLength, 0.5f)) {
-        ScriptApi_Visual_CrossFadeClip(m_defenderVisual, strikerIdleClip.c_str(), true, clipFade);
+        // After the slide: origin under the hips, then idle from there (alignRoot).
+        V3 hips;
+        bool moved = false;
+        if (tackle && Bone(m_defenderVisual, "Hips", hips)) {
+            SetPose(m_defender, V3{hips.x, s.mark.y, hips.z}, m_defender->GetRotation().y);
+            moved = true;
+        }
+        ScriptApi_Visual_CrossFadeClip(m_defenderVisual, strikerIdleClip.c_str(), true, clipFade, moved);
         m_defenderStage = 3;
     }
 }
@@ -405,6 +475,13 @@ void SampleCrossHeaderScript::Touch() {
     case Play::Claim:
         m_ballState = BallState::Held;
         return;
+    case Play::Tackle: {
+        m_ballState = BallState::Free;
+        const V3 v = cross::DeflectFromSlide(m_tackleDir, V3{-m_touchPos.x, 0.0f, goalZ - m_touchPos.z}, deflectSpeed);
+        ScriptApi_RigidbodySetVelocity(*m_ball, ToXM(v));
+        ScriptApi_RigidbodySetAngularVelocity(*m_ball, {-15.0f, 6.0f, 0.0f});
+        return;
+    }
     case Play::HeaderSave:
         m_ballState = BallState::ToKeeper;
         m_saveVelocity = cross::VelocityFor(m_touchPos, m_aim, m_saveArrival - m_time, gravity);
@@ -436,6 +513,8 @@ void SampleCrossHeaderScript::UpdateBall() {
             V3 live = m_crossTarget;
             if (m_play == Play::Claim)
                 KeeperHands(live);
+            else if (m_play == Play::Tackle)
+                live = DefenderBootLive();
             else
                 live = StrikerTouchLive();
             pos = penalty::SteerBall(pos, live, (m_time - steerFrom) / std::max(steerSeconds, 1.0e-3f));
@@ -522,7 +601,8 @@ void SampleCrossHeaderScript::UpdateCamera(float dt) {
         shot = 2;
         const V3 facing = m_play == Play::Claim
                               ? penalty::KeeperClipToWorld(m_rig, V3{}, V3{0.0f, 0.0f, 1.0f}, 1.0f, 1.0f)
-                              : StrikerFacing();
+                          : m_play == Play::Tackle ? m_tackleDir // he slides towards the lens
+                                                   : StrikerFacing();
         pose = cross::ShotTouch(m_crossTarget, facing, (m_time - (m_timing.arrival - 0.4f)) / 1.3f);
     } else if (cross::PlayScores(m_play)) {
         shot = 3;
