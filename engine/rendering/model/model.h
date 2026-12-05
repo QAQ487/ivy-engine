@@ -151,6 +151,14 @@ public:
     void CrossFadeAnimation(const std::string& animName, double fadeSec, bool alignRoot);
     const std::string& GetActiveClip() const { return m_activeClip; }
     double GetAnimDurationSec() const { return m_animDurationSec; }
+    // Root motion (engine/rendering/model/root_motion.h): true keeps the root bone over
+    // its first-frame X / Z while clips play (all bones shifted alike; skinned meshes).
+    void SetRootMotionInPlace(bool inPlace) { m_rootInPlace = inPlace; }
+    bool IsRootMotionInPlace() const { return m_rootInPlace; }
+    // Model-space root bone displacement over one whole play of a loaded clip (last baked
+    // sample minus the first; retargeted clips already scaled). Bakes the clip if needed.
+    // False for an unknown clip, a mesh without bones, or a clip that failed to bake.
+    bool TryGetClipRootDelta(const std::string& animName, DirectX::XMFLOAT3& out);
 
     // Per-draw playback instance sharing mesh/clip data from a cached asset.
     static std::unique_ptr<Model3D> CreateAnimInstanceFrom(const Model3D& shared);
@@ -303,6 +311,10 @@ private:
     double m_fadeElapsed = 0.0;
     void  ApplyCrossFade();
     int   FindRootBoneIndex() const;
+    void  ApplyRootInPlace(const std::vector<fbxsdk::FbxAMatrix>& firstFrameBones);
+
+    bool  m_rootInPlace = false;
+    int   m_rootBoneIndex = -2;  // FindRootBoneIndex cache (-2 = not looked up yet)
 
     void  InitAnimationInfo();
     void  BakeSkinningData();

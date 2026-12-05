@@ -358,6 +358,8 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
             { ICON_FA_PERSON_WALKING, "Animate", &vc->playAnimation },
             { ICON_FA_CLOUD, "Shadow Vol", &vc->shadowVolume,
               vc->shadowVolume && !volumeMode ? "Needs Shadow Mode: Volume" : nullptr },
+            { ICON_FA_ANCHOR, "In Place", &vc->rootMotionInPlace,
+              vc->rootMotionInPlace && !vc->playAnimation ? "Needs Animate" : nullptr },
         };
         Mark(insp::ToggleRow(toggles, IM_ARRAYSIZE(toggles)), dirty);
 

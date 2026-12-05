@@ -14,6 +14,7 @@
 #include "engine/rendering/culling/lod_state.h"
 #include "engine/scene/render_settings.h"
 #include "engine/rendering/model/model_util.h"
+#include "engine/rendering/model/root_motion.h"
 
 #include "libraries/nlohmann/json.hpp"
 
@@ -270,6 +271,16 @@ void VisualComponent::SetAnimationSpeed(float speed) {
     model->SetAnimationSpeed(static_cast<double>(speed));
 }
 
+bool VisualComponent::TryGetClipRootDelta(const std::string& clipName, DirectX::XMFLOAT3& out) {
+    out = {0.0f, 0.0f, 0.0f};
+    if (!playAnimation)
+        return false;
+    if (!m_animInstance || !m_animationsLoaded)
+        EnsureAnimationsLoaded();
+    Model3D* model = GetRealModel();
+    return model && model->TryGetClipRootDelta(clipName, out);
+}
+
 void VisualComponent::Update(double elapsed_time) {
     if(SceneLoader_Is2D()) return;
     if (!playAnimation) return;
@@ -279,6 +290,7 @@ void VisualComponent::Update(double elapsed_time) {
 
     Model3D* model = GetRealModel();
     if (!model) return;
+    model->SetRootMotionInPlace(rootMotionInPlace);
 
     // Never skip before a few real evaluations: a Visual that is culled from its very first
     // frame (cull distance, off-screen spawn) must still get a valid skin palette before it
@@ -329,6 +341,8 @@ std::string VisualComponent::Serialize() const {
         j["cullDistance"] = cullDistance;
     if (shadowVolume)
         j["shadowVolume"] = true;
+    if (rootMotionInPlace)
+        j["rootMotion"] = root_motion::ModeName(root_motion::Mode::InPlace);
     if (hasSurfaceFx) {
         nlohmann::json sfx;
         if (!surfaceFxTexturePath.empty())
@@ -400,6 +414,12 @@ void VisualComponent::Deserialize(const std::string& jsonStr) {
         }
         shadowVolume = j.contains("shadowVolume") && j["shadowVolume"].is_boolean()
             && j["shadowVolume"].get<bool>();
+        rootMotionInPlace = false;
+        if (j.contains("rootMotion") && j["rootMotion"].is_string()) {
+            root_motion::Mode mode = root_motion::Mode::Clip;
+            if (root_motion::ParseMode(j["rootMotion"].get<std::string>(), mode))
+                rootMotionInPlace = mode == root_motion::Mode::InPlace;
+        }
         cullDistance = 0.0f;
         if (j.contains("cullDistance") && j["cullDistance"].is_number()) {
             const float d = j["cullDistance"].get<float>();

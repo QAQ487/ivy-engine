@@ -328,6 +328,16 @@ struct ScriptRuntimeApi {
     bool (*postFxSet)(const ScriptPostFx* fx);
     bool (*postFxGet)(ScriptPostFx* outFx, int source);
     void (*postFxResetToScene)();
+
+    // v57 - root motion (engine/rendering/model/root_motion.h). visualSetRootMotion sets
+    // the Visual's mode (0 = clip, as authored; 1 = inPlace: the root bone stays over its
+    // first-frame X / Z, the script moves the object). visualGetClipRootDelta writes the
+    // world-space displacement of the root bone over one whole play of clipName with the
+    // owner's current rotation and scale (no translation); false if the clip is unknown,
+    // not loaded yet, or the mesh has no bones.
+    void (*visualSetRootMotion)(VisualComponent* component, int mode);
+    bool (*visualGetClipRootDelta)(VisualComponent* component, const char* clipName,
+                                   DirectX::XMFLOAT3* outWorldDelta);
 };
 
 const ScriptRuntimeApi* ScriptRuntimeApi_GetHost();
@@ -355,6 +365,14 @@ void ScriptApi_Visual_SetAnimSpeed(VisualComponent* component, float speed);
 // (e.g. under its hips bone) in the same frame, so the old pose does not move with it.
 void ScriptApi_Visual_CrossFadeClip(VisualComponent* component, const char* clipName, bool loop,
                                     float fadeSeconds, bool alignRoot = false);
+// Root motion (v57 host; older hosts: SetRootMotion does nothing, GetClipRootDelta returns
+// false). inPlace = true keeps the root bone over its first-frame X / Z (a looping jog no
+// longer snaps back; move the object yourself). GetClipRootDelta: world-space root
+// displacement over one play of clipName, using the owner's rotation and scale; divide by
+// the clip duration for its speed. Same as the scene JSON visual.rootMotion.
+void ScriptApi_Visual_SetRootMotion(VisualComponent* component, bool inPlace);
+bool ScriptApi_Visual_GetClipRootDelta(VisualComponent* component, const char* clipName,
+                                       DirectX::XMFLOAT3& outWorldDelta);
 void ScriptApi_Effect_Play(EffectComponent* component);
 AudioComponent* ScriptApi_FindAudioComponent(engine::GameObject& object);
 void ScriptApi_Audio_Play(AudioComponent* component);
