@@ -959,6 +959,13 @@
     <ClInclude Include="samples\scripts\SampleTitleScreenScript.h" />
     <ClInclude Include="samples\scripts\SampleTitleScreenMath.h" />
     <ClCompile Include="samples\scripts\SampleTitleScreenScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleCrossHeaderScript.h" />
+    <ClInclude Include="samples\scripts\SampleCrossHeaderMath.h" />
+    <ClCompile Include="samples\scripts\SampleCrossHeaderScript.cpp" />
+    <ClInclude Include="samples\scripts\SamplePenaltyOutcomeMath.h" />
+    <ClInclude Include="samples\scripts\SampleFreestyleScript.h" />
+    <ClInclude Include="samples\scripts\SampleFreestyleMath.h" />
+    <ClCompile Include="samples\scripts\SampleFreestyleScript.cpp" />
     <ClInclude Include="samples\scripts\SampleCheckpointState.h" />
     <ClInclude Include="samples\scripts\SampleCheckpointScript.h" />
     <ClCompile Include="samples\scripts\SampleCheckpointScript.cpp" />

@@ -2,7 +2,7 @@
 
 Gameplay scripts are C++ classes that inherit `api:Script` (`engine/scripting/Script.h`) and register by class name for prefab/scene JSON (`"Script": { "scriptClass": "…" }`).
 
-Prefer `ScriptApi_*` wrappers from `engine/scripting/script_runtime_api.h` for host access. The host ABI table is `api:ScriptRuntimeApi`; its `version` field is **55** (constant `kScriptRuntimeApiVersion` in `script_runtime_api.cpp`, not declared in a header — do not use an `api:` marker for it).
+Prefer `ScriptApi_*` wrappers from `engine/scripting/script_runtime_api.h` for host access. The host ABI table is `api:ScriptRuntimeApi`; its `version` field is **57** (constant `kScriptRuntimeApiVersion` in `script_runtime_api.cpp`, not declared in a header — do not use an `api:` marker for it).
 
 ## Lifecycle (`api:Script`)
 
@@ -77,7 +77,7 @@ void MySpinScript::OnUpdate(engine::GameObject& self, float dt) {
 |------|------|
 | Transform | `api:ScriptApi_FindTransform` |
 | Prefab | `GameObject* ScriptApi_PrefabInstantiate(...)` / `ScriptApi_PrefabDestroy` — see [`api/assets.md`](api/assets.md) (`api:ScriptApi_PrefabInstantiate`, `api:ScriptApi_PrefabDestroy`) |
-| Visual | `api:ScriptApi_FindVisualComponent`, `ScriptApi_Visual_PlayClip(VisualComponent*, const char*)`, crossfade `api:ScriptApi_Visual_CrossFadeClip` (v55) — [`api/render.md`](api/render.md) |
+| Visual | `api:ScriptApi_FindVisualComponent`, `ScriptApi_Visual_PlayClip(VisualComponent*, const char*)`, crossfade `api:ScriptApi_Visual_CrossFadeClip` (v55), root motion in place `api:ScriptApi_Visual_SetRootMotion` / `api:ScriptApi_Visual_GetClipRootDelta` (v57) — [`api/render.md`](api/render.md) |
 | Rigidbody 3D (v50) | `api:ScriptApi_RigidbodyGetVelocity`, `api:ScriptApi_RigidbodySetVelocity`, `api:ScriptApi_RigidbodyAddForce`, `api:ScriptApi_RigidbodyAddTorque`, angular velocity get / set — [`api/physics-3d.md`](api/physics-3d.md) |
 | Scene search (v50) | `GameObject* ScriptApi_FindGameObjectByName(const char* name, bool includeInactive = false)` (`api:ScriptApi_FindGameObjectByName`), `int ScriptApi_FindGameObjectsByTag(Tag tag, GameObject** out, int capacity, bool includeInactive = false)` (`api:ScriptApi_FindGameObjectsByTag`; returns the total, writes up to `capacity`) — depth-first in scene order, includes spawned prefabs, skips objects pending destroy |
 | Input actions (v52) | `api:ScriptApi_InputIsTriggered`, `api:ScriptApi_InputGetAxis`, rebinding with `api:ScriptApi_InputCaptureStart` / `api:ScriptApi_InputSaveBindings` — [`api/input.md`](api/input.md) |

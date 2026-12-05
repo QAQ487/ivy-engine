@@ -1,0 +1,1395 @@
+{
+  "version": 4,
+  "settings": {
+    "renderPath": "3d",
+    "physicsMode": "3d",
+    "camera": {
+      "mode": "scene",
+      "node": "GoalCamera"
+    },
+    "render": {
+      "clearColor": [
+        0.69,
+        0.77,
+        0.87,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "fogEnabled": false,
+      "skyboxEnabled": true,
+      "skyboxCubemap": "rom/skybox/MySkybox.dds",
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 40.0,
+      "shadowAmbientStrength": 0.28
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 29.0,
+      "pitchDeg": -4.0,
+      "position": {
+        "x": -5.0,
+        "y": 1.8,
+        "z": -8.0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Sun",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 24,
+          "rotY": -38,
+          "rotZ": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": true,
+          "color": [
+            1.0,
+            0.84,
+            0.64
+          ],
+          "intensity": 1.45,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 32.0
+        }
+      }
+    },
+    {
+      "name": "Sky Fill",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 60,
+          "rotY": 160,
+          "rotZ": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": false,
+          "color": [
+            0.45,
+            0.58,
+            1.0
+          ],
+          "intensity": 0.32,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 16.0
+        }
+      }
+    },
+    {
+      "name": "GoalCamera",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.2,
+          "posY": 0.6,
+          "posZ": -12.4,
+          "rotX": 4.0,
+          "rotY": -8.0,
+          "rotZ": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "Camera": {
+          "enabled": true,
+          "fov": 50.0,
+          "nearClip": 0.1,
+          "farClip": 200.0
+        }
+      }
+    },
+    {
+      "name": "Pitch",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -0.1,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.2,
+          "scaleZ": 80
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.22,
+            0.52,
+            0.2
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": -38,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": -30,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": -22,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": -14,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": -6,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": 2,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": 10,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": 18,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": 26,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Pitch Stripe 10",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.002,
+          "posZ": 34,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.004,
+          "scaleZ": 4
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.19,
+            0.45,
+            0.17
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Penalty Box Front",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.004,
+          "posZ": -16.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 40.32,
+          "scaleY": 0.006,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Penalty Box Side L",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -20.16,
+          "posY": 0.004,
+          "posZ": -8.25,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 0.006,
+          "scaleZ": 16.5
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Penalty Box Side R",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 20.16,
+          "posY": 0.004,
+          "posZ": -8.25,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 0.006,
+          "scaleZ": 16.5
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Goal Area Front",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.004,
+          "posZ": -5.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 18.32,
+          "scaleY": 0.006,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Goal Area Side L",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -9.16,
+          "posY": 0.004,
+          "posZ": -2.75,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 0.006,
+          "scaleZ": 5.5
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Goal Area Side R",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 9.16,
+          "posY": 0.004,
+          "posZ": -2.75,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 0.006,
+          "scaleZ": 5.5
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Penalty Spot",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.004,
+          "posZ": -11.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.22,
+          "scaleY": 0.006,
+          "scaleZ": 0.22
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        }
+      }
+    },
+    {
+      "name": "Goal Line",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.003,
+          "posZ": -0.06,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 80,
+          "scaleY": 0.006,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "metallic": 0.0,
+          "roughness": 0.9
+        }
+      }
+    },
+    {
+      "name": "Post L",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.72,
+          "posY": 1.28,
+          "posZ": -0.06,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 2.56,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "metallic": 0.0,
+          "roughness": 0.35
+        },
+        "CylinderCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Post R",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.72,
+          "posY": 1.28,
+          "posZ": -0.06,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 2.56,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "metallic": 0.0,
+          "roughness": 0.35
+        },
+        "CylinderCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Crossbar",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 2.5,
+          "posZ": -0.06,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 90,
+          "scaleX": 0.12,
+          "scaleY": 7.5600000000000005,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.95,
+            0.95
+          ],
+          "metallic": 0.0,
+          "roughness": 0.35
+        }
+      }
+    },
+    {
+      "name": "Back Top Bar",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 2.44,
+          "posZ": 1.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 90,
+          "scaleX": 0.05,
+          "scaleY": 7.32,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Back Ground Bar",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.025,
+          "posZ": 2.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 90,
+          "scaleX": 0.05,
+          "scaleY": 7.32,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Top Side Bar L",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.66,
+          "posY": 2.44,
+          "posZ": 0.5,
+          "rotX": 90,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.05,
+          "scaleY": 1.0,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Ground Side Bar L",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.66,
+          "posY": 0.025,
+          "posZ": 1.0,
+          "rotX": 90,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.05,
+          "scaleY": 2.0,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Stanchion L",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.66,
+          "posY": 1.22,
+          "posZ": 1.5,
+          "rotX": -22.286,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.05,
+          "scaleY": 2.637,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Top Side Bar R",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.66,
+          "posY": 2.44,
+          "posZ": 0.5,
+          "rotX": 90,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.05,
+          "scaleY": 1.0,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Ground Side Bar R",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.66,
+          "posY": 0.025,
+          "posZ": 1.0,
+          "rotX": 90,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.05,
+          "scaleY": 2.0,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Stanchion R",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.66,
+          "posY": 1.22,
+          "posZ": 1.5,
+          "rotX": -22.286,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.05,
+          "scaleY": 2.637,
+          "scaleZ": 0.05
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.75,
+            0.75,
+            0.78
+          ],
+          "metallic": 0.0,
+          "roughness": 0.5
+        }
+      }
+    },
+    {
+      "name": "Goal Net",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "Cloth": {
+          "airDrag": 0.2,
+          "alphaCutoff": 0.5,
+          "bendStiffness": 50.0,
+          "castShadows": true,
+          "cellSize": 0.12,
+          "color": {
+            "b": 1.0,
+            "g": 1.0,
+            "r": 1.0
+          },
+          "damping": 0.5,
+          "depthBottom": 2.0,
+          "depthTop": 1.0,
+          "enabled": true,
+          "gravityScale": 1.0,
+          "ground": true,
+          "height": 2.44,
+          "mass": 6.0,
+          "maxStretch": 1.1,
+          "pinBackTop": true,
+          "preset": "goalNet",
+          "roughness": 0.8,
+          "shearStiffness": 400.0,
+          "stiffness": 800.0,
+          "stretchIterations": 2,
+          "substeps": 12,
+          "texture": "rom/texture/cloth/goal_net.png",
+          "uvTileSize": 0.5,
+          "width": 7.32,
+          "wind": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Ball",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 16.0,
+          "posY": 0.11,
+          "posZ": -6.0,
+          "rotX": 0,
+          "rotY": 30,
+          "rotZ": 0,
+          "scaleX": 0.22,
+          "scaleY": 0.22,
+          "scaleZ": 0.22
+        },
+        "visual": {
+          "model": "rom/model/object/football.obj",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallic": 0.0,
+          "roughness": 0.45
+        },
+        "SphereCollider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "radius": 0.5,
+          "showDebugCollider": false,
+          "isTrigger": false
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 0.43,
+          "drag": 0.05,
+          "restitution": 0.5,
+          "friction": 0.4
+        }
+      }
+    },
+    {
+      "name": "Winger",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 16.4,
+          "posY": 0,
+          "posZ": -6.4,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/soccer/Offensive_Idle.fbx",
+            "cross": "rom/model/player/soccer/Kick_Soccerball_2.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.2,
+            0.2
+          ],
+          "metallic": 0.0,
+          "roughness": 0.6
+        }
+      }
+    },
+    {
+      "name": "Striker",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -0.8,
+          "posY": 0,
+          "posZ": -7.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/soccer/Offensive_Idle.fbx",
+            "runRight": "rom/model/player/soccer/Jog_Forward_Diagonal.fbx",
+            "runLeft": "rom/model/player/soccer/Jog_Forward_Diagonal_2.fbx",
+            "header": "rom/model/player/soccer/Header_Soccerball.fbx",
+            "scissor": "rom/model/player/soccer/Scissor_Kick.fbx"
+          },
+          "rootMotion": "inPlace"
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.2,
+            0.2
+          ],
+          "metallic": 0.0,
+          "roughness": 0.6
+        }
+      }
+    },
+    {
+      "name": "Keeper",
+      "tag": 0,
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": -0.3,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "keeperIdle",
+          "animations": {
+            "keeperIdle": "rom/model/player/Goalkeeper_Idle.fbx",
+            "keeperDiveLeft": "rom/model/player/Goalkeeper_Diving_Save.fbx",
+            "keeperDiveRight": "rom/model/player/Goalkeeper_Diving_Save_2.fbx",
+            "keeperDefeated": "rom/model/player/Goalkeeper_Defeated.fbx",
+            "keeperClaim": "rom/model/player/soccer/Goalkeeper_Catch_3.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.78,
+            0.16
+          ],
+          "metallic": 0.0,
+          "roughness": 0.6
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "Director",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "Script": {
+          "scriptClass": "SampleCrossHeaderScript",
+          "properties": {
+            "wingerName": "Winger",
+            "strikerName": "Striker",
+            "keeperName": "Keeper",
+            "ballName": "Ball",
+            "plays": "header, claim, scissor, headerSave"
+          }
+        }
+      }
+    }
+  ],
+  "canvas": {
+    "elements": [
+      {
+        "type": "sprite",
+        "name": "Letterbox Top",
+        "anchor": "TOP_LEFT",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "visible": true,
+        "size": {
+          "width": 1920,
+          "height": 132
+        },
+        "texture": "",
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "rotation": 0
+      },
+      {
+        "type": "sprite",
+        "name": "Letterbox Bottom",
+        "anchor": "TOP_LEFT",
+        "position": {
+          "x": 0,
+          "y": 948
+        },
+        "visible": true,
+        "size": {
+          "width": 1920,
+          "height": 132
+        },
+        "texture": "",
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "rotation": 0
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (210 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (211 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -975,6 +975,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void PlayClip(const std::string& clipName, bool loop);`
 - `void CrossFadeClip(const std::string& clipName, bool loop, float fadeSeconds, bool alignRoot);`
 - `float GetActiveClipDuration() const;`
+- `bool TryGetClipRootDelta(const std::string& clipName, DirectX::XMFLOAT3& out);`
 - `void SetAnimationSpeed(float speed);`
 - `return GetFromCache(path);`
 - `Model3D* GetRealModel() const;`
@@ -2082,6 +2083,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void MergeAnimScenesFrom(const Model3D& shared);`
 - `void PlayAnimation(const std::string& animName);`
 - `void CrossFadeAnimation(const std::string& animName, double fadeSec, bool alignRoot);`
+- `bool TryGetClipRootDelta(const std::string& animName, DirectX::XMFLOAT3& out);`
 - `static std::unique_ptr<Model3D> CreateAnimInstanceFrom(const Model3D& shared);`
 - `bool LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors);`
 - `bool EnsureShadowVolume(const char* debugName);`
@@ -2089,6 +2091,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void ReleaseShadowVolumeInstanceData();`
 - `void ApplyCrossFade();`
 - `int FindRootBoneIndex() const;`
+- `void ApplyRootInPlace(const std::vector<fbxsdk::FbxAMatrix>& firstFrameBones);`
 - `void InitAnimationInfo();`
 - `void BakeSkinningData();`
 - `void BakeRigidMeshData();`
@@ -2130,6 +2133,10 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `FbxShared& GetFbxShared();`
 - `void EnumerateSkinnedMeshes(fbxsdk::FbxNode* root, std::vector<std::pair<fbxsdk::FbxMesh*, fbxsdk::FbxNode*>>& out);`
 - `void ComputeSkinnedCP_ForMesh(fbxsdk::FbxMesh* mesh, fbxsdk::FbxNode* meshNode, double timeSec, std::vector<DirectX::XMFLOAT3>& outPos, std::vector<DirectX::XMFLOAT3>& outNrm, fbxsdk::FbxScene* baseScene = nullptr, fbxsdk::FbxScene* animScene = nullptr);`
+
+### `engine/rendering/model/root_motion.h`
+**Types:** Shift
+**Enums:** Mode
 
 ### `engine/rendering/particle/particle_system.h`
 **Types:** ID3D11ShaderResourceView, ParticleEmitterConfig, ParticlePool, ParticleEmitter, ParticleSystem
@@ -2465,6 +2472,8 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `float ScriptApi_Visual_GetClipDuration(VisualComponent* component);`
 - `void ScriptApi_Visual_SetAnimSpeed(VisualComponent* component, float speed);`
 - `void ScriptApi_Visual_CrossFadeClip(VisualComponent* component, const char* clipName, bool loop, float fadeSeconds, bool alignRoot = false);`
+- `void ScriptApi_Visual_SetRootMotion(VisualComponent* component, bool inPlace);`
+- `bool ScriptApi_Visual_GetClipRootDelta(VisualComponent* component, const char* clipName, DirectX::XMFLOAT3& outWorldDelta);`
 - `void ScriptApi_Effect_Play(EffectComponent* component);`
 - `AudioComponent* ScriptApi_FindAudioComponent(engine::GameObject& object);`
 - `void ScriptApi_Audio_Play(AudioComponent* component);`

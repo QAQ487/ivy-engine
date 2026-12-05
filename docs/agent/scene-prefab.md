@@ -170,6 +170,8 @@ Node JSON (recursive), from `prefab_serializer.h`:
 
 `visual.shadowVolume` (bool, default `false`, written only when `true`): cast a stencil shadow volume when `render.shadowMode` is `"volume"`. The mesh must be a closed (watertight) FBX: vertices split for UV / normal seams are welded by position, but any open or non-manifold edge makes the engine log `[ShadowVolume] <model>: mesh is not closed` once and skip the object. OBJ models cannot cast. The volume uses the base mesh (no LOD, no camera-frustum cull) and follows GPU / CPU skinning. Check testbed casters on Linux with `tools/run_shadow_volume_check.sh`.
 
+`visual.rootMotion` (string, default `"clip"`, written only as `"inPlace"`): `"inPlace"` keeps every clip's root bone over the object's origin horizontally (its height still animates), so a run or jog clip plays on the spot and a script moves the object (`api:ScriptApi_Visual_GetClipRootDelta` gives the clip's travel). Unknown values read as `"clip"`. Inspector: **In Place** toggle (needs **Animate**).
+
 Files written by `api:PrefabSerializer` `SaveToFile` use the scene-style wrapper:
 
 ```json

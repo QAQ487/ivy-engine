@@ -122,6 +122,12 @@
 - [ ] **步驟 5：標題畫面電影感 loop**（source 已做，等 Windows 驗收）：testbed `scene_penalty_cinematic.json`——Y Bot（Idle＋Mixamo「Soccer Penalty Kick」，`rom/model/player/Soccer_Penalty_Kick.fbx`）喺 11 m 罰球點後面，`SamplePenaltyDirectorScript`（Debug 編入，Director 物件）用 Intro 鏡頭模式切 6 個鏡：草地高度影個波 → 射手 → 側面跟住助跑 → 出腳慢鏡（0.2×）→ 跟波 → 龍門後面反打（波入網慢鏡 0.3×＋震鏡）→ 大全景升降；之後 `ScriptApi_ClothReset`、波同射手重設，下一球射另一個角。場景加咗剪草條紋、禁區線、罰球點、黃昏斜陽、canvas 黑邊（2.39:1）。踢波時間由 FBX 計出：片長 1.5 s，右腳約 0.71 s 踢中，波心喺 clip 嘅 (-97, 11, 220) cm；script 開頭播幾格 kick 讀 Hips 骨，判斷 importer 有冇反轉 X／Z，再擺射手位置同方向，令腳啱啱踢中個波。純數學 `samples/scripts/SamplePenaltyShotMath.h`，Linux：`tests/sample_penalty_shot_math_test.cpp`；script 只做咗 mingw syntax check。
   - 待 Windows 確認：射手隻腳真係踢中個波（冇早／遲／偏）；鏡頭構圖（有冇鏡頭穿入物件、射手出晒鏡）；慢鏡同震鏡感覺；Idle ↔ kick 嘅跳格係咪都俾切鏡遮住；黑邊喺 editor viewport 同全螢幕都啱位。
   - 已知：Intro 鏡頭固定 45° FOV（冇 API 改）；kick 由 Idle 直接切入（冇動畫混合），靠切鏡遮住；`ScriptApi_Debug_PulseTimeScale` 喺 F7 唔係 1× 時唔生效。
+- [ ] **步驟 6：Mixamo 足球動作包，三個獨立循環場景**（source 已做，等 Windows 驗收；`scene_football_title.json` 冇改）：21 個 clip 放喺 `testbed/rom/model/player/soccer/`，時間同骨位置用 `tools/soccer_clip_probe.py`（純 Python FBX 讀取＋FK）量。
+  - 引擎：`visual.rootMotion: "inPlace"`（Inspector **In Place**）——`SampleBakedClip` 將所有骨頭水平移返 root 第一格位置（只移骨，唔郁 mesh global）；ScriptRuntimeApi **v57**：`ScriptApi_Visual_SetRootMotion`、`ScriptApi_Visual_GetClipRootDelta`（clip root 由頭到尾嘅位移，經物件 world 矩陣）。Linux：`tests/root_motion_test.cpp`。
+  - `scene_football_penalty_variety.json`：`SamplePenaltyDirectorScript` 新 `outcomes`（goal／save／block／catchLow／catchHigh／catchJump／keeperMiss／wide），門將 clip 按接觸時間提早開始，最後 `steerSeconds` 將波拉去手骨。`outcomes` 空 = 原本嘅 loop。Linux：`tests/sample_penalty_outcome_math_test.cpp`。
+  - `scene_football_freestyle.json`：`SampleFreestyleScript`，`routine` 文字列出 clip 同每下觸波（腳尖／腳背／膝／頭＋時間）。Linux：`tests/sample_freestyle_math_test.cpp`。
+  - `scene_football_cross_header.json`：`SampleCrossHeaderScript`，`plays` = header／claim／scissor／headerSave；前鋒用 In Place 斜跑 clip，script 按 clip root 速度移物件，跑完啱啱企喺起跳位。Linux：`tests/sample_cross_header_math_test.cpp`。
+  - 三個 script 只做咗 mingw syntax check。待 Windows 確認：importer 軸向校準（`clipRunDeltaX/Z`、`frontSign`）啱唔啱；波有冇真係碰到頭／腳／手（必要時調 `kHeaderForward` 等常數或 routine 時間）；In Place 喺 crossfade 時有冇跳格；門將出擊接波（Goalkeeper_Catch_3）位置；鏡頭構圖。
 
 ## AI 系統套件（source audit：引擎內全部 missing）
 
