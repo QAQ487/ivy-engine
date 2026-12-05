@@ -51,12 +51,30 @@ public:
     X(std::string, keeperDiveLeftClip, std::string("keeperDiveLeft")) \
     X(std::string, keeperDiveRightClip, std::string("keeperDiveRight")) \
     X(std::string, keeperDefeatedClip, std::string("keeperDefeated")) \
+    X(std::string, sprintClip, std::string("sprint")) \
+    X(std::string, defenderName, std::string("Defender")) \
+    X(float, sprintSpeed, 5.6f) \
+    X(float, sprintAngle, 28.0f) \
+    X(float, carrySeconds, 0.45f) \
+    X(float, turnSeconds, 0.35f) \
+    X(float, headerLeap, 0.3f) \
+    X(float, leapRise, 0.3f) \
+    X(float, leapFall, 0.45f) \
+    X(float, wingerRunSeconds, 1.0f) \
+    X(float, wingerCarry, 0.3f) \
+    X(float, defenderLag, 0.18f) \
+    X(float, defenderLeap, 0.18f) \
+    X(float, airSlowScale, 0.55f) \
+    X(int, airSlowMs, 450) \
+    X(float, shakeAmount, 0.07f) \
+    X(float, goalFlashRgbShift, 0.012f) \
+    X(float, goalFlashSeconds, 0.6f) \
     X(float, clipRunDeltaX, -146.4f) \
     X(float, clipRunDeltaZ, 146.5f) \
     X(float, goalZ, 0.0f) \
     X(float, keeperLineOffset, 0.3f) \
     X(float, kickDelay, 1.2f) \
-    X(float, crossFlight, 1.25f) \
+    X(float, crossFlight, 0.95f) \
     X(float, runSeconds, 1.6f) \
     X(float, strikerLate, 0.25f) \
     X(float, shotSpeed, 15.0f) \
@@ -97,6 +115,7 @@ private:
     void StartLoop();
     void UpdateWinger();
     void UpdateStriker();
+    void UpdateDefender();
     void UpdateKeeper(float dt);
     void UpdateBall();
     void Touch();
@@ -115,6 +134,8 @@ private:
     VisualComponent* m_wingerVisual = nullptr;
     VisualComponent* m_strikerVisual = nullptr;
     VisualComponent* m_keeperVisual = nullptr;
+    engine::GameObject* m_defender = nullptr;
+    VisualComponent* m_defenderVisual = nullptr;
     Phase m_phase = Phase::Resolve;
     int m_measureIndex = 0;
     int m_measureFrames = 0;
@@ -138,6 +159,23 @@ private:
     float m_strikerClipLength = 0.0f;
     int m_wingerStage = 0;     // 0 idle, 1 crossing, 2 after
     float m_wingerClipLength = 0.0f;
+
+    // Sprint (sprintClip in place, moved by the script); false: the jog clips' root motion.
+    bool m_useSprint = false;
+    cross::Sprint m_sprint;         // striker
+    float m_runYaw = 0.0f;          // striker facing while sprinting
+    float m_leap = 0.0f;            // striker leap height this play
+    float m_touchTime = 0.0f;       // loop time of the striker's touch
+    cross::Sprint m_wingerSprint;
+    float m_wingerYaw = 0.0f;
+    cross::Sprint m_defenderSprint;
+    float m_defenderYaw = 0.0f;
+    float m_defenderRunYaw = 0.0f;
+    int m_defenderStage = 0;        // 0 idle, 1 sprint, 2 header, 3 after
+    float m_defenderClipLength = 0.0f;
+    bool m_airSlowDone = false;
+    float m_shake = 0.0f;
+    float m_clock = 0.0f;
 
     cross::V3 m_keeperPos;
     KeeperState m_keeperState = KeeperState::Idle;

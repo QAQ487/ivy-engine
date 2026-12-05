@@ -139,7 +139,54 @@ static void TestCamera() {
     Expect(f.eye.y > 3.0f && f.eye.z < -9.0f, "broadcast from high and behind the box");
 }
 
+static void TestSprint() {
+    Sprint s;
+    s.mark = {-0.8f, 0.0f, -7.0f};
+    s.dir = RunDirection(V3{0.0f, 0.0f, 1.0f}, 30.0f);
+    s.speed = 5.6f;
+    s.carry = 0.45f;
+    s.runStart = 0.2f;
+    s.brakeStart = 1.8f;
+    Expect(Near(penalty::Length(s.dir), 1.0f, 1e-5f) && s.dir.z > 0.8f, "run direction 30 deg off facing");
+    Expect(Near(SprintAt(s, s.brakeStart + s.carry), s.mark, 1e-4f) && Near(SprintAt(s, 99.0f), s.mark, 1e-4f),
+           "stops on the mark");
+    const V3 start = SprintAt(s, 0.0f);
+    Expect(Near(SprintAt(s, s.runStart), start, 1e-5f), "waits before the sprint");
+    const float run = penalty::Length(SprintAt(s, 1.0f) - SprintAt(s, 0.5f));
+    Expect(Near(run, 5.6f * 0.5f, 1e-3f), "sprints at speed");
+    // Continuous at the brake start, slower after it, never past the mark.
+    const V3 a = SprintAt(s, s.brakeStart - 1e-3f), b = SprintAt(s, s.brakeStart + 1e-3f);
+    Expect(penalty::Length(b - a) < 5.6f * 2.1e-3f, "no jump into the brake");
+    float prev = -1.0f;
+    for (int i = 0; i <= 20; ++i) {
+        const float t = s.brakeStart + s.carry * i / 20.0f;
+        const float d = penalty::Length(SprintAt(s, t) - s.mark);
+        if (prev >= 0.0f) Expect(d <= prev + 1e-5f, "closes in on the mark");
+        prev = d;
+    }
+    Expect(Near(BrakeDistance(s, s.carry), 5.6f * 0.45f * 0.5f, 1e-4f), "brake covers half speed x carry");
+    Sprint bad = s;
+    bad.speed = std::numeric_limits<float>::quiet_NaN();
+    Expect(Near(SprintAt(bad, 1.0f), s.mark, 1e-5f), "bad speed -> on the mark");
+}
+
+static void TestLeapAndYaw() {
+    Expect(Near(LeapHeight(2.0f, 2.0f, 0.3f, 0.4f, 0.35f), 0.35f, 1e-6f), "peak at the touch");
+    Expect(LeapHeight(1.6f, 2.0f, 0.3f, 0.4f, 0.35f) == 0.0f && LeapHeight(2.5f, 2.0f, 0.3f, 0.4f, 0.35f) == 0.0f,
+           "on the ground outside the leap");
+    Expect(LeapHeight(1.85f, 2.0f, 0.3f, 0.4f, 0.35f) > 0.0f && LeapHeight(2.2f, 2.0f, 0.3f, 0.4f, 0.35f) > 0.0f,
+           "in the air around it");
+    Expect(LeapHeight(2.0f, 2.0f, 0.3f, 0.4f, 0.0f) == 0.0f, "no leap");
+    Expect(Near(BlendYaw(350.0f, 10.0f, 0.5f), 360.0f, 1e-4f), "short way across 0");
+    Expect(Near(BlendYaw(10.0f, 350.0f, 1.0f), -10.0f, 1e-4f), "short way back");
+    Expect(Near(BlendYaw(30.0f, 90.0f, 2.0f), 90.0f, 1e-4f), "clamped");
+    const Pose r = ShotRunner(V3{0.0f, 0.0f, -10.0f}, V3{0.3f, 0.0f, 0.9f}, 1.0f);
+    Expect(r.eye.z < -10.0f && r.eye.y > 0.4f && r.target.z > -10.0f, "runner shot from behind, looking ahead");
+}
+
 int main() {
+    TestSprint();
+    TestLeapAndYaw();
     TestPlays();
     TestClipTouches();
     TestFacing();

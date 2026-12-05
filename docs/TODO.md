@@ -126,7 +126,7 @@
   - 引擎：`visual.rootMotion: "inPlace"`（Inspector **In Place**）——`SampleBakedClip` 將所有骨頭水平移返 root 第一格位置（只移骨，唔郁 mesh global）；ScriptRuntimeApi **v57**：`ScriptApi_Visual_SetRootMotion`、`ScriptApi_Visual_GetClipRootDelta`（clip root 由頭到尾嘅位移，經物件 world 矩陣）。Linux：`tests/root_motion_test.cpp`。
   - `scene_football_penalty_variety.json`：`SamplePenaltyDirectorScript` 新 `outcomes`（goal／save／block／catchLow／catchHigh／catchJump／keeperMiss／wide），門將 clip 按接觸時間提早開始，最後 `steerSeconds` 將波拉去手骨。`outcomes` 空 = 原本嘅 loop。Linux：`tests/sample_penalty_outcome_math_test.cpp`。
   - `scene_football_freestyle.json`：`SampleFreestyleScript`，`routine` 文字列出 clip 同每下觸波（腳尖／腳背／膝／頭＋時間）。Linux：`tests/sample_freestyle_math_test.cpp`。
-  - `scene_football_cross_header.json`：`SampleCrossHeaderScript`，`plays` = header／claim／scissor／headerSave；前鋒用 In Place 斜跑 clip，script 按 clip root 速度移物件，跑完啱啱企喺起跳位。Linux：`tests/sample_cross_header_math_test.cpp`。
+  - `scene_football_cross_header.json`：`SampleCrossHeaderScript`，`plays` = header／claim／scissor／headerSave；前鋒同翼鋒用 testbed 原有嘅原地 `Running.fbx`（約 5.6 m/s；足球包冇 sprint，只有 2.4 m/s 嘅 jog）衝刺，帶住慣性減速入頂頭動作、轉身、起跳（`headerLeap`）；加咗藍衣防守球員貼身爭頂；鏡頭追身＋傳中慢鏡＋觸波震鏡＋入波 RGB 閃。`sprintClip` 清空就返用斜跑 jog。Linux：`tests/sample_cross_header_math_test.cpp`。
   - 三個 script 只做咗 mingw syntax check。待 Windows 確認：importer 軸向校準（`clipRunDeltaX/Z`、`frontSign`）啱唔啱；波有冇真係碰到頭／腳／手（必要時調 `kHeaderForward` 等常數或 routine 時間）；In Place 喺 crossfade 時有冇跳格；門將出擊接波（Goalkeeper_Catch_3）位置；鏡頭構圖。
 
 ## AI 系統套件（source audit：引擎內全部 missing）

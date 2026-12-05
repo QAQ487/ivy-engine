@@ -172,6 +172,67 @@ inline V3 GoalAim(int shot, float halfWidth, float highY, float goalZ) {
     return {side * halfWidth, highY, goalZ};
 }
 
+// --- Sprint ---------------------------------------------------------------------------
+// An in-place sprint clip (no root motion) moves the object at a fixed speed. The touch
+// clip starts standing, so the runner keeps his momentum into it: from brakeStart he slows
+// down linearly to a stop over carrySeconds, ending on the mark.
+
+// Horizontal unit direction of a run that comes in angleDeg off `facing`.
+inline V3 RunDirection(V3 facing, float angleDeg) {
+    const V3 f = penalty::Normalize(V3{facing.x, 0.0f, facing.z});
+    return penalty::RotateY(f, std::isfinite(angleDeg) ? angleDeg : 0.0f);
+}
+
+struct Sprint {
+    V3 mark;                 // where he stops
+    V3 dir = {0.0f, 0.0f, 1.0f}; // horizontal unit run direction
+    float speed = 0.0f;      // m/s while sprinting
+    float carry = 0.0f;      // seconds of braking
+    float runStart = 0.0f;   // loop time the sprint starts
+    float brakeStart = 0.0f; // loop time the braking starts (the touch clip starts)
+};
+
+// Distance covered after tau seconds of braking (tau clamped to the carry).
+inline float BrakeDistance(const Sprint& s, float tau) {
+    const float c = std::max(s.carry, 0.0f);
+    if (!(c > 1.0e-4f)) return 0.0f;
+    const float t = std::clamp(tau, 0.0f, c);
+    return s.speed * (t - t * t / (2.0f * c));
+}
+
+inline V3 SprintAt(const Sprint& s, float time) {
+    const float speed = std::isfinite(s.speed) ? std::max(s.speed, 0.0f) : 0.0f;
+    Sprint k = s;
+    k.speed = speed;
+    const V3 brakeFrom = s.mark - s.dir * BrakeDistance(k, s.carry);
+    const float runTime = std::max(s.brakeStart - s.runStart, 0.0f);
+    const V3 start = brakeFrom - s.dir * (speed * runTime);
+    if (!std::isfinite(time) || time <= s.runStart) return start;
+    if (time < s.brakeStart) return start + s.dir * (speed * (time - s.runStart));
+    return brakeFrom + s.dir * BrakeDistance(k, time - s.brakeStart);
+}
+
+// Leap: the object rises over `rise` seconds to `height` exactly at the touch, then comes
+// down over `fall` seconds (the clip itself is a standing header).
+inline float LeapHeight(float time, float touchTime, float rise, float fall, float height) {
+    if (!(height > 0.0f) || !std::isfinite(time)) return 0.0f;
+    const float kHalfPi = 0.5f * penalty::kPi;
+    if (time < touchTime) {
+        if (!(rise > 1.0e-4f) || time <= touchTime - rise) return 0.0f;
+        return height * std::sin(kHalfPi * (1.0f - (touchTime - time) / rise));
+    }
+    if (!(fall > 1.0e-4f) || time >= touchTime + fall) return 0.0f;
+    return height * std::cos(kHalfPi * (time - touchTime) / fall);
+}
+
+// Yaw from `from` to `to` (degrees) along the shorter way, u 0..1.
+inline float BlendYaw(float from, float to, float u) {
+    float d = std::fmod(to - from, 360.0f);
+    if (d > 180.0f) d -= 360.0f;
+    if (d < -180.0f) d += 360.0f;
+    return from + d * penalty::Clamp01(u);
+}
+
 // --- Camera ---------------------------------------------------------------------------
 
 // 1. The winger from behind and above his kicking side, looking at the box he crosses to.
@@ -202,6 +263,16 @@ inline Pose ShotTouch(V3 contact, V3 facing, float t) {
     p.eye = contact + f * (3.2f - 0.6f * e) + across * 1.4f + V3{0.0f, -0.6f, 0.0f};
     p.target = contact + V3{0.0f, -0.25f, 0.0f};
     return penalty::AboveGround(p, 0.25f);
+}
+
+// 4. Low tracking shot behind and beside a runner, looking past him at where he is going.
+inline Pose ShotRunner(V3 runner, V3 dir, float side) {
+    const V3 f = penalty::Normalize(V3{dir.x, 0.0f, dir.z});
+    const V3 across = {f.z * side, 0.0f, -f.x * side};
+    Pose p;
+    p.eye = runner - f * 3.4f + across * 1.3f + V3{0.0f, 1.05f, 0.0f};
+    p.target = runner + f * 5.0f + V3{0.0f, 1.3f, 0.0f};
+    return penalty::AboveGround(p, 0.4f);
 }
 
 } // namespace cross
