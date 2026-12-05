@@ -40,6 +40,10 @@ void SamplePenaltyDirectorScript::OnCreate(engine::GameObject&) {
     m_fxLastReal = -1.0;
     m_fxStrikeHold = 0.0f;
     m_fxFlashTime = -1.0f;
+    m_outcomeIndex = 0;
+    m_sideToggle = 0;
+    m_wideIndex = 0;
+    m_ballState = BallState::Free;
 }
 
 void SamplePenaltyDirectorScript::OnDestroy(engine::GameObject&) {
@@ -63,6 +67,7 @@ bool SamplePenaltyDirectorScript::Resolve() {
     m_spot = FromXM(m_ball->GetPosition());
     m_ballRotation = m_ball->GetRotation();
     m_kickerChest = FromXM(m_kicker->GetPosition()) + V3{0.0f, kChestHeight, 0.0f};
+    m_outcomes = penalty::ParseOutcomeList(outcomes);
 
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
     if (api && api->engineGuiSetCameraMode)
@@ -115,11 +120,112 @@ void SamplePenaltyDirectorScript::StartLoop() {
     ScriptApi_ClothReset(nullptr); // the net hangs still again
     ResetBall();
     ScriptApi_Visual_PlayClipLoop(m_visual, idleClip.c_str(), true);
-    m_aim = penalty::AimPoint(m_shot++, aimHalfWidth, aimLowY, aimHighY, goalZ);
+    ChooseOutcome();
     ResetKeeper();
     m_launched = false;
     m_inGoal = false;
     Enter(Phase::Spot);
+}
+
+// This loop's outcome, its aim and when the ball meets the keeper's hands.
+void SamplePenaltyDirectorScript::ChooseOutcome() {
+    using penalty::Outcome;
+    m_outcome = m_outcomes.empty() ? Outcome::Goal
+                                   : m_outcomes[static_cast<size_t>(m_outcomeIndex++) % m_outcomes.size()];
+    m_ballState = BallState::Free;
+    const bool needsKeeper = penalty::OutcomeTouchesKeeper(m_outcome) || m_outcome == Outcome::KeeperMiss;
+    if (needsKeeper && !m_keeper)
+        m_outcome = Outcome::Goal; // nobody to touch the ball: the original loop
+    if (m_outcome == Outcome::Goal) {
+        m_aim = penalty::AimPoint(m_shot++, aimHalfWidth, aimLowY, aimHighY, goalZ);
+    } else if (m_outcome == Outcome::Wide) {
+        m_aim = penalty::WideAim(m_wideIndex++, goalMouthHalfWidth, goalZ);
+    } else {
+        m_moveLeft = penalty::OutcomeHasSides(m_outcome) ? (m_sideToggle++ % 2) == 0 : true;
+        const penalty::KeeperMove move = penalty::KeeperMoveFor(m_outcome, m_moveLeft);
+        const V3 keeperPos = {0.0f, m_keeper->GetPosition().y, goalZ - keeperLineOffset};
+        const float scale = std::max(std::fabs(m_keeper->GetScale().x), 1.0e-6f);
+        m_aim = penalty::KeeperMoveAim(m_rig, keeperPos, move, scale, keeperReachScale, ballRadius);
+    }
+    m_arrivalTime = contactTime + penalty::FlightTime(m_spot, m_aim, shotSpeed);
+}
+
+const std::string& SamplePenaltyDirectorScript::OutcomeClip() const {
+    using penalty::Outcome;
+    switch (m_outcome) {
+    case Outcome::Save: return m_moveLeft ? keeperDiveLeftClip : keeperDiveRightClip;
+    case Outcome::Block: return m_moveLeft ? keeperBlockLeftClip : keeperBlockRightClip;
+    case Outcome::CatchLow: return keeperCatchLowClip;
+    case Outcome::CatchHigh: return keeperCatchHighClip;
+    case Outcome::CatchJump: return keeperCatchJumpClip;
+    case Outcome::KeeperMiss: return keeperMissClip;
+    default: return keeperIdleClip;
+    }
+}
+
+bool SamplePenaltyDirectorScript::KeeperHands(V3& left, V3& right) const {
+    if (!m_keeperVisual)
+        return false;
+    DirectX::XMFLOAT3 l{}, r{}, rot{};
+    if (!ScriptApi_Visual_TryGetBoneWorld(m_keeperVisual, keeperLeftHandBone.c_str(), l, rot) ||
+        !ScriptApi_Visual_TryGetBoneWorld(m_keeperVisual, keeperRightHandBone.c_str(), r, rot))
+        return false;
+    left = FromXM(l);
+    right = FromXM(r);
+    return penalty::IsFinite(left) && penalty::IsFinite(right);
+}
+
+// Catch / save / block: pull the ball onto the hands as they arrive, then hold or deflect.
+void SamplePenaltyDirectorScript::UpdateBall() {
+    if (!m_launched || !m_keeper || !penalty::OutcomeTouchesKeeper(m_outcome) || m_ballState == BallState::Loose)
+        return;
+    const auto place = [this](V3 p, bool stopSpin) {
+        m_ball->SetPosition(ToXM(p));
+        m_ball->m_previousPosition = ToXM(p); // no swept path through the net
+        ScriptApi_RigidbodySetVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
+        if (stopSpin)
+            ScriptApi_RigidbodySetAngularVelocity(*m_ball, {0.0f, 0.0f, 0.0f});
+    };
+    const V3 forward = penalty::Normalize(
+        penalty::KeeperClipToWorld(m_rig, V3{}, V3{0.0f, 0.0f, 1.0f}, 1.0f, 1.0f));
+    const V3 flatForward = penalty::Normalize(V3{forward.x, 0.0f, forward.z}, V3{0.0f, 0.0f, -1.0f});
+    V3 left, right;
+    const bool hands = KeeperHands(left, right);
+    const V3 target = hands ? penalty::HeldBall(left, right, flatForward, ballRadius) : m_aim;
+
+    if (m_ballState == BallState::Held) {
+        place(target, true);
+        return;
+    }
+    if (m_ballState == BallState::Free) {
+        if (m_kickTime < m_arrivalTime - steerSeconds)
+            return;
+        m_ballState = BallState::Steer;
+        m_steerStart = m_kickTime;
+        m_steerPos = BallPosition();
+        m_steerVel = BallVelocity();
+    }
+    const float tau = m_kickTime - m_steerStart;
+    const float span = std::max(m_arrivalTime - m_steerStart, 1.0e-3f);
+    const float u = tau / span;
+    const V3 pos = penalty::SteerBall(penalty::Ballistic(m_steerPos, m_steerVel, tau, gravity), target, u);
+    place(pos, false);
+    if (u < 1.0f)
+        return;
+
+    // Touch: a little slow motion and shake, then the ball stays in his hands or flies off.
+    if (netSlowMs > 0)
+        ScriptApi_Debug_PulseTimeScale(netSlowScale, static_cast<unsigned>(netSlowMs) / 2u);
+    m_shake = std::max(m_shake, shakeAmount * 0.7f);
+    if (penalty::OutcomeIsCatch(m_outcome)) {
+        m_ballState = BallState::Held;
+        place(target, true);
+        return;
+    }
+    m_ballState = BallState::Loose;
+    const V3 v = penalty::DeflectVelocity(m_outcome, pos, deflectSpeed);
+    ScriptApi_RigidbodySetVelocity(*m_ball, ToXM(v));
+    ScriptApi_RigidbodySetAngularVelocity(*m_ball, {-12.0f, m_side * 10.0f, 4.0f});
 }
 
 // Ball back on the spot, as authored: no velocity, no spin (the strike's spin is physical:
@@ -143,7 +249,9 @@ void SamplePenaltyDirectorScript::ResetKeeper() {
     m_keeper->m_previousPosition = ToXM(pos);
     m_keeper->SetRotation({0.0f, penalty::KeeperYaw(m_rig), 0.0f});
     ScriptApi_Visual_PlayClipLoop(m_keeperVisual, keeperIdleClip.c_str(), true);
-    m_keeperDiveTime = penalty::KeeperDiveTime(contactTime, m_spot, m_aim, shotSpeed, keeperReachTime);
+    const bool move = m_outcome != penalty::Outcome::Goal && m_outcome != penalty::Outcome::Wide;
+    const float reach = move ? penalty::KeeperMoveFor(m_outcome, m_moveLeft).contactTime : keeperReachTime;
+    m_keeperDiveTime = penalty::KeeperDiveTime(contactTime, m_spot, m_aim, shotSpeed, reach);
 }
 
 void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
@@ -153,9 +261,10 @@ void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
         if (m_kickTime < m_keeperDiveTime)
             return;
         m_keeperDived = true;
+        const bool move = m_outcome != penalty::Outcome::Goal && m_outcome != penalty::Outcome::Wide;
         const bool left = penalty::KeeperDivesLeft(m_rig, penalty::KeeperDiveSide(m_aim, keeperBeatenAboveY));
-        ScriptApi_Visual_CrossFadeClip(m_keeperVisual, (left ? keeperDiveLeftClip : keeperDiveRightClip).c_str(),
-                                       false, keeperBlendTime);
+        const std::string& clip = move ? OutcomeClip() : (left ? keeperDiveLeftClip : keeperDiveRightClip);
+        ScriptApi_Visual_CrossFadeClip(m_keeperVisual, clip.c_str(), false, keeperBlendTime);
         m_keeperDiving = true;
         m_keeperDiveClock = 0.0f;
         m_keeperDiveLength = ScriptApi_Visual_GetClipDuration(m_keeperVisual);
@@ -170,6 +279,8 @@ void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
     // defeated (and idle) clip starts with the hips over the object's origin: move the
     // origin under the hips so it plays from there instead of snapping back to the line.
     m_keeperDiving = false;
+    if (penalty::OutcomeIsCatch(m_outcome))
+        return; // he keeps the ball, standing as the catch clip ends, until the next loop
     DirectX::XMFLOAT3 hips{}, hipsRot{};
     bool moved = false;
     if (ScriptApi_Visual_TryGetBoneWorld(m_keeperVisual, keeperHipsBone.c_str(), hips, hipsRot) &&
@@ -180,7 +291,9 @@ void SamplePenaltyDirectorScript::UpdateKeeper(float dt) {
         moved = true;
     }
     // alignRoot: the dive's last pose fades out where it stands, not shifted with the origin.
-    const std::string& after = keeperDefeatedClip.empty() ? keeperIdleClip : keeperDefeatedClip;
+    // A save or block is not a defeat: back to his idle loop.
+    const bool beaten = !penalty::OutcomeTouchesKeeper(m_outcome);
+    const std::string& after = (!beaten || keeperDefeatedClip.empty()) ? keeperIdleClip : keeperDefeatedClip;
     ScriptApi_Visual_CrossFadeClip(m_keeperVisual, after.c_str(), true, keeperBlendTime, moved);
 }
 
@@ -321,6 +434,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
         ApplyCamera(penalty::ShotRunUp(m_hipsSmooth, m_spot, m_side), dt);
         if (!m_launched && m_kickTime >= contactTime)
             Launch();
+        UpdateBall();
         if (m_launched && m_kickTime >= contactTime + kStrikeHold)
             Enter(Phase::Chase);
         return;
@@ -329,6 +443,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
     case Phase::Chase: {
         m_kickTime += dt;
         UpdateKeeper(dt); // a late dive (small keeperReachTime) starts after the strike
+        UpdateBall();
         const V3 ball = BallPosition();
         ApplyCamera(penalty::ShotBallChase(ball, BallVelocity(), m_side), dt);
         if (ball.z > goalZ - kChaseCutDistance || m_phaseTime >= chaseMaxDuration)
@@ -339,8 +454,10 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
     case Phase::Net:
         m_kickTime += dt;
         UpdateKeeper(dt);
+        UpdateBall();
         ApplyCamera(penalty::ShotNetReverse(m_aim, goalZ, m_side, m_phaseTime / netDuration), dt);
-        if (!m_inGoal && BallPosition().z > goalZ) {
+        if (!m_inGoal && penalty::OutcomeScores(m_outcome) &&
+            penalty::InGoalMouth(BallPosition(), goalZ, goalMouthHalfWidth, crossbarY)) {
             m_inGoal = true;
             if (netSlowMs > 0)
                 ScriptApi_Debug_PulseTimeScale(netSlowScale, static_cast<unsigned>(netSlowMs));
@@ -356,6 +473,7 @@ void SamplePenaltyDirectorScript::OnUpdate(engine::GameObject&, float dt) {
 
     case Phase::Wide:
         UpdateKeeper(dt); // the dive ends here: back to idle
+        UpdateBall();     // a caught ball stays in his hands
         ApplyCamera(penalty::ShotWide(m_spot, goalZ, m_side, m_phaseTime / wideDuration), dt);
         if (m_phaseTime >= wideDuration)
             StartLoop();

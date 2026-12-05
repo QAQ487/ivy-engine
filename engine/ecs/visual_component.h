@@ -68,6 +68,9 @@ public:
     // Cast a stencil shadow volume when the scene's render.shadowMode is "volume".
     // The mesh must be closed (watertight); open meshes log a warning and cast nothing.
     bool shadowVolume = false;
+    // JSON rootMotion: "clip" (default, not written) / "inPlace" (root bone kept over its
+    // first-frame X / Z, engine/rendering/model/root_motion.h; the script moves the object).
+    bool rootMotionInPlace = false;
     // Hysteresis memory for LOD selection (not serialized).
     mutable int lodLastLevel = -1;
     // Frame serials (Lod_GetFrameSerial) stamped by GameObject::DrawVisual: last frame
@@ -103,6 +106,8 @@ public:
     // PlayClip with a crossfade from the pose shown now (Model3D::CrossFadeAnimation).
     void CrossFadeClip(const std::string& clipName, bool loop, float fadeSeconds, bool alignRoot);
     float GetActiveClipDuration() const;
+    // Model-space root displacement over one play of clipName (Model3D::TryGetClipRootDelta).
+    bool TryGetClipRootDelta(const std::string& clipName, DirectX::XMFLOAT3& out);
     void SetAnimationSpeed(float speed);
 
     // ── Model access ──────────────────────────────────────────────────────

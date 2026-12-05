@@ -13,6 +13,7 @@
 #include "engine/rendering/culling/frustum_cull_math.h"
 #include "engine/rendering/model/bone_retarget.h"
 #include "engine/rendering/model/pose_lerp.h"
+#include "engine/rendering/model/root_motion.h"
 
 #include <Windows.h>
 #include <fstream>
@@ -72,6 +73,7 @@ void Model3D::Release() {
 		m_baseScene = nullptr;
 		m_animScenes.clear();
 		m_bakedClips.clear();
+		m_rootBoneIndex = -2;
 		m_meshXformScratch.clear();
 		m_mesh = nullptr;
 		m_meshNode = nullptr;
@@ -129,6 +131,7 @@ void Model3D::Release() {
 	m_vertexGeoIndex.clear();
 	m_rigidBake.clear();
 	m_bakedClips.clear();
+	m_rootBoneIndex = -2;
 	m_meshXformScratch.clear();
 	m_boneBindOffset.clear();
 	m_gpuPaletteWrite.clear();
@@ -2186,6 +2189,51 @@ bool Model3D::SampleBakedClip() {
 		const FbxAMatrix& m1 = (i < p1.meshGlobals.size()) ? p1.meshGlobals[i] : p0.meshGlobals[i];
 		m_meshXformScratch[i] = LerpFbxAMatrix(p0.meshGlobals[i], m1, a);
 	}
+	if (m_rootInPlace)
+		ApplyRootInPlace(clip.samples.front().boneGlobals);
+	return true;
+}
+
+void Model3D::ApplyRootInPlace(const std::vector<FbxAMatrix>& firstFrameBones) {
+	if (m_boneXformScratch.empty() || m_boneXformScratch.size() != m_skinBones.size())
+		return;
+	if (m_rootBoneIndex == -2)
+		m_rootBoneIndex = FindRootBoneIndex();
+	const int root = m_rootBoneIndex;
+	if (root < 0 || (size_t)root >= m_boneXformScratch.size() || (size_t)root >= firstFrameBones.size())
+		return;
+	const FbxVector4 start = firstFrameBones[(size_t)root].GetT();
+	const FbxVector4 now = m_boneXformScratch[(size_t)root].GetT();
+	const root_motion::Shift shift = root_motion::InPlaceShift(start[0], start[2], now[0], now[2]);
+	// Bones only: skinning divides the mesh global out, so moving it would cancel the
+	// shift (same rule as the crossfade alignRoot). Model space is Y up.
+	for (FbxAMatrix& m : m_boneXformScratch) {
+		FbxVector4 t = m.GetT();
+		t[0] += shift.x;
+		t[2] += shift.z;
+		m.SetT(t);
+	}
+}
+
+bool Model3D::TryGetClipRootDelta(const std::string& animName, DirectX::XMFLOAT3& out) {
+	out = {0.0f, 0.0f, 0.0f};
+	const std::string resolved = (animName == "base") ? std::string() : animName;
+	if (!resolved.empty() && !HasAnimation(resolved))
+		return false;
+	EnsureClipBaked(resolved);
+	auto it = m_bakedClips.find(resolved);
+	if (it == m_bakedClips.end() || !it->second.ready || it->second.samples.empty())
+		return false;
+	if (m_rootBoneIndex == -2)
+		m_rootBoneIndex = FindRootBoneIndex();
+	const int root = m_rootBoneIndex;
+	const BakedAnimPose& first = it->second.samples.front();
+	const BakedAnimPose& last = it->second.samples.back();
+	if (root < 0 || (size_t)root >= first.boneGlobals.size() || (size_t)root >= last.boneGlobals.size())
+		return false;
+	const FbxVector4 a = first.boneGlobals[(size_t)root].GetT();
+	const FbxVector4 b = last.boneGlobals[(size_t)root].GetT();
+	out = {(float)(b[0] - a[0]), (float)(b[1] - a[1]), (float)(b[2] - a[2])};
 	return true;
 }
 

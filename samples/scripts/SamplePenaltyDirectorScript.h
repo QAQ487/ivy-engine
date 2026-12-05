@@ -5,10 +5,12 @@
 #include "engine/scripting/Script.h"
 #include "engine/scripting/script_fields.h"
 #include "SamplePenaltyShotMath.h"
+#include "SamplePenaltyOutcomeMath.h"
 #include "SamplePenaltyFxMath.h"
 
 #include <DirectXMath.h>
 #include <string>
+#include <vector>
 
 class VisualComponent;
 
@@ -49,6 +51,17 @@ class VisualComponent;
 // for the slow motion, a slight RGB split on the chase, and at the goal a bloom flash plus
 // an RGB burst; the wide shot returns to the scene look. cameraFxStrength scales it all.
 // The scene look is restored when the script is destroyed (and on scene load / Play stop).
+//
+// Optional shot outcomes (outcomes, SamplePenaltyOutcomeMath.h; empty = every shot is the
+// goal above): a comma / space separated list played in order, one per loop: goal, save,
+// block, catchLow, catchHigh, catchJump, keeperMiss, wide. save / block alternate his left
+// and right clips; the catches, save and block aim the ball where the keeper clip's hands
+// will be (KeeperMoveFor, scaled by keeperReachScale) and start the clip so they get there
+// together, then pull the ball onto the live hand bones over the last steerSeconds of the
+// flight. A catch keeps the ball in his hands until the next loop; save / block deflect it
+// (deflectSpeed) and he goes back to idle when the clip ends. keeperMiss plays his miss
+// clip and the ball goes in beside his hand; wide shoots past the goal. Only goal and
+// keeperMiss flash and slow the net; touches get their own slow motion and shake.
 class SamplePenaltyDirectorScript : public Script {
 public:
 #define SAMPLE_PENALTY_DIRECTOR_FIELDS(X) \
@@ -92,7 +105,22 @@ public:
     X(bool, cameraFx, false) \
     X(float, cameraFxStrength, 1.0f) \
     X(float, goalFlashSeconds, 0.7f) \
-    X(float, goalFlashRgbShift, 0.012f)
+    X(float, goalFlashRgbShift, 0.012f) \
+    X(std::string, outcomes, std::string("")) \
+    X(std::string, keeperBlockLeftClip, std::string("keeperBlockLeft")) \
+    X(std::string, keeperBlockRightClip, std::string("keeperBlockRight")) \
+    X(std::string, keeperCatchLowClip, std::string("keeperCatchLow")) \
+    X(std::string, keeperCatchHighClip, std::string("keeperCatchHigh")) \
+    X(std::string, keeperCatchJumpClip, std::string("keeperCatchJump")) \
+    X(std::string, keeperMissClip, std::string("keeperMiss")) \
+    X(std::string, keeperLeftHandBone, std::string("mixamorig:LeftHand")) \
+    X(std::string, keeperRightHandBone, std::string("mixamorig:RightHand")) \
+    X(float, keeperReachScale, 1.05f) \
+    X(float, steerSeconds, 0.14f) \
+    X(float, deflectSpeed, 9.0f) \
+    X(float, ballRadius, 0.11f) \
+    X(float, goalMouthHalfWidth, 3.66f) \
+    X(float, crossbarY, 2.44f)
 
     SAMPLE_PENALTY_DIRECTOR_FIELDS(SCRIPT_DECLARE_FIELD)
     SCRIPT_SERIALIZE_METHODS(SAMPLE_PENALTY_DIRECTOR_FIELDS)
@@ -118,6 +146,10 @@ private:
     penalty::V3 HipsWorld(bool& ok) const;
     void ApplyCamera(const penalty::Pose& pose, float dt);
     void UpdateFx();
+    void ChooseOutcome();
+    const std::string& OutcomeClip() const;
+    void UpdateBall();
+    bool KeeperHands(penalty::V3& left, penalty::V3& right) const;
 
     engine::GameObject* m_kicker = nullptr;
     engine::GameObject* m_ball = nullptr;
@@ -146,6 +178,20 @@ private:
     penalty::V3 m_hipsStart;
     penalty::V3 m_hipsSmooth;
     penalty::V3 m_aim;
+
+    // outcomes state
+    enum class BallState { Free, Steer, Held, Loose };
+    std::vector<penalty::Outcome> m_outcomes;     // parsed once in Resolve
+    penalty::Outcome m_outcome = penalty::Outcome::Goal;
+    bool m_moveLeft = true;                       // save / block side (his left)
+    int m_outcomeIndex = 0;
+    int m_sideToggle = 0;
+    int m_wideIndex = 0;
+    float m_arrivalTime = 0.0f;                   // m_kickTime when the ball meets the hands
+    BallState m_ballState = BallState::Free;
+    float m_steerStart = 0.0f;
+    penalty::V3 m_steerPos;
+    penalty::V3 m_steerVel;
 
     // cameraFx state
     bool m_fxActive = false;                      // the scene look has been read

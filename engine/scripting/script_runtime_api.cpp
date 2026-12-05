@@ -46,6 +46,7 @@
 #include "engine/ecs/terrain_component.h"
 #include "engine/ecs/cloth_component.h"
 #include "engine/scene/post_fx_settings.h"
+#include "engine/rendering/model/root_motion.h"
 #endif
 #include "engine/rendering/d3d11/post_process.h"
 #include "engine/physics/core/physics_system.h"
@@ -60,7 +61,7 @@
 #include <vector>
 
 namespace {
-constexpr std::uint32_t kScriptRuntimeApiVersion = 56;
+constexpr std::uint32_t kScriptRuntimeApiVersion = 57;
 
 template <typename T>
 T* FindComponentByTypeName(GameObject& object, const char* typeName) {
@@ -450,23 +451,10 @@ void Host_VisualSetAnimSpeed(VisualComponent* component, float speed) {
 // Reading another object's live GameObject transform during a parallel Update
 // batch is unsafe - host code should use FrameTransformSnapshot_Find instead.
 // No by-name neighbor transform API exists; do not invent a new script surface.
-bool Host_VisualTryGetBoneWorld(VisualComponent* component,
-                                const char* boneName,
-                                DirectX::XMFLOAT3* outPos,
-                                DirectX::XMFLOAT3* outRotDeg) {
-    if (!component || !boneName || !*boneName || !outPos || !outRotDeg)
-        return false;
-
-    Model3D* model = component->GetRealModel();
-    if (!model)
-        return false;
-
-    DirectX::XMMATRIX boneLocal;
-    if (!model->TryGetBoneLocalMatrix(boneName, boneLocal))
-        return false;
-
+// World matrix of the Visual's owner (identity without one).
+DirectX::XMMATRIX VisualOwnerWorld(const VisualComponent* component) {
     DirectX::XMMATRIX world = DirectX::XMMatrixIdentity();
-    if (GameObject* owner = component->owner) {
+    if (GameObject* owner = component ? component->owner : nullptr) {
         if (engine::Transform* t = owner->GetTransform())
             world = t->GetWorldMatrix();
         else {
@@ -482,7 +470,25 @@ bool Host_VisualTryGetBoneWorld(VisualComponent* component,
             world = S * R * T;
         }
     }
+    return world;
+}
 
+bool Host_VisualTryGetBoneWorld(VisualComponent* component,
+                                const char* boneName,
+                                DirectX::XMFLOAT3* outPos,
+                                DirectX::XMFLOAT3* outRotDeg) {
+    if (!component || !boneName || !*boneName || !outPos || !outRotDeg)
+        return false;
+
+    Model3D* model = component->GetRealModel();
+    if (!model)
+        return false;
+
+    DirectX::XMMATRIX boneLocal;
+    if (!model->TryGetBoneLocalMatrix(boneName, boneLocal))
+        return false;
+
+    const DirectX::XMMATRIX world = VisualOwnerWorld(component);
     const DirectX::XMMATRIX boneWorld = boneLocal * world;
     DirectX::XMVECTOR scaleV, rotQuat, translation;
     if (!DirectX::XMMatrixDecompose(&scaleV, &rotQuat, &translation, boneWorld))
@@ -577,6 +583,25 @@ bool Host_PostFxGet(ScriptPostFx* outFx, int source) {
 
 void Host_PostFxResetToScene() {
     RenderSettings_ApplyPostFx();
+}
+
+void Host_VisualSetRootMotion(VisualComponent* component, int mode) {
+    if (component)
+        component->rootMotionInPlace = root_motion::FromInt(mode) == root_motion::Mode::InPlace;
+}
+
+bool Host_VisualGetClipRootDelta(VisualComponent* component, const char* clipName,
+                                 DirectX::XMFLOAT3* outWorldDelta) {
+    if (!component || !clipName || !outWorldDelta)
+        return false;
+    *outWorldDelta = {0.0f, 0.0f, 0.0f};
+    DirectX::XMFLOAT3 local{};
+    if (!component->TryGetClipRootDelta(clipName, local))
+        return false;
+    const DirectX::XMVECTOR v = DirectX::XMVector3TransformNormal(
+        DirectX::XMLoadFloat3(&local), VisualOwnerWorld(component));
+    DirectX::XMStoreFloat3(outWorldDelta, v);
+    return true;
 }
 
 bool Host_PhysicsRaycast(const DirectX::XMFLOAT3* origin, const DirectX::XMFLOAT3* dir,
@@ -1204,6 +1229,8 @@ const ScriptRuntimeApi g_scriptRuntimeApi = {
     &Host_PostFxSet,
     &Host_PostFxGet,
     &Host_PostFxResetToScene,
+    &Host_VisualSetRootMotion,
+    &Host_VisualGetClipRootDelta,
 };
 #else
 using GetApiFn = const ScriptRuntimeApi* (*)();
@@ -2122,6 +2149,20 @@ bool ScriptApi_PostFX_ResetToScene() {
     if (!api || api->version < 56 || !api->postFxResetToScene) return false;
     api->postFxResetToScene();
     return true;
+}
+
+void ScriptApi_Visual_SetRootMotion(VisualComponent* component, bool inPlace) {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (api && api->version >= 57 && api->visualSetRootMotion)
+        api->visualSetRootMotion(component, inPlace ? 1 : 0);
+}
+
+bool ScriptApi_Visual_GetClipRootDelta(VisualComponent* component, const char* clipName,
+                                       DirectX::XMFLOAT3& outWorldDelta) {
+    outWorldDelta = {0.0f, 0.0f, 0.0f};
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (!api || api->version < 57 || !api->visualGetClipRootDelta) return false;
+    return api->visualGetClipRootDelta(component, clipName, &outWorldDelta);
 }
 
 void ScriptApi_EngineGUIStopPlay() {
