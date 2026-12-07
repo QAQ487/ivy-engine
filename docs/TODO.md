@@ -274,6 +274,7 @@
 - [x] 3D Rigidbody：`ScriptApi_RigidbodyGet/SetVelocity`、`Get/SetAngularVelocity`、`AddForce`、`AddTorque`（v50；source 已做，等 Windows 驗收）
 - [x] 按名／tag 搵 GameObject：`ScriptApi_FindGameObjectByName`、`ScriptApi_FindGameObjectsByTag`（v50；深度優先、scene 次序、包括生成嘅 prefab；`engine/ecs/game_object_search.h`，Linux：`tests/game_object_search_test.cpp`）
 - [x] 時間：`ScriptApi_GetTimeScale`、`ScriptApi_GetRealTimeSeconds`（v50）
+- [x] Script 暫停／遊戲時間縮放：`ScriptApi_SetGameTimeScale`、`ScriptApi_GetGameTimeScale`（v58；0..1，0 = 物理／動畫／粒子／布料停，script 照收 `dt` 0 嘅 `OnUpdate`；乘埋 pulse，F7 唔係 1 時 F7 優先；Play 停止／換場景還原 1。`engine/core/time_scale_math.h`，Linux：`tests/time_scale_math_test.cpp`；source 已做，等 Windows 驗收）
 - [x] 存檔／持久化（v51；source 已做，等 Windows 驗收）：slot 檔案 key-value＋JSON 值，`ScriptApi_SaveCommit` 先寫入（.tmp → .bak → `MoveFileExW`），讀取壞檔自動用 `.bak`；打包遊戲存去 Saved Games，editor Play 存去 `<project>/.ivy/saves/`（ADR 0009，`engine/save/`，Linux：`tests/save_store_test.cpp`）。示範：`scene_save_demo.json`＋`SampleSaveScript`。
 - [x] Input action 映射／按鍵重設（v52；source 已做，等 Windows 驗收）：`project.json` `input.actions` 預設（Project Settings → Input 頁，Listen 錄入），`ScriptApi_Input*` 讀 action、capture 改鍵、`InputSaveBindings` 存去 slot `ivy_input`（ADR 0010，`engine/input/input_actions`，Linux：`tests/input_actions_test.cpp`）。示範：`scene_input_rebind_demo.json`；`SamplePlayerScript` 改用 MoveX／MoveY／Jump。未做：多個手掣／玩家、組合鍵、相機滑鼠視角。
 - [ ] 冇非同步載入場景

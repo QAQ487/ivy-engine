@@ -408,6 +408,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\core\frame_pacing.h" />
     <ClInclude Include="engine\core\render_thread.h" />
     <ClInclude Include="engine\core\debug_system.h" />
+    <ClInclude Include="engine\core\time_scale_math.h" />
     <ClInclude Include="engine\core\frame_transform_snapshot.h" />
     <ClInclude Include="engine\core\system_timer.h" />
     <ClInclude Include="engine\input\controller.h" />

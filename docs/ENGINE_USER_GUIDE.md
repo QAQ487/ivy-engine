@@ -645,6 +645,12 @@ const int enemyCount = ScriptApi_FindGameObjectsByTag(Tag::TAG_ENEMY, enemies, 3
 // Time (v50): dt multiplier and unscaled wall-clock seconds
 const float timeScale = ScriptApi_GetTimeScale();
 const double now = ScriptApi_GetRealTimeSeconds();
+
+// Pause the world (v58): physics, clips, particles and cloth stop; scripts still
+// update with dt 0, so time a camera move with ScriptApi_GetRealTimeSeconds.
+// Back to 1 on Play stop / scene load.
+ScriptApi_SetGameTimeScale(0.0f);
+ScriptApi_SetGameTimeScale(1.0f);
 ```
 
 Do **not** link scripts against the full editor. The host table is the supported boundary between DLL and exe.

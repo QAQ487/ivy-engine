@@ -338,6 +338,13 @@ struct ScriptRuntimeApi {
     void (*visualSetRootMotion)(VisualComponent* component, int mode);
     bool (*visualGetClipRootDelta)(VisualComponent* component, const char* clipName,
                                    DirectX::XMFLOAT3* outWorldDelta);
+
+    // v58 - script game time scale (engine/core/time_scale_math.h). setGameTimeScale
+    // sets the world's speed, 0 (paused; scripts still update with dt 0) .. 1 (normal),
+    // until changed, Play stop or scene load; it multiplies debugPulseTimeScale and is
+    // ignored while the editor F7 scale is not 1. getGameTimeScale reads the set value.
+    void (*setGameTimeScale)(float scale);
+    float (*getGameTimeScale)();
 };
 
 const ScriptRuntimeApi* ScriptRuntimeApi_GetHost();
@@ -395,6 +402,9 @@ bool ScriptApi_Physics_Raycast(const DirectX::XMFLOAT3& origin,
     float* outDistance);
 void ScriptApi_Camera_AddTrauma(float amount01);
 void ScriptApi_Camera_SetSpeedFactor(float speed01);
+// Slow motion for a moment: game time runs at scale (clamped 0..1) for durationMs
+// real milliseconds (0 = ignored); a new pulse replaces the running one. Multiplies
+// the game time scale; ignored while the editor F7 time scale is not 1.
 void ScriptApi_Debug_PulseTimeScale(float scale, unsigned durationMs);
 void ScriptApi_LineSprite_Draw(const DirectX::XMFLOAT3& a, const DirectX::XMFLOAT3& b,
     float thicknessWorld, const DirectX::XMFLOAT4& color);
@@ -452,10 +462,20 @@ int ScriptApi_FindGameObjectsByTag(Tag tag, GameObject** out, int capacity,
                                    bool includeInactive = false);
 
 // Time (v50 host; older hosts return 1 / 0). Time scale is the multiplier the
-// engine applies to dt (debug F7 scale and ScriptApi_Debug_PulseTimeScale);
+// engine applies to dt (debug F7 scale, ScriptApi_Debug_PulseTimeScale and, v58,
+// ScriptApi_SetGameTimeScale);
 // real time is wall-clock seconds since the engine started, not scaled.
 float ScriptApi_GetTimeScale();
 double ScriptApi_GetRealTimeSeconds();
+
+// Game time scale (v58 host; older hosts: Set does nothing, Get returns 1). Sets the
+// world's speed until changed, Play stop or scene load: 0 pauses physics, clips,
+// particles and cloth while scripts keep getting OnUpdate with dt 0 (time anything
+// that must keep moving, e.g. a camera, with ScriptApi_GetRealTimeSeconds); 1 is
+// normal. Clamped to 0..1 (non-finite = 1). Multiplies ScriptApi_Debug_PulseTimeScale;
+// ScriptApi_GetTimeScale returns the result. The editor F7 debug scale overrides it.
+void ScriptApi_SetGameTimeScale(float scale);
+float ScriptApi_GetGameTimeScale();
 
 // Save data (v51 host; older hosts: setters / Commit return false, getters the
 // default). A slot is one file (name: 1-32 of A-Z a-z 0-9 _ -); keys are
