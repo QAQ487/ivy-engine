@@ -61,7 +61,7 @@
 #include <vector>
 
 namespace {
-constexpr std::uint32_t kScriptRuntimeApiVersion = 57;
+constexpr std::uint32_t kScriptRuntimeApiVersion = 58;
 
 template <typename T>
 T* FindComponentByTypeName(GameObject& object, const char* typeName) {
@@ -834,6 +834,15 @@ double Host_GetRealTimeSeconds() {
     return SystemTimer_GetTime();
 }
 
+// --- v58 game time scale -------------------------------------------------------
+void Host_SetGameTimeScale(float scale) {
+    DebugSystem::SetGameTimeScale(scale);
+}
+
+float Host_GetGameTimeScale() {
+    return DebugSystem::GetGameTimeScale();
+}
+
 // --- v51 save data -------------------------------------------------------------
 // Null slot / key pointers fail like invalid names.
 const char* Str(const char* s) { return s ? s : ""; }
@@ -1231,6 +1240,8 @@ const ScriptRuntimeApi g_scriptRuntimeApi = {
     &Host_PostFxResetToScene,
     &Host_VisualSetRootMotion,
     &Host_VisualGetClipRootDelta,
+    &Host_SetGameTimeScale,
+    &Host_GetGameTimeScale,
 };
 #else
 using GetApiFn = const ScriptRuntimeApi* (*)();
@@ -1948,6 +1959,17 @@ float ScriptApi_GetTimeScale() {
 double ScriptApi_GetRealTimeSeconds() {
     const auto* api = ScriptRuntimeApi_GetHost();
     return (api && api->version >= 50 && api->getRealTimeSeconds) ? api->getRealTimeSeconds() : 0.0;
+}
+
+void ScriptApi_SetGameTimeScale(float scale) {
+    const auto* api = ScriptRuntimeApi_GetHost();
+    if (api && api->version >= 58 && api->setGameTimeScale)
+        api->setGameTimeScale(scale);
+}
+
+float ScriptApi_GetGameTimeScale() {
+    const auto* api = ScriptRuntimeApi_GetHost();
+    return (api && api->version >= 58 && api->getGameTimeScale) ? api->getGameTimeScale() : 1.0f;
 }
 
 namespace {

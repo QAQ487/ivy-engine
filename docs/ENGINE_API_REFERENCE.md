@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (211 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (212 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -409,6 +409,8 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool IsFrozen();`
 - `void PulseTimeScale(float scale, unsigned durationMs);`
 - `void UpdateTimeScalePulse(float realDeltaMs);`
+- `void SetGameTimeScale(float scale);`
+- `float GetGameTimeScale();`
 - `void StepOneFrame();`
 - `bool FrameStepRequested();`
 - `float StepAdvance();`
@@ -597,6 +599,9 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `inline bool IsCookableExtension(const std::basic_string<Char>& ext) { return detail::ExtensionEquals(ext, ".png") || detail::ExtensionEquals(ext, ".jpg") || detail::ExtensionEquals(ext, ".jpeg") || detail::ExtensionEquals(ext, ".bmp");`
 - `template <class Char> inline std::basic_string<Char> DdsSiblingPath(const std::basic_string<Char>& path) { const std::size_t dot = detail::ExtensionPos(path);`
 - `inline bool ShouldCookRomTexture(std::string_view romRelative) { const std::string path(romRelative);`
+
+### `engine/core/time_scale_math.h`
+- `return std::clamp(scale, 0.0f, 1.0f);`
 
 ### `engine/core/utf8_path.h`
 - `inline std::filesystem::path PathFromUtf8(std::string_view utf8) { #if defined(__cpp_lib_char8_t) return std::filesystem::path( std::u8string(reinterpret_cast<const char8_t*>(utf8.data()), utf8.size()));`
@@ -2394,13 +2399,13 @@ Vendor header `WICTextureLoader11.h` is omitted.
 ### `engine/scene/shadow_mode.h`
 **Enums:** ShadowMode
 
-### `engine/scripting/Script.h`
-**Types:** Script
-
 ### `engine/scripting/host_text.h`
 - `inline int CopyOut(const std::string& text, char* out, int capacity) { if (out && capacity > 0) { const std::size_t n = (std::min)(text.size(), static_cast<std::size_t>(capacity - 1));`
 - `bool ReadText(Getter getter, std::string* out) { const int length = getter(nullptr, 0);`
 - `std::string buf(static_cast<std::size_t>(length) + 1, '\0');`
+
+### `engine/scripting/Script.h`
+**Types:** Script
 
 ### `engine/scripting/script_abi_layout.h`
 **Types:** Mismatch
@@ -2519,6 +2524,8 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `int ScriptApi_FindGameObjectsByTag(Tag tag, GameObject** out, int capacity, bool includeInactive = false);`
 - `float ScriptApi_GetTimeScale();`
 - `double ScriptApi_GetRealTimeSeconds();`
+- `void ScriptApi_SetGameTimeScale(float scale);`
+- `float ScriptApi_GetGameTimeScale();`
 - `bool ScriptApi_SaveSetInt(const char* slot, const char* key, long long value);`
 - `bool ScriptApi_SaveSetFloat(const char* slot, const char* key, double value);`
 - `double ScriptApi_SaveGetFloat(const char* slot, const char* key, double defaultValue = 0.0);`

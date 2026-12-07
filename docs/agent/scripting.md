@@ -2,7 +2,7 @@
 
 Gameplay scripts are C++ classes that inherit `api:Script` (`engine/scripting/Script.h`) and register by class name for prefab/scene JSON (`"Script": { "scriptClass": "…" }`).
 
-Prefer `ScriptApi_*` wrappers from `engine/scripting/script_runtime_api.h` for host access. The host ABI table is `api:ScriptRuntimeApi`; its `version` field is **57** (constant `kScriptRuntimeApiVersion` in `script_runtime_api.cpp`, not declared in a header — do not use an `api:` marker for it).
+Prefer `ScriptApi_*` wrappers from `engine/scripting/script_runtime_api.h` for host access. The host ABI table is `api:ScriptRuntimeApi`; its `version` field is **58** (constant `kScriptRuntimeApiVersion` in `script_runtime_api.cpp`, not declared in a header — do not use an `api:` marker for it).
 
 ## Lifecycle (`api:Script`)
 
@@ -84,7 +84,9 @@ void MySpinScript::OnUpdate(engine::GameObject& self, float dt) {
 | Cloth reset (v54) | `api:ScriptApi_ClothReset` — put the scene's (or one object's) cloths back to rest; [`api/physics-3d.md`](api/physics-3d.md) |
 | Terrain height (v53) | `api:ScriptApi_TerrainSampleHeight` — ground height / normal under a world XZ; [`api/physics-3d.md`](api/physics-3d.md) |
 | Save data (v51) | `api:ScriptApi_SaveSetInt` / `api:ScriptApi_SaveGetInt` (+ Float, Bool, String, Json), `api:ScriptApi_SaveCommit` — slots of key-value data, written only on commit; [`api/save.md`](api/save.md) |
-| Time (v50) | `api:ScriptApi_GetTimeScale` (F7 / pulse multiplier on `dt`), `api:ScriptApi_GetRealTimeSeconds` (unscaled wall-clock seconds since engine start) |
+| Time (v50) | `api:ScriptApi_GetTimeScale` (the multiplier on `dt`: F7, pulse and game time scale), `api:ScriptApi_GetRealTimeSeconds` (unscaled wall-clock seconds since engine start) |
+| Game time scale (v58) | `void ScriptApi_SetGameTimeScale(float scale)` (`api:ScriptApi_SetGameTimeScale`) / `float ScriptApi_GetGameTimeScale()` (`api:ScriptApi_GetGameTimeScale`): the world's speed until changed, Play stop or scene load. `0` pauses physics, clips, particles and cloth while scripts keep getting `OnUpdate` with `dt` 0 (move a camera through a pause with `ScriptApi_GetRealTimeSeconds`); `1` is normal; clamped 0..1, non-finite = 1. Older hosts: Set does nothing, Get returns 1. Editor F7 overrides it |
+| Slow motion pulse | `void ScriptApi_Debug_PulseTimeScale(float scale, unsigned durationMs)` (`api:ScriptApi_Debug_PulseTimeScale`): game time at `scale` (clamped 0..1) for `durationMs` real ms (0 = ignored); a new pulse replaces the running one; multiplies the game time scale; ignored while F7 is not 1 |
 | Render settings (v49) | `api:ScriptApi_RenderSettingSetBool`, `api:ScriptApi_RenderSettingSetNumber`, `api:ScriptApi_RenderSettingGetBool`, `api:ScriptApi_RenderSettingGetNumber` — runtime culling / LOD options by name, [`api/render.md`](api/render.md) |
 | Audio | `api:ScriptApi_FindAudioComponent`, `api:ScriptApi_Audio_Play`, `api:ScriptApi_Audio_Stop` |
 | Physics 3D | `ScriptApi_Physics_Raycast(...)` — [`api/physics-3d.md`](api/physics-3d.md) |

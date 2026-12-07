@@ -3,6 +3,7 @@
  Brief  : Global debug controls — collision viz, time scale, frame step.
  ===========================================================================**/
 #include "debug_system.h"
+#include "time_scale_math.h"
 
 #include "engine/physics/core/physics_system.h"
 #include "engine/rendering/culling/frustum_cull.h"
@@ -17,6 +18,7 @@
 namespace {
 
 float s_timeScale = 1.0f;
+float s_gameTimeScale = 1.0f; // script-owned (ScriptApi_SetGameTimeScale, v58)
 bool s_collisionViz = false;
 bool s_frameStepRequest = false;
 
@@ -58,6 +60,7 @@ namespace DebugSystem {
 
 void Init() {
 	s_timeScale = 1.0f;
+	s_gameTimeScale = 1.0f;
 	s_collisionViz = false;
 	s_frameStepRequest = false;
 	s_holdingCursorForFreeze = false;
@@ -84,9 +87,15 @@ bool CollisionVizEnabled() {
 }
 
 float GetTimeScale() {
-	if (s_pulse.active && s_timeScale >= 0.999f)
-		return s_pulse.scale;
-	return s_timeScale;
+	return time_scale::Effective(s_timeScale, s_pulse.active, s_pulse.scale, s_gameTimeScale);
+}
+
+void SetGameTimeScale(float scale) {
+	s_gameTimeScale = time_scale::ClampGameScale(scale);
+}
+
+float GetGameTimeScale() {
+	return s_gameTimeScale;
 }
 
 void PulseTimeScale(float scale, unsigned durationMs) {
@@ -235,6 +244,7 @@ void RefreshOverlay() {
 void ResetTimeScale() {
 	const bool wasFrozen = (s_timeScale == 0.0f);
 	s_timeScale = 1.0f;
+	s_gameTimeScale = 1.0f; // a scene a script paused does not stay paused
 	s_frameStepRequest = false;
 	ClearPulse();
 	if (wasFrozen)
