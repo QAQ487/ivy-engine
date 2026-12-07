@@ -43,6 +43,15 @@ Script-facing helpers from `api:ScriptRuntimeApi` / `script_runtime_api.h`. Scen
 - `void ScriptApi_LineSprite_Draw(const DirectX::XMFLOAT3& a, const DirectX::XMFLOAT3& b, float thicknessWorld, const DirectX::XMFLOAT4& color)` — `api:ScriptApi_LineSprite_Draw`
 - `api:ScriptApi_DebugDrawSphereWire` / `api:ScriptApi_DebugDrawLine`
 - Particles (individual particles outside the camera frustum are not drawn, simulation is unaffected — `render.billboardCullingEnabled`): `api:ScriptApi_ParticleCreateEmitter`, `api:ScriptApi_ParticleSetEmitterPosition`, `api:ScriptApi_ParticleSetEmitterEmitting`, `api:ScriptApi_ParticleStopEmitter`, `api:ScriptApi_ParticleDestroyEmitter`, `api:ScriptApi_ParticleSpawnAt`
+  - `api:ParticleEmitterConfig` (`mod:particle_system`, namespace `engine`): pass to `ScriptApi_ParticleCreateEmitter` with the start position; returns the emitter id (0 = failed). Fields and defaults:
+    - Emission: `emissionRate` = 0 (particles per second while emitting), `burstCount` = 0 (emitted once when emitting starts), `looping` = true, `maxParticles` = 1024 (`api:ParticlePool` `kMaxParticles` = 1024 is the cap)
+    - Shape (`api:ParticleShape`): `shape` = `Sphere` (`Sphere` / `Cone` / `Box` / `Edge`), `radius` = 0, `angle` = 25 (cone, degrees), `halfExtents` = {0,0,0} (box)
+    - Start values (random between min and max): `startLifetimeMin/Max` = 1 s, `startSpeedMin/Max` = 0, `startSizeMin/Max` = 1 (world units), `startColorMin/Max` = {1,1,1,1}
+    - Over lifetime: `gravityModifier` = 0 (each frame `velocity.y += gravity × gravityModifier × dt`), `colorOverLifetimeStart` = {1,1,1,1} → `colorOverLifetimeEnd` = {1,1,1,0} (multiplies the start colour, so particles fade out by default), `sizeOverLifetimeStart` = 1 → `sizeOverLifetimeEnd` = 0 (multiplies the start size)
+    - `simulationSpace` (`api:ParticleSimulationSpace`) = `World` (moving the emitter leaves live particles behind) / `Local` (positions are relative to the emitter and follow it, including `SpawnAt` positions)
+    - Look: `texturePath` = "" (no texture), a `rom/...` image otherwise, `billboardBlendMode` (`api:ParticleBillboardBlendMode`) = `Alpha` / `Additive`, `textureSheetFrames` = 1 (frames in a horizontal sheet), `textureSheetCycles` = 1.0 (times the sheet plays per lifetime)
+  - `ScriptApi_ParticleSpawnAt(id, position, velocity, color, size, lifetime)` adds one particle to an existing emitter whatever its rates (an emitter with `emissionRate` 0 and `burstCount` 0 is a script-driven pool): it uses the emitter's `gravityModifier`, shrinks to size 0 and fades to alpha 0 over `lifetime`; it is dropped when the emitter already holds `maxParticles`.
+  - `ScriptApi_ParticleStopEmitter(id, destroyWhenEmpty)` stops emitting; live particles finish, and with `destroyWhenEmpty` the emitter is removed once they are gone. `ScriptApi_ParticleDestroyEmitter` removes it and its particles at once — call it (or Stop with destroy) in `OnDestroy`. Example: `samples/scripts/SampleParticleEmitterScript.cpp`.
 
 ## Runtime render settings (v49)
 
