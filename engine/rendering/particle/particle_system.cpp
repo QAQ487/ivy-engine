@@ -107,8 +107,11 @@ bool CreateBlendState(D3D11_BLEND srcBlend, D3D11_BLEND dstBlend, ID3D11BlendSta
 	desc.RenderTarget[0].SrcBlend = srcBlend;
 	desc.RenderTarget[0].DestBlend = dstBlend;
 	desc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
-	desc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
-	desc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
+	// Keep the target's alpha: particles only blend colour. Writing the particle's alpha
+	// (ONE / ZERO) left translucent particles with a low alpha in the scene target, and the
+	// post-process composite then mixed them with the back buffer clear colour (grey).
+	desc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ZERO;
+	desc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ONE;
 	desc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
 	desc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 	return SUCCEEDED(g_device->CreateBlendState(&desc, outState));

@@ -144,7 +144,6 @@ float4 main(PS_IN input) : SV_TARGET
 		sampled = sceneTex.Sample(sampLinearClamp, ToTexUV(muv));
 
 	float3 c = sampled.rgb;
-	float a = sampled.a;
 
 	c = ApplyContrast(c, PP_Contrast);
 	c = Posterize(c, PP_Posterize);
@@ -166,5 +165,8 @@ float4 main(PS_IN input) : SV_TARGET
 		c += bloom * PP_BloomIntensity;
 	}
 
-	return float4(c, a);
+	// The composite is opaque: the scene target's alpha is not coverage (translucent passes
+	// may leave it below 1), and the back buffer under the viewport holds only the clear
+	// colour, so blending with it would wash those pixels out to the clear colour.
+	return float4(c, 1.0);
 }
