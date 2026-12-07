@@ -776,23 +776,9 @@ exit /b 0</Command>
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SamplePenaltyDirectorScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SamplePenaltyShotMath.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SamplePenaltyFxMath.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SamplePenaltyDirectorScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClCompile Include="samples\scripts\SampleSaveScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClInclude Include="samples\scripts\SampleRebindScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
     <ClCompile Include="samples\scripts\SampleRebindScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleTitleScreenScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleTitleScreenMath.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleTitleScreenScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleCrossHeaderScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleCrossHeaderMath.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleCrossHeaderScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SamplePenaltyOutcomeMath.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleFreestyleScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleFreestyleMath.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleFreestyleScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
   </ItemGroup>
 </Project>
