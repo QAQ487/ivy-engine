@@ -383,7 +383,10 @@ void ThirdPersonCamera_Update(double elapsed_time) {
 
 		if (s_skipMouseDelta) {
 			s_skipMouseDelta = false;
-			if (!Mouse_IsInjectionActive()) { dx = 0; dy = 0; }
+#if defined(_DEBUG)
+			if (!Mouse_IsInjectionActive())
+#endif
+			{ dx = 0; dy = 0; }
 		}
 	}
 
