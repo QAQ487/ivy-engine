@@ -684,6 +684,8 @@ With the editor running, rebuild **GameScripts**. The engine watches the DLL, qu
 
 Build GameScripts in the **same configuration** as the editor or runtime (Debug with Debug, Release with Release), and rebuild it after you update the engine. The engine compares the DLL's object layout with its own and refuses a DLL that differs; the Console says whether the cause is a Debug / Release mismatch or older engine headers.
 
+Do not set text or paths on engine objects directly from a script (`text->SetText(...)`, `audio->clipPath = ...`): the DLL allocates memory that the engine frees later, and a Debug build stops with `__acrt_first_block == header`, often only when you close the editor. Use the `ScriptApi_*` call (for example `ScriptApi_UITextSetText`).
+
 ---
 
 ## 10. Physics and collision
@@ -1130,6 +1132,7 @@ Use Effekseer via Effect component / `EffectObject::SpawnW`, or a short-lived pa
 | Missing shaders / fonts / branding | These come from the engine `resources/` beside the exe (not copied into projects). Check the exe folder has `resources/`, and that your project does not shadow the path with a broken file |
 | Script never runs | `REGISTER_SCRIPT`, matching `scriptClass`, GameScripts built, Play mode on |
 | Console: "GameScripts layout does not match this engine build" | Build GameScripts in the same configuration as the editor / runtime (Debug with Debug, Release with Release), or rebuild it after an engine update. The lines below name the mismatched sizes |
+| Debug assertion `__acrt_first_block == header` (Stop or exit) | A script wrote a string or list into an engine object (`SetText`, `clipPath = ...`); use the `ScriptApi_*` call and rebuild GameScripts |
 | Model missing | Path under `rom/`, FBX SDK DLL beside exe, case of path |
 | Collider wrong | Shape fields / center; enable Show Debug Collider or F11; mesh collider needs a model |
 | Tag missing / wrong id | `rom/tags.json`; custom tags only after builtins; remapping after delete |

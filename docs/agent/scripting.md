@@ -19,6 +19,8 @@ Optional: `api:GetRuntimePhysicsProxy` for editor play-mode collider overlays.
 
 **Layout check:** the engine refuses to load a `GameScripts.dll` whose `GameObject` / component / STL layout differs from its own (a Debug DLL in a Release editor, or a DLL built against older engine headers) and logs why in the Console. Build GameScripts in the **same configuration** as the editor / runtime that loads it, and rebuild it after updating the engine. Prefer `ScriptApi_*` (for example `api:ScriptApi_RigidbodyAddForce`) over inline engine members where one exists.
 
+**Do not allocate inside engine objects.** The DLL and the host each have their own static CRT heap, so never assign or grow a `std::string` / `std::vector` that belongs to an engine-owned object (UI element, component, `GameObject`) from a script: no `text->SetText(...)`, no `audio->clipPath = ...`. The host frees that memory later and a Debug build stops with `__acrt_first_block == header` (often only on exit). Use the host call (`api:ScriptApi_UITextSetText`, `api:ScriptApi_UISpriteSetTexture`) or, for a component field with no host call, its virtual `Deserialize` (runs in the host and replaces **every** field, so pass all you care about). Plain numbers, bools and enums are fine to assign.
+
 Serialized fields: declare with macros in `script_fields.h` (`SCRIPT_DECLARE_FIELD`, `SCRIPT_SERIALIZE_METHODS`).
 
 ## Registration
