@@ -9,7 +9,7 @@ Scene canvas + element scripts. Canvas blob is the scene JSON `canvas` field.
 - `void ScriptApi_SceneCanvasRequestSceneFile(const char* sceneFile, bool playOnLoad)` — `api:ScriptApi_SceneCanvasRequestSceneFile`
 - `UIElement* ScriptApi_UICanvasGetElement(UICanvas& canvas, const char* name)` / `UISprite* ScriptApi_UICanvasGetSprite(UICanvas& canvas, const char* name)` — `api:ScriptApi_UICanvasGetElement` / `api:ScriptApi_UICanvasGetSprite`
 - `api:ScriptApi_UICanvasAddSprite` / `void ScriptApi_UICanvasRemoveElement(UICanvas& canvas, const char* name)` — `api:ScriptApi_UICanvasRemoveElement`
-- `void ScriptApi_UITextSetText(UIText& text, const char* value)` — `api:ScriptApi_UITextSetText` (`api:UIText`)
+- `void ScriptApi_UITextSetText(UIText& text, const char* value)` — `api:ScriptApi_UITextSetText` (`api:UIText`) — always use it; the inline `UIText::SetText` allocates in the script DLL (see [`../scripting.md`](../scripting.md))
 - `void ScriptApi_UIElementSetVisible(UIElement& element, bool visible)` — `api:ScriptApi_UIElementSetVisible` (`api:UIElement`)
 - Sprite helpers: `api:ScriptApi_UISpriteSetTexture`, `api:ScriptApi_UISpriteSetRadial360Fill`, `api:ScriptApi_UISpriteSetFillNone`, `api:ScriptApi_UISpriteSetSourceRect` (`api:UISprite`, `api:UIAnchor`)
 

@@ -8,6 +8,8 @@ Script helpers:
 
 - `api:ScriptApi_FindAudioComponent`
 - `api:ScriptApi_Audio_Play` / `api:ScriptApi_Audio_Stop`
+
+Do not assign `clipPath` from a script (see [`../scripting.md`](../scripting.md)). To change the clip at run time call the component's virtual `Deserialize` with `{"clipPath": ..., "bus": ..., "volume": ..., "loop": ..., "autoPlay": ...}`; fields left out return to their defaults.
 - `api:ScriptApi_AudioSetMasterVolume` / `api:ScriptApi_AudioGetMasterVolume`
 
 ## Engine singleton
