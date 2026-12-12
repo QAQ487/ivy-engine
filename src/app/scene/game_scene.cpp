@@ -565,6 +565,7 @@ void GameScene::Update(double elapsed_time) {
 	}
 }
 
+#ifdef GAME_RUNTIME
 // Paints the back buffer outside the game view black, after everything else is drawn (some
 // paths clear the whole buffer with the scene's clear colour). No-op when the view fills it.
 static void ClearLetterboxBars(float vx, float vy, float vw, float vh) {
@@ -596,6 +597,7 @@ static void ClearLetterboxBars(float vx, float vy, float vw, float vh) {
 	if (target)
 		target->Release();
 }
+#endif // GAME_RUNTIME
 
 void GameScene::Draw() {
 	float vx, vy, vw, vh;
