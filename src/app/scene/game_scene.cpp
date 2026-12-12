@@ -92,6 +92,7 @@
 #include "libraries/nlohmann/json.hpp"
 #include <algorithm>
 #include <cmath>
+#include <d3d11_1.h>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -564,6 +565,38 @@ void GameScene::Update(double elapsed_time) {
 	}
 }
 
+// Paints the back buffer outside the game view black, after everything else is drawn (some
+// paths clear the whole buffer with the scene's clear colour). No-op when the view fills it.
+static void ClearLetterboxBars(float vx, float vy, float vw, float vh) {
+	const float bbW = GetBackBufferWidth();
+	const float bbH = GetBackBufferHeight();
+	if (vx <= 0.0f && vy <= 0.0f && vw >= bbW && vh >= bbH)
+		return;
+
+	Renderer_BindBackBuffer();
+	ID3D11RenderTargetView* target = nullptr;
+	GetDeviceContext()->OMGetRenderTargets(1, &target, nullptr);
+	ID3D11DeviceContext1* context = nullptr;
+	GetDeviceContext()->QueryInterface(IID_PPV_ARGS(&context));
+	if (target && context) {
+		const LONG left = static_cast<LONG>(vx), top = static_cast<LONG>(vy);
+		const LONG right = static_cast<LONG>(vx + vw), bottom = static_cast<LONG>(vy + vh);
+		const LONG width = static_cast<LONG>(bbW), height = static_cast<LONG>(bbH);
+		const D3D11_RECT bars[] = {
+			{ 0, 0, width, top }, { 0, bottom, width, height },
+			{ 0, top, left, bottom }, { right, top, width, bottom },
+		};
+		const float black[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		for (const D3D11_RECT& bar : bars) // ClearView ignores a null list, not an empty rect
+			if (bar.right > bar.left && bar.bottom > bar.top)
+				context->ClearView(target, black, &bar, 1);
+	}
+	if (context)
+		context->Release();
+	if (target)
+		target->Release();
+}
+
 void GameScene::Draw() {
 	float vx, vy, vw, vh;
 	EngineGUI_GetGameViewportRect(vx, vy, vw, vh);
@@ -601,6 +634,9 @@ void GameScene::Draw() {
             target->Release();
         }
         SceneCanvas_Draw();
+#ifdef GAME_RUNTIME
+        ClearLetterboxBars(vx, vy, vw, vh);
+#endif
         ResetRenderViewport();
         return;
     }
@@ -645,6 +681,9 @@ void GameScene::Draw() {
 		GameSceneScript_Invoke("GameScene_PostUIDraw");
 	// EngineGUI_Draw (ImGui / F8) runs on WinMain after the render-thread join.
 
+#ifdef GAME_RUNTIME
+	ClearLetterboxBars(vx, vy, vw, vh);
+#endif
 	ResetRenderViewport();
 }
 

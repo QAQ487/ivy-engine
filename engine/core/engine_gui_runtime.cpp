@@ -14,15 +14,35 @@
 #include "src/app/camera/first_person_camera.h"
 #include "engine/rendering/d3d11/renderer.h"
 #include "engine/input/mouse.h"
+#include "engine/rendering/letterbox.h"
+#include "libraries/nlohmann/json.hpp"
 
 #include <Windows.h>
 #include <atomic>
+#include <fstream>
 
 static bool g_runtimePlaying = false;
 static std::atomic<bool> g_exitGameRequested{false};
 static HWND g_runtimeWindow = nullptr;
 static CameraMode g_cameraMode = CameraMode::SceneCamera;
 static std::string g_activeCameraNode;
+static bool g_letterbox = false;
+
+// project.json display.lockAspect16x9: keep the picture 16:9 with black bars instead of
+// filling other window shapes. The working directory is the executable's folder.
+static bool LoadLockAspectSetting() {
+    std::ifstream file("project.json");
+    if (!file)
+        return false;
+    const nlohmann::json root = nlohmann::json::parse(file, nullptr, false);
+    if (!root.is_object())
+        return false;
+    const auto display = root.find("display");
+    if (display == root.end() || !display->is_object())
+        return false;
+    const auto lock = display->find("lockAspect16x9");
+    return lock != display->end() && lock->is_boolean() && lock->get<bool>();
+}
 
 static bool HasThirdPersonPlayerNode(GameObject* node) {
     if (!node) return false;
@@ -63,6 +83,7 @@ void EngineGUI_Initialize(HWND hwnd, ID3D11Device* /*device*/,
 {
     g_runtimeWindow = hwnd;
     g_exitGameRequested.store(false);
+    g_letterbox = LoadLockAspectSetting();
     PlayFpsOverlay::LoadFromFile();
     ModelAssetCache::Instance().RefreshAssetDirectory();
     SceneLoader_Initialize(false);
@@ -155,6 +176,13 @@ void EngineGUI_GetGameViewportRect(float& x, float& y, float& width, float& heig
     y = 0.0f;
     width = static_cast<float>(GetBackBufferWidth());
     height = static_cast<float>(GetBackBufferHeight());
+    if (g_letterbox) {
+        const letterbox::Rect r = letterbox::Fit(width, height);
+        x = r.x;
+        y = r.y;
+        width = r.width;
+        height = r.height;
+    }
 }
 
 bool EngineGUI_SaveToFile(const char* filename) {
@@ -214,11 +242,11 @@ bool EngineGUI_MouseToViewportLocal(float& x, float& y) {
     int mx = 0;
     int my = 0;
     Mouse_GetPosition(mx, my);
-    x = static_cast<float>(mx);
-    y = static_cast<float>(my);
-    return x >= 0.0f && y >= 0.0f
-        && x <= static_cast<float>(GetBackBufferWidth())
-        && y <= static_cast<float>(GetBackBufferHeight());
+    float vx, vy, vw, vh;
+    EngineGUI_GetGameViewportRect(vx, vy, vw, vh);
+    x = static_cast<float>(mx) - vx;
+    y = static_cast<float>(my) - vy;
+    return x >= 0.0f && y >= 0.0f && x <= vw && y <= vh;
 }
 
 bool EngineGUI_IsSceneGraphObject(GameObject* obj) {

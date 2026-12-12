@@ -720,6 +720,8 @@ Force modes: `Force`, `Acceleration`, `Impulse`, `VelocityChange`. Kinematic bod
 
 Project gravity defaults come from `project.json` → `physics.gravity` (Project Settings → Gravity).
 
+`project.json` → `display.lockAspect16x9` (`true` / `false`, default `false`, edit by hand) makes the runtime keep a 16:9 picture: on other window shapes such as 16:10 it draws black bars instead of stretching the UI. The boot loading screen still fills the window.
+
 ### Colliders
 
 Prefer a shape collider component (`BoxCollider`, …) in the editor. For runtime boxes from scripts:
