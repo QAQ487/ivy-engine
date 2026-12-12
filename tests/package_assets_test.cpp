@@ -51,7 +51,7 @@ int main() {
 
     Write(rom / "scene/default_scene.txt", "scene_main.json");
     Write(rom / "scene/scene_main.json",
-          R"({"nodes":[{"components":{"visual":{"model":"rom/model/hero/hero.fbx"}},"prefabAssetPath":"rom/prefabs/enemy.prefab"}],)"
+          R"({"nodes":[{"components":{"visual":{"model":"rom/model/ball/ball.obj"}}},{"components":{"visual":{"model":"rom/model/hero/hero.fbx"}},"prefabAssetPath":"rom/prefabs/enemy.prefab"}],)"
           R"("canvas":{"elements":[{"onClick":{"script":"LoadScene","scene":"scene_next.json"},"font":{"texture":"builtin:font/IBMPlexMono-Regular.ttf"}}]}})");
     Write(rom / "scene/scene_next.json", R"({"texture":"rom/texture/bg.png"})");
     Write(rom / "scene/scene_unused.json", R"({"texture":"rom/texture/unused.png"})");
@@ -66,6 +66,11 @@ int main() {
     Write(rom / "model/hero/Textures/hero_diffuse.png", "d");
     Write(rom / "model/hero/Textures/hero_normal.png", "n");
     Write(rom / "model/hero/Textures/hero_unused.png", "u");
+
+    // OBJ reaches its texture only through the .mtl its mtllib line names.
+    Write(rom / "model/ball/ball.obj", "mtllib ball.mtl\nv 0 0 0\n");
+    Write(rom / "model/ball/ball.mtl", "newmtl Ball\nmap_Kd ball_color.png\n");
+    Write(rom / "model/ball/ball_color.png", "c");
 
     Write(rom / "texture/bg.png", "bg");
     Write(rom / "texture/unused.png", "x");
@@ -112,7 +117,9 @@ int main() {
     Expect(has("model/hero/Textures/hero_diffuse.png"), "FBX texture name, ASCII");
     Expect(has("model/hero/Textures/hero_normal.png"), "FBX texture name, UTF-16");
     Expect(!has("model/hero/Textures/hero_unused.png"), "unreferenced texture next to the model");
-    Expect(has("audio/click.wav"), "asset named by project.json");
+    Expect(has("model/ball/ball.mtl"), "material library named by an OBJ mtllib line");
+    Expect(has("model/ball/ball_color.png"), "texture named by that material library");
+    Expect(has("audio/click.wav"),"asset named by project.json");
     Expect(has("audio/sfx_1.wav") && has("audio/sfx_2.wav"), "DLL string prefix keeps matching files");
     Expect(has("music/theme.ogg") && has("music/battle.ogg"), "UTF-16 DLL folder string keeps the folder");
     Expect(has("scene/scene_from_script.json"), "scene named only in the DLL");
@@ -133,7 +140,7 @@ int main() {
     for (const std::string& w : r.warnings)
         warnedMissing = warnedMissing || w.find("rom/missing_dir/") != std::string::npos;
     Expect(warnedMissing, "alwaysInclude entry that matches nothing warns");
-    Expect(r.excluded.size() + r.included.size() == 29, "every file is included or excluded exactly once");
+    Expect(r.excluded.size() + r.included.size() == 32, "every file is included or excluded exactly once");
     Expect(r.excludedBytes > 0 && r.includedBytes > 0, "byte totals");
 
     // Tokens.

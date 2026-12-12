@@ -211,7 +211,8 @@ private:
     // Texture / model / effect file names stored inside FBX, OBJ, MTL and Effekseer files.
     void FollowAssetNames(const std::string& text) {
         static const char* kExts[] = {".png", ".jpg", ".jpeg", ".bmp", ".tga", ".dds", ".efkmodel",
-                                      ".efkmat", ".efkefc", ".efk", ".fbx", ".wav", ".ogg", ".mp3"};
+                                      ".efkmat", ".efkefc", ".efk", ".fbx", ".mtl", ".wav", ".ogg",
+                                      ".mp3"};
         const std::string lower = Lower(text);
         for (const char* ext : kExts) {
             const std::string needle = ext;
