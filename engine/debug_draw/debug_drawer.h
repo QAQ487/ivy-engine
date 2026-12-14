@@ -70,6 +70,8 @@ public:
                           const DirectX::XMFLOAT3& end,
                           const DirectX::XMFLOAT4& color);
     static void FlushLineQueue();
+    // Drops queued draws, for a second sim step that will queue them again.
+    static void ClearQueues();
 
     // Draw a wireframe capsule at the specified position, center, radius and height
     void DrawCapsule(const DirectX::XMFLOAT3& position, const DirectX::XMFLOAT3& center, float radius, float height, const DirectX::XMFLOAT3& rotation,

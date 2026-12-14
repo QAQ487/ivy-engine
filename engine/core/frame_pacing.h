@@ -3,8 +3,8 @@
 // the next frame is due. The loop blocks for most of the gap (so it does not
 // spin a CPU core at 100%) and spins only the last spinMarginSec, because a
 // timed wait can wake a millisecond or two late even with timeBeginPeriod(1),
-// and the 3D sim advances a fixed 1/60 s per frame, so a late frame is slow
-// motion. No Windows dependency, so it is unit-testable on Linux.
+// and a late frame costs the 3D sim an extra catch-up step (SimSteps).
+// No Windows dependency, so it is unit-testable on Linux.
 
 #pragma once
 
@@ -32,6 +32,31 @@ inline unsigned WaitMilliseconds(double elapsedSec,
     if (blockSec >= 1000.0)
         return 1000u * 1000u;
     return static_cast<unsigned>(blockSec * 1000.0);
+}
+
+// Most fixed sim steps one frame may run; below 60 / 4 = 15 fps it is slow motion.
+inline constexpr int kMaxSimSteps = 4;
+
+// A frame this close to the next step takes it now, so timer jitter at 60 fps
+// does not give 0 steps in one frame and 2 in the next.
+inline constexpr double kStepToleranceSeconds = 0.002;
+
+// Fixed kFrameSeconds sim steps to run for a drawn frame that came elapsedSec
+// after the previous one: 1..kMaxSimSteps. accumulatorSec carries the remainder
+// between frames (start at 0). Time beyond the cap is dropped.
+inline int SimSteps(double& accumulatorSec, double elapsedSec) {
+    if (elapsedSec >= 0.0)
+        accumulatorSec += elapsedSec;
+    const double owed = (accumulatorSec + kStepToleranceSeconds) / kFrameSeconds;
+    if (!(owed < kMaxSimSteps + 1)) {
+        accumulatorSec = 0.0;
+        return kMaxSimSteps;
+    }
+    const int steps = owed < 1.0 ? 1 : static_cast<int>(owed);
+    accumulatorSec -= steps * kFrameSeconds;
+    if (accumulatorSec < -kStepToleranceSeconds)
+        accumulatorSec = -kStepToleranceSeconds;
+    return steps;
 }
 
 }  // namespace frame_pacing

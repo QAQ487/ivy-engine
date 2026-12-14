@@ -166,6 +166,7 @@ static MainStaticDestructionMarker s_mainStaticMarker;
 #include "engine/core/debug_system.h"
 #include "engine/core/frame_timer.h"
 #include "engine/core/frame_pacing.h"
+#include "engine/debug_draw/debug_drawer.h"
 #include <mmsystem.h> // timeBeginPeriod / timeEndPeriod
 #include "engine/core/render_thread.h"
 #include "engine/input/mouse.h"
@@ -889,7 +890,8 @@ void Update(double current_time, double elapsed_time) {
 	// Update fade system
 	Fade_Update();
 
-	// Use a fixed timestep for scene/physics updates
+	// Use a fixed timestep for scene/physics updates. A late frame runs extra
+	// 3D steps so the game keeps real time (2D has its own accumulator).
 	const double fixed_dt = 1.0 / 60.0;
 	const double max_dt = 1.0 / 15.0; // clamp very large dt to avoid instability
 
@@ -916,11 +918,41 @@ void Update(double current_time, double elapsed_time) {
 
 	SceneTransition_Update(elapsed_time);
 
+	// One step in Edit mode, for 2D physics, for the test bridge (one frame =
+	// one step) and on the first frame of a newly loaded scene.
+	static double stepAccumulator = 0.0;
+	static unsigned long long steppedRevision = 0;
+	const unsigned long long revision = SceneLoader_GetContentRevision();
+	bool catchUp = EngineGUI_IsPlaying() && !SceneLoader_Uses2DPhysics()
+		&& !EngineGUI_IsSceneAssetPreloadActive() && revision == steppedRevision;
+#if defined(IVY_RUNTIME_TEST_BRIDGE_AVAILABLE)
+	catchUp = catchUp && !g_pRuntimeTestBridge;
+#endif
+	steppedRevision = revision;
+	int steps = 1;
+	if (catchUp && !DebugSystem::IsFrozen())
+		steps = frame_pacing::SimSteps(stepAccumulator, elapsed_time);
+	else
+		stepAccumulator = 0.0;
+
 	if (Fade_IsFadeEnd() && !SceneTransition_BlocksSceneUpdate()) {
 		// Freeze skips sim Update, but deferred scene-load flush / preload tick
 		// lives inside EngineGUI_Update ? keep that path alive while busy.
 		if (!DebugSystem::IsFrozen()) {
 			SceneManager::Instance().Update(scaled_dt);
+			for (int step = 1; step < steps; ++step) {
+				// The last step may have stopped Play or changed the scene.
+				if (!EngineGUI_IsPlaying() || DebugSystem::IsFrozen()
+					|| SceneLoader_GetContentRevision() != revision
+					|| !Fade_IsFadeEnd() || SceneTransition_BlocksSceneUpdate())
+					break;
+				// A press counts once per frame; held input stays held.
+				KeyLogger_ConsumeEdges();
+				Controller_ConsumeEdges();
+				InputActionSystem_ConsumeEdges();
+				DebugDrawer::ClearQueues();
+				SceneManager::Instance().Update(fixed_dt * DebugSystem::GetTimeScale());
+			}
 		} else if (DebugSystem::ConsumeFrameStep()) {
 			SceneManager::Instance().Update(fixed_dt);
 		} else if (EngineGUI_IsSceneAssetPreloadActive()) {

@@ -535,6 +535,11 @@ bool ActionSet::IsPressed(std::string_view name) const {
     return rt && rt->pressed;
 }
 
+void ActionSet::ConsumeEdges() {
+    for (auto& [name, rt] : m_actions)
+        rt.wasPressed = rt.pressed;
+}
+
 bool ActionSet::IsTriggered(std::string_view name) const {
     const Runtime* rt = Find(name);
     return rt && rt->pressed && !rt->wasPressed;

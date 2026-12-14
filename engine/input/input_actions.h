@@ -141,6 +141,8 @@ public:
     int ApplyOverrides(const nlohmann::json& overrides, std::vector<Issue>* issues = nullptr);
 
     void Update(const Snapshot& snapshot);
+    // Drops this frame's triggered / released edges; held state stays.
+    void ConsumeEdges();
     bool IsPressed(std::string_view name) const;
     bool IsTriggered(std::string_view name) const;  // pressed this frame
     bool IsReleased(std::string_view name) const;   // released this frame

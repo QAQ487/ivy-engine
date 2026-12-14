@@ -200,6 +200,11 @@ bool Controller_IsPressed(ControllerButton button, int padIndex) {
     return TestButton(g_curr[padIndex].Gamepad.wButtons, button);
 }
 
+void Controller_ConsumeEdges() {
+    for (DWORD i = 0; i < CONTROLLER_MAX; ++i)
+        g_prev[i] = g_curr[i];
+}
+
 bool Controller_IsTrigger(ControllerButton button, int padIndex) {
 #if defined(_DEBUG)
     if (padIndex == 0 && g_inject.Active())

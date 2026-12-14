@@ -252,7 +252,7 @@
 
 ### 正確性／穩定性
 
-- [ ] **3D 掉幀變慢鏡**：`src/app/main.cpp` `Update()` 對 3D 場景每幀傳固定 `1/60 × timeScale`（2D 用實際 `elapsed_time`＋Box2D 累加器）。物理逐幀結果穩定可重現，`rigidbody.cpp` 嘅 1/30 上限實際唔會觸發；但遊戲時間跟幀數走，30 FPS 時物理、script、動畫全部半速。修法係掉幀時一幀跑多個 sim step（要設上限），但要處理兩樣：`KeyLogger_IsTrigger` 每幀只更新一次，多 step 會令 script 見到同一下按鍵兩次；test bridge 依賴「一幀 = 一個固定 step」。改之前要決定 2D／3D 時間模型係咪統一。
+- [ ] **3D 掉幀變慢鏡**（source 已做：掉幀時一幀補跑最多 4 個固定 step，`frame_pacing::SimSteps`；等 Windows 驗收）：原問題：`src/app/main.cpp` `Update()` 對 3D 場景每幀傳固定 `1/60 × timeScale`（2D 用實際 `elapsed_time`＋Box2D 累加器）。物理逐幀結果穩定可重現，`rigidbody.cpp` 嘅 1/30 上限實際唔會觸發；但遊戲時間跟幀數走，30 FPS 時物理、script、動畫全部半速。修法係掉幀時一幀跑多個 sim step（要設上限），但要處理兩樣：`KeyLogger_IsTrigger` 每幀只更新一次，多 step 會令 script 見到同一下按鍵兩次；test bridge 依賴「一幀 = 一個固定 step」。改之前要決定 2D／3D 時間模型係咪統一。
 - [x] **主循環食盡一粒 CPU**（PR #47；Terry 喺 Windows 驗收：同一場景 CPU `master` 9% → 5%，FPS 60）：`main.cpp` 主循環未夠 1/60 s 時用 `PeekMessage` 空轉，冇 sleep／wait（只有 resize 時 `Sleep(1)`）。寫死 60 FPS 封頂，高刷新率芒冇得用。
   - 已做：未到 frame 時用 `MsgWaitForMultipleObjects` 等（有視窗訊息即醒），`timeBeginPeriod(1)`，只空轉最後 2 ms（`engine/core/frame_pacing.h`，Linux：`tests/frame_pacing_test.cpp`）。60 FPS 封頂同 3D 固定 1/60 step 冇改。
   - 未做：vsync 選項、高刷新率（要先解決 3D 時間模型）。
