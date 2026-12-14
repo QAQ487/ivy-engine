@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "appeal-demo",
+  "scene": "rom/scene/scene_appeal_07_bridge.json",
+  "timeoutSec": 120,
+  "steps": [
+    { "type": "wait_ready", "timeoutSec": 25 },
+    { "type": "observe", "object": "Player" },
+    { "type": "keyboard", "keys": ["W"], "updates": 90 },
+    { "type": "observe", "object": "Player" },
+    { "type": "assert", "target": "Player.position", "op": "delta_gt", "value": 4.0 },
+    { "type": "keyboard", "keys": ["D"], "updates": 60 },
+    { "type": "keyboard", "keys": ["S"], "updates": 90 },
+    { "type": "keyboard", "keys": ["A"], "updates": 60 },
+    { "type": "keyboard", "keys": ["SPACE"], "updates": 2 },
+    { "type": "keyboard", "keys": ["W"], "updates": 60 },
+    { "type": "observe", "object": "Player" },
+    { "type": "assert", "target": "Player.position", "op": "delta_gt", "value": 2.0 },
+    { "type": "capture" }
+  ]
+}

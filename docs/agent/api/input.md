@@ -22,7 +22,7 @@ Binding text: `Key.<NAME>` (`mod:key_names`, e.g. `Key.SPACE`, `Key.W`, `Key.0`)
 | Press-a-key rebinding | `bool ScriptApi_InputCaptureStart(const char* action, int index, ScriptInputPart part = ScriptInputPart::Whole, bool includeMouse = true)` (`api:ScriptApi_InputCaptureStart`); poll `api:ScriptApi_InputCaptureState` each frame (`api:ScriptInputCaptureState` Done → applied); `api:ScriptApi_InputCaptureCancel`. Esc cancels; `index == count` appends; `api:ScriptInputPart` Positive / Negative edit one side of an axis pair |
 | Defaults / persist | `api:ScriptApi_InputResetBindings` (one action, or all with null), `api:ScriptApi_InputSaveBindings` — writes the differences to save slot `ivy_input`; loaded automatically at start |
 
-Unknown action names read false / 0 and log once in the Console. Reference: engine `samples/scripts/SampleRebindScript.cpp` (testbed `scene_input_rebind_demo.json`) and `SamplePlayerScript.cpp` (MoveX / MoveY / Jump with a raw-input fallback).
+Unknown action names read false / 0 and log once in the Console. Reference: engine `samples/scripts/SampleRebindScript.cpp` and `SamplePlayerScript.cpp` (MoveX / MoveY / Jump with a raw-input fallback).
 
 ## Keyboard
 

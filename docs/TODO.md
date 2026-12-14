@@ -8,16 +8,18 @@
 
 只列未驗嘅項目。全部用 **Debug x64** editor（sample script 只編入 Debug）。開場景：File → Open Testbed，再喺 Asset Browser 開 `rom/scene/...`；F2 = Play。出事就記低場景、步驟同 Console 內容。
 
+2026-12-14 之後 testbed 清走咗 22 個舊場景（展示改用 `scene_appeal_*.json`）。下面同歷史紀錄提到、但而家唔喺 `testbed/rom/scene/` 嘅場景，可以由 commit `dec27c9` 取返。
+
 2026-12-14 已驗收：主題、Asset Browser、Inspector、畫面、主要 testbed 場景（shadow volume、shadow light、terrain、cloth goal、LOD、anim cull、light select、billboard／particle cull、input rebind）、打包、全螢幕、存檔。
 
 ### A. Editor／Testbed
 
 - [ ] Gizmo 旋轉（E）同縮放（R）拖得郁（移動已驗）。
 - [ ] 手動喺 `project.json` 加一個未知 key，Save Project 後仲喺度。
-- [ ] `scene_shadow_volume`（掉幀慢鏡）：喺 `src/app/main.cpp` `Update()` 暫時加 `Sleep(30);`，圓環一圈仍然約 10.3 秒（35°/s）。驗完刪走嗰行。
-- [ ] `scene_save_demo`：`Sleep(30)` 仲喺度時，按一下 K 只加 1。
-- [ ] `scene_lod`：`Force LOD Level`、Show LOD Ranges 正常。
-- [ ] `scene_audio_formats_fly`：1–7 有聲、8 靜音（WAV 重載同快取已驗收）。
+- [ ] `scene_appeal_05_shadows`（掉幀慢鏡）：喺 `src/app/main.cpp` `Update()` 暫時加 `Sleep(30);`，圓環一圈仍然約 10.3 秒（35°/s）。驗完刪走嗰行。
+- [ ] 存檔 demo（掛 `SampleSaveScript`）：`Sleep(30)` 仲喺度時，按一下 K 只加 1。
+- [ ] `scene_appeal_04_culling_lod`：`Force LOD Level`、Show LOD Ranges 正常。
+- [ ] 音效格式（`dec27c9` 嘅 `scene_audio_formats_fly`）：1–7 有聲、8 靜音（WAV 重載同快取已驗收）。
 - [ ] 任何有 clip 嘅 skinned 角色：Inspector **In Place** 開關正常。
 
 ### B. Runtime／打包（要一個有 GameScripts 嘅 content project）

@@ -682,6 +682,226 @@
           }
         }
       }
+    },
+    {
+      "name": "Backdrop Pine 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -18,
+          "posY": 0,
+          "posZ": 12.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -14,
+          "posY": 0,
+          "posZ": 13.5,
+          "rotX": 0,
+          "rotY": 47,
+          "rotZ": 0,
+          "scaleX": 1.5,
+          "scaleY": 1.5,
+          "scaleZ": 1.5
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -10,
+          "posY": 0,
+          "posZ": 15.0,
+          "rotX": 0,
+          "rotY": 94,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -6,
+          "posY": 0,
+          "posZ": 12.0,
+          "rotX": 0,
+          "rotY": 141,
+          "rotZ": 0,
+          "scaleX": 1.5,
+          "scaleY": 1.5,
+          "scaleZ": 1.5
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2,
+          "posY": 0,
+          "posZ": 13.5,
+          "rotX": 0,
+          "rotY": 188,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2,
+          "posY": 0,
+          "posZ": 15.0,
+          "rotX": 0,
+          "rotY": 235,
+          "rotZ": 0,
+          "scaleX": 1.5,
+          "scaleY": 1.5,
+          "scaleZ": 1.5
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 6,
+          "posY": 0,
+          "posZ": 12.0,
+          "rotX": 0,
+          "rotY": 282,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 10,
+          "posY": 0,
+          "posZ": 13.5,
+          "rotX": 0,
+          "rotY": 329,
+          "rotZ": 0,
+          "scaleX": 1.5,
+          "scaleY": 1.5,
+          "scaleZ": 1.5
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 14,
+          "posY": 0,
+          "posZ": 15.0,
+          "rotX": 0,
+          "rotY": 376,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Backdrop Pine 10",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 18,
+          "posY": 0,
+          "posZ": 12.0,
+          "rotX": 0,
+          "rotY": 423,
+          "rotZ": 0,
+          "scaleX": 1.5,
+          "scaleY": 1.5,
+          "scaleZ": 1.5
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
     }
   ]
 }
