@@ -30,7 +30,7 @@
 - [ ] `scene_cloth_goal_demo`：網兩面有光、孔同影正確、隨風擺；波入網鼓起、唔穿網；每射前 reset；Stop 還原；inspector 改 Cell 即時重建；Debug 撞網時仍然約 60 fps。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：網、孔、影正確，網會郁同鼓起；frame avg 6.6 ms、p95 8.7 ms（最長一次 78 ms）。未驗：波有冇穿網、reset、Stop 還原、inspector。
 - [ ] `scene_lod`（兼驗 `SamplePlayerScript`）：行近行遠切換、counters、`lodEnabled` A/B、Inspector 加減 LOD＋Undo＋保存重載。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：LOD 分級同 counters 正常；`Shadow LOD Offset` 3 影變粗。但開 LOD 反而慢咗（見下面發現 3）。未驗：行走目視、Inspector。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：LOD 分級同 counters 正常；`Shadow LOD Offset` 3 影變粗。LOD 開仍然比關慢少少（見下面發現 3）。未驗：行走目視、Inspector。
 - [ ] `scene_lod_screen_fly`：Inspector 開關 Screen Size Mode、改 %、保存重載（畫面切換已驗收）。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：標籤同分級正常。Inspector 未驗。
 - [ ] `scene_anim_cull_fly`：`ANIM u/s` 隨視角變；轉返身 pose 冇跳；影唔凍結。
@@ -70,7 +70,7 @@
 
 1. Runtime 唔理場景嘅 `debugCamera.enabledOnPlay`，所以冇 game camera 嘅 `*_fly` 場景喺 runtime 全黑；只可以喺 editor 睇。今次係喺暫存副本加相機先驗到。
 2. ~~Point／spot light 喺物件 local space 計，放大咗嘅物件 `range` 同衰減唔啱。~~ 已修（2026-12-14）：`LightingCommon.hlsli` 改喺 world space 計距離、方向、cone 同法線。放大咗嘅場景燈光效果會變（而家先係啱）。未改：directional light 喺非等比放大嘅物件上，法線仍然喺 local space 計。
-3. Debug runtime `scene_lod`：開 Mesh LOD draw 10.6 ms，熄咗 7.2 ms（來回量兩次一致）。原因未查，Release 未量。
+3. ~~Debug runtime `scene_lod`：開 Mesh LOD 反而慢咗。~~ 已修（2026-12-14）：原因唔係 LOD 本身，係 `ModelAssetCache::GetModel` 每個物件每個 pass 都掃描模型清單同用 `std::locale` 轉小寫。draw 由 LOD 開 11.0／關 7.5 ms 變 6.1／4.8 ms；開 LOD 仍然慢約 1.3 ms（未再查）。Release 未量。
 
 ## 已列入目前 backlog（尚未驗收完成）
 
