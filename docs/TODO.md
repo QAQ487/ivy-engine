@@ -6,59 +6,28 @@
 
 ## Windows 驗收清單
 
-2026-12-14 整理。按場景排，一次過可以剔晒一批；詳細驗收準則喺下面各項目。剔咗之後順手剔返原項目。全部用 **Debug x64** editor（sample script 只編入 Debug），除非另外寫明。開場景：File → Open Testbed，再喺 Asset Browser 開 `rom/scene/...`；F2 = Play。出事就記低場景、步驟同 Console 內容。
+只列未驗嘅項目。全部用 **Debug x64** editor（sample script 只編入 Debug）。開場景：File → Open Testbed，再喺 Asset Browser 開 `rom/scene/...`；F2 = Play。出事就記低場景、步驟同 Console 內容。
 
-### A. Editor 本身（唔使 Play）
+2026-12-14 已驗收：主題、Asset Browser、Inspector、畫面、主要 testbed 場景（shadow volume、shadow light、terrain、cloth goal、LOD、anim cull、light select、billboard／particle cull、input rebind）、打包、全螢幕、存檔。
 
-- [x] Theme：Engine Settings 逐組 preset × color scheme 睇；UI zoom 字清晰；Play／Stop 色正常。
-- [x] Asset Browser：長檔名兩行＋`...`、hover 全名；Grid／List、tile size 重開後保留；CJK 檔名顯示正常。
-- [x] Inspector 喺五個 color scheme 同好窄嘅 dock 都冇橫向捲軸。
+### A. Editor／Testbed
+
+- [ ] Gizmo 旋轉（E）同縮放（R）拖得郁（移動已驗）。
 - [ ] 手動喺 `project.json` 加一個未知 key，Save Project 後仲喺度。
-- [x] PR #7 畫面：lighting、CSM、post-process、gizmo 目視冇異樣。
-  - 2026-12-14 Terry 驗收 A（上面已剔）、B 主要場景、C 打包／全螢幕／存檔。驗收時發現 gizmo 拖唔郁，已修（`transform_gizmo.cpp`）；F9／F10 熱鍵已移除。
-
-### B. Testbed 場景
-
-- [x] `scene_shadow_volume`：圓環陰影見到窿、落喺斜坡；鏡頭行入影唔反轉；天空唔暗；轉光源即時更新。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：影落斜坡、天空冇變暗、圓環會轉。未驗：圓環影見唔見到窿、鏡頭行入影、轉光源。
 - [ ] `scene_shadow_volume`（掉幀慢鏡）：喺 `src/app/main.cpp` `Update()` 暫時加 `Sleep(30);`，圓環一圈仍然約 10.3 秒（35°/s）。驗完刪走嗰行。
-- [ ] `scene_save_demo`：`Sleep(30)` 仲喺度時，按一下 K 只加 1；L 清 slot；Stop 再 Play，`plays` 加 1。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：K 每下加 1、L 清 slot、重開程式 `plays` 加 1。未驗：掉幀時（bridge 會停用補步），editor Stop／Play。
-- [x] `scene_shadow_light_verify`：只有剔咗 `castShadows` 嘅燈有影；另一盞照亮影區。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：有出圖；`castShadows` 開關未驗。
-- [x] `scene_terrain_demo`：4 層材質過渡平滑；換 PBR／Toon 跟住變；Paint、Undo、Add／Remove Layer、Save 後重開。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：地形、陰影、物件正常出圖。未驗：4 層過渡、PBR／Toon、Paint／Undo／存檔。
-- [x] `scene_cloth_goal_demo`：網兩面有光、孔同影正確、隨風擺；波入網鼓起、唔穿網；每射前 reset；Stop 還原；inspector 改 Cell 即時重建；Debug 撞網時仍然約 60 fps。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：網、孔、影正確，網會郁同鼓起；frame avg 6.6 ms、p95 8.7 ms（最長一次 78 ms）。未驗：波有冇穿網、reset、Stop 還原、inspector。
-- [x] `scene_lod`（兼驗 `SamplePlayerScript`）：行近行遠切換、counters、`lodEnabled` A/B、Inspector 加減 LOD＋Undo＋保存重載。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：LOD 分級同 counters 正常；`Shadow LOD Offset` 3 影變粗。LOD 開仍然比關慢少少（見下面發現 3）。未驗：行走目視、Inspector。
-- [x] `scene_lod_screen_fly`：Inspector 開關 Screen Size Mode、改 %、保存重載（畫面切換已驗收）。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：標籤同分級正常。Inspector 未驗。
-- [x] `scene_anim_cull_fly`：`ANIM u/s` 隨視角變；轉返身 pose 冇跳；影唔凍結。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：`ANIM u/s` 8／11，熄 culling 19／0，轉身後 12／7。未驗：pose 連續、影唔凍結。
-- [x] `scene_light_select_fly`：`lights enabled 13 | used 4`，亮區跟鏡頭，唔閃。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 Light Selection 畫面有變；修咗 local space 光照後由上面望到三個光區。未驗：`lights enabled 13 | used 4`（editor 面板）、行飛時唔閃。
-- [x] `scene_billboard_cull_fly`、`scene_particle_cull_fly`：開關 culling 同一視角畫面一樣（剔除數量已驗收）。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 culling 像素一致（只差 HUD 數字）。
-- [ ] `scene_lod`：`Shadow LOD Offset` 0–3、`Force LOD Level`、Show LOD Ranges 正常。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：`Shadow LOD Offset` 正常；Force LOD Level、Show LOD Ranges（editor）未驗。
+- [ ] `scene_save_demo`：`Sleep(30)` 仲喺度時，按一下 K 只加 1。
+- [ ] `scene_lod`：`Force LOD Level`、Show LOD Ranges 正常。
 - [ ] `scene_audio_formats_fly`：1–7 有聲、8 靜音（WAV 重載同快取已驗收）。
-- [x] `scene_input_rebind_demo`：R 改鍵、Enter 存、Backspace 還原；重新 Play 後保留。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：改鍵、存、重開後保留、還原預設全部正常。
 - [ ] 任何有 clip 嘅 skinned 角色：Inspector **In Place** 開關正常。
 
-### C. Runtime／打包（要一個有 GameScripts 嘅 content project）
+### B. Runtime／打包（要一個有 GameScripts 嘅 content project）
 
-- [x] File → Build Current Project 成功；打包版預設全螢幕，Alt+Enter 切得返；`display.startFullscreen: false` 開視窗。
 - [ ] 打包資料夾放喺中文／日文名目錄：角色有動畫（唔係 T-pose）。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：runtime 資料夾放喺中文／日文名目錄，角色有 pose（唔係 T-pose）。打包流程本身未驗。
 - [ ] `display.lockAspect16x9` 喺非 16:9 視窗有黑邊。
-  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：2560×1600 全螢幕下畫面區係 2560×1440。黑邊顏色未目視。
 - [ ] `.splat`／terrain、shadow volume 嘅 `.cso` 有入包。
-- [x] 存檔寫去 Saved Games，重開仲喺度。
 - [ ] 舊版 `GameScripts.dll` 照載入（或者清楚講原因拒絕）。
 
-### D. 要自己寫 script／用自己素材先驗到
+### C. 要自己寫 script／用自己素材先驗到
 
 - [ ] v50：Rigidbody velocity／force、`FindGameObjectByName`／`ByTag`、`GetTimeScale`。
 - [ ] v54 `ClothReset` 嘅 `resetNet: 0`（網會繼續郁）。
@@ -67,11 +36,11 @@
 - [ ] Effekseer 剔除：effect 喺畫面邊唔會突然消失。
 - [ ] 同一 model 兩個物件用同名 clip 指向唔同檔案：Console 有 `[Visual] clip ... is ignored`。
 
-### 發現（2026-12-14，未修）
+### 已知問題
 
-1. Runtime 唔理場景嘅 `debugCamera.enabledOnPlay`，所以冇 game camera 嘅 `*_fly` 場景喺 runtime 全黑；只可以喺 editor 睇。今次係喺暫存副本加相機先驗到。
-2. ~~Point／spot light 喺物件 local space 計，放大咗嘅物件 `range` 同衰減唔啱。~~ 已修（2026-12-14）：`LightingCommon.hlsli` 改喺 world space 計距離、方向、cone 同法線。放大咗嘅場景燈光效果會變（而家先係啱）。未改：directional light 喺非等比放大嘅物件上，法線仍然喺 local space 計。
-3. ~~Debug runtime `scene_lod`：開 Mesh LOD 反而慢咗。~~ 已修（2026-12-14）：原因唔係 LOD 本身，係 `ModelAssetCache::GetModel` 每個物件每個 pass 都掃描模型清單同用 `std::locale` 轉小寫。draw 由 LOD 開 11.0／關 7.5 ms 變 6.1／4.8 ms；開 LOD 仍然慢約 1.3 ms（未再查）。Release 未量。
+1. Runtime 唔理場景嘅 `debugCamera.enabledOnPlay`，所以冇 game camera 嘅 `*_fly` 場景喺 runtime 全黑；只可以喺 editor 睇。
+2. Directional light 喺非等比放大嘅物件上，法線仍然喺 local space 計。
+3. Debug build 開 Mesh LOD 仍然比關慢約 1.3 ms（未查；Release 未量）。
 
 ## 已列入目前 backlog（尚未驗收完成）
 
@@ -84,6 +53,7 @@
   - Windows 要驗：五個 color scheme 下 icon／色條睇得清；Dock 到好窄（~150 px）都冇橫向捲軸；Undo：header 開關、toggle、axis chip reset、Reset 選單；Remove 後冇 crash；Add 彈出清單；Terrain 雕刻／塗層；UI element（canvas）properties：Layout／Sprite／Text／Button／Bar／Script 分區、Align icon、PNG atlas 先顯示 Cell／Per Row、路徑 Enter 先生效。
   - 未做：GameObject active 開關（`m_isActive` 未入 scene JSON，存唔到）。2026-11-20 UI canvas element properties（`editor_ui_panel.cpp`）都改用 `insp::`。
 - [ ] **Stencil shadow volume 模式**（source 已做；等 Windows editor／runtime 驗收）
+  - 2026-12-14：`scene_shadow_volume` editor 驗收通過；仲欠打包 `.cso`（見上面清單 B）。
   - `settings.render.shadowMode`：`"csm"`（預設，舊場景不變）／`"volume"`／`"none"`；`shadowVolumeStrength`（0.55，0–1）。`visual.shadowVolume: true` 先會投 volume；只限封閉 FBX mesh，唔封閉會喺 Console log 一次並跳過。
   - 做法：`shadow_volume_mesh.h`（純邏輯：position weld、closed／manifold 檢查、outward winding、caps＋每條邊一個零面積 quad）；`VertexShaderShadowVolume.hlsl` 將背光 corner 沿光方向推 4× far clip（有限長度，正交鏡頭都啱）；z-fail stencil（背面 +1、正面 −1）、depth clip off、`LESS_EQUAL`；最後 fullscreen multiply darken。GPU skin 同 CPU skin 都支援。光源：第一盞 `castShadows` 嘅 DirectionalLight。
   - 驗收場景：`testbed/rom/scene/scene_shadow_volume.json`（`python3 tools/gen_shadow_volume_assets.py` 生成）：起伏地形、企立圓環（陰影要見到窿）、兩條方尖柱、岩石、松樹；藍色箱冇 `shadowVolume`（只受影唔投影）。Play 時圓環（35°/s）同大岩石（−20°/s）用 `SampleSpinScript` 自轉（Debug editor／runtime 已編入），陰影每幀跟住變形。
@@ -129,11 +99,11 @@
   - Scene／prefab JSON 浮點經 `engine/scene/json_float.h` 最多存三位小數：去尾零、`-0` → `0`、NaN／Inf → `null`。
   - 選物件唔再標 dirty：Inspect 唔再 `EnsureVisualComponent` 自動加 Visual；gizmo 淨係 translate 唔再改寫 rotation／scale；dirty／undo 以三位小數比較。
   - 留意：fog density UI 用 `%.4f`、UV scroll `< 0.001` 可能失精。
-- [x] **Asset Browser 長檔名／Grid·List**（source 已做；等 Windows editor 驗收）
+- [x] **Asset Browser 長檔名／Grid·List**（Terry 2026-12-14 Windows 驗收）
   - Grid tile 名最多兩行，超出用 UTF-8 安全 `...`；hover tooltip 同底部 status 顯示全名 + `rom/` 路徑。
   - Toolbar 有 Grid/List 同 tile size；view mode／tile size 寫入 `project.json` → `editor` 同 `rom/editor/ui_prefs.json`。
   - Linux：`tests/asset_browser_text_test.cpp`（`g++ -std=c++17 -I.`）。Windows 要目視長檔名、list 拖放／右鍵 Skybox、設定重開後保留。
-- [x] **Editor ImGui theme（style preset × color scheme）**（source 已做；等 Windows editor 目視驗收）
+- [x] **Editor ImGui theme（style preset × color scheme）**（Terry 2026-12-14 Windows 驗收）
   - `engine/editor/editor_theme.h/.cpp`：獨立兩軸——style preset（Trellis 預設／Hollow Soft）同 color scheme（Ivy 預設／Ivy Dark／Classic Dark／Neutral Gray／Light）。Play／Stop／start screen 等改用 semantic colors。
   - Fonts：IBM Plex Sans JP（body＋CJK）同 IBM Plex Mono（Trellis labels），Font Awesome merge；`resources/font/`＋OFL；經 `content_path`（project `rom/font/` → `resources/font/`）。ImGui 1.92 dynamic atlas；UI zoom 用 `FontScaleMain` 重 rasterize。
   - Engine Settings 選 preset／scheme；寫入 `rom/editor/ui_prefs.json` 同 `project.json` → `editor`；非法值回退 Trellis＋Ivy。
@@ -165,7 +135,7 @@
   - GameObject → 3D Object → Terrain：256×256 m、置中、地面喺 0、高度 −20 至 80 m。冇檔案嘅地形而家平放喺高度 0（以前喺最低點）。
   - Windows 已驗：建立地形、四種筆刷手感（速度、平滑、falloff 圈）、Undo／Redo、Save Scene 寫出 `.r16`（路徑寫入場景）、重開場景地形保持、Play／Stop 保留未存嘅雕刻、雕緊時唔會揀走地形或者郁到 gizmo、Reset to Flat、大地圖（2049／4097）雕刻有冇卡。
   - 已知限制：筆刷每次只改一個地形；Undo 會喺 stroke 開始時複製成張地圖（4097² ≈ 33 MB，一筆一次）；複製／prefab 化嘅地形讀返檔案，唔帶未存嘅雕刻；未有「匯入 16-bit PNG」（`.r16` 照用路徑欄）。
-- [x] **步驟 5：塗材質**（source 已做；等 Windows editor／runtime 驗收）
+- [x] **步驟 5：塗材質**（Terry 2026-12-14 Windows 驗收）
   - JSON：`layers`（最多 4 個 `{texture, tileSize}`）＋`splatmap`（`.splat`：N×N RGBA8 權重，無 header，唔會 BC7）。舊場景嘅 `texture` 當第 1 層，唔加新 key。純邏輯 `engine/terrain/terrain_splat`（Linux 測試）。
   - Shader：`PixelShaderTerrain{,_PBR,_Toon}.hlsl` = 原本嘅 lit PS 加 `TERRAIN_SPLAT`（`LightingCommon.hlsli` 嘅 `SampleBaseColor` 改為按 splat 混 4 層），所以燈光／陰影／霧／IBL 照舊；其他 default shader 用 Standard 版。VS 而家輸出地形本地 XZ（米），每層自己 tile。
   - Editor：Inspector「Layers」（Add Layer／Remove Last Layer；第 1 層同步返舊 `texture`）；Sculpt 多咗 **Paint** 工具＋揀層；每筆一個 Undo；GPU 只上傳改過嘅長方形；Save Scene 寫 `rom/terrain/<場景>_<物件>_splat.splat`；自己寫嘅 `.splat` 唔觸發重載。
@@ -178,15 +148,16 @@
 
 目標：標題畫面用嘅龍門網布料模擬（mass-spring），波射入網時網會鼓起，球同網之間動量守恆。每步一個 PR，Windows 驗收後先做下一步。
 
-- [ ] **步驟 1：地基**（source 已做；純邏輯，冇 Windows 改動要驗）：`engine/cloth/cloth_sim.{h,cpp}`——粒子＋三種彈簧（structural／shear／bend，Hooke＋沿彈簧阻尼）、Verlet 固定 substep（預設 12）、穩定性上限（彈簧太硬自動 clamp）、Provot 拉長上限、風阻、地面、球 vs 三角形碰撞（按質量比例分位移 → 球＋網動量守恆，同拉長上限一齊迭代）、placement（位置＋yaw＋scale）、reset、normal、bounds。`engine/cloth/cloth_goal_net.{h,cpp}`——參數生成龍門網（頂＋後一張、兩邊側網共用邊粒子、固定橫樑／柱／地面／後橫樑、按面積分質量、每塊網自己嘅 UV）。網紋理（引擎預設，步驟 2 搬去 `resources/texture/cloth/goal_net.png`，content 用 `rom/texture/cloth/goal_net.png` 讀到）由 `tools/gen_goal_net_texture.py` 生成（`--check` 已入 `run_linux_checks.sh`）。已加入兩個 `.vcxproj`（未有人用；MSVC 編譯等下次 Windows build 順便確認）。Linux：`tests/cloth_sim_test.cpp`（亦用 ASan／UBSan 跑過；30 球 15／32 m/s 射角位／低／高都留喺網入面）。
+- [x] **步驟 1：地基**（source 已做；純邏輯，冇 Windows 改動要驗）：`engine/cloth/cloth_sim.{h,cpp}`——粒子＋三種彈簧（structural／shear／bend，Hooke＋沿彈簧阻尼）、Verlet 固定 substep（預設 12）、穩定性上限（彈簧太硬自動 clamp）、Provot 拉長上限、風阻、地面、球 vs 三角形碰撞（按質量比例分位移 → 球＋網動量守恆，同拉長上限一齊迭代）、placement（位置＋yaw＋scale）、reset、normal、bounds。`engine/cloth/cloth_goal_net.{h,cpp}`——參數生成龍門網（頂＋後一張、兩邊側網共用邊粒子、固定橫樑／柱／地面／後橫樑、按面積分質量、每塊網自己嘅 UV）。網紋理（引擎預設，步驟 2 搬去 `resources/texture/cloth/goal_net.png`，content 用 `rom/texture/cloth/goal_net.png` 讀到）由 `tools/gen_goal_net_texture.py` 生成（`--check` 已入 `run_linux_checks.sh`）。已加入兩個 `.vcxproj`（未有人用；MSVC 編譯等下次 Windows build 順便確認）。Linux：`tests/cloth_sim_test.cpp`（亦用 ASan／UBSan 跑過；30 球 15／32 m/s 射角位／低／高都留喺網入面）。
   - 已知：預設網約 2,500 粒子、14,000 彈簧，Linux `-O2` 每 frame 約 2 ms（單核）；substep 少過 12 快波會穿網。波入網後會以約 5 m/s 彈返出嚟（冇重力測試），步驟 3 再調。
-- [x] **步驟 2：睇到個網**（source 已做，等 Windows 驗收）：`Cloth` component（JSON、inspector、undo、Add Component）＋ `cloth_renderer`（dynamic VB 每 frame 上傳、雙面、`PixelShaderCloth` alpha clip、CSM 投影用 `PixelShaderClothShadow`）＋ testbed `scene_cloth_goal_demo.json`。純邏輯 `cloth_settings`（JSON／clamp）同 `cloth_instance`（Edit 靜止跟物件、Play 由靜止開始模擬、Stop 還原、改網重建）有 Linux test；renderer／component／inspector 只做咗 mingw syntax check。
+- [x] **步驟 2：睇到個網**（Terry 2026-12-14 Windows 驗收）：`Cloth` component（JSON、inspector、undo、Add Component）＋ `cloth_renderer`（dynamic VB 每 frame 上傳、雙面、`PixelShaderCloth` alpha clip、CSM 投影用 `PixelShaderClothShadow`）＋ testbed `scene_cloth_goal_demo.json`。純邏輯 `cloth_settings`（JSON／clamp）同 `cloth_instance`（Edit 靜止跟物件、Play 由靜止開始模擬、Stop 還原、改網重建）有 Linux test；renderer／component／inspector 只做咗 mingw syntax check。
   - 待 Windows 確認：網睇到、兩面都有光、洞透明、影有洞；Play 時下垂同隨風擺、Stop 還原；inspector 改 Cell 即時重建、Undo 正常；龍門框 primitive Cylinder 尺寸（假設直徑 1、高 1、中心喺原點）啱唔啱；每 frame 模擬時間。
   - 已知：只有 Standard 光照（PBR／Toon 場景都用 Standard）。
-- [x] **步驟 3：同個波互動**（source 已做，等 Windows 驗收）：`collideBalls`／`ballTag`；`ClothSystem_Update` 喺 physics 之後收集 active、非 trigger `SphereCollider`＋dynamic `Rigidbody` component 嘅物件，用 `cloth_ball`（純邏輯）由 `center - velocity·dt` sweep 到 `center`，有接觸先寫返位置同速度。修咗一個能量 bug：個波夾喺地面同網底 pin 住嗰行之間，contact 嘅位置修正會變成速度（試過射出 24 m/s）；而家 contact 唔可以令個波快過佢入嚟嘅速度（＋1 m/s）。彈返：18／30 m/s 射低波最多約 22%（6.5 m/s），平均約 3 m/s。試過 internal damping、阻尼、硬度、空氣阻力，對彈返幾乎冇影響，冇加。Testbed `scene_cloth_goal_demo.json` 開咗 3D physics，`SampleShootBallScript`（Debug 編入）每 3 秒射一球。Linux：`tests/cloth_ball_test.cpp`。
+- [x] **步驟 3：同個波互動**（Terry 2026-12-14 Windows 驗收）：`collideBalls`／`ballTag`；`ClothSystem_Update` 喺 physics 之後收集 active、非 trigger `SphereCollider`＋dynamic `Rigidbody` component 嘅物件，用 `cloth_ball`（純邏輯）由 `center - velocity·dt` sweep 到 `center`，有接觸先寫返位置同速度。修咗一個能量 bug：個波夾喺地面同網底 pin 住嗰行之間，contact 嘅位置修正會變成速度（試過射出 24 m/s）；而家 contact 唔可以令個波快過佢入嚟嘅速度（＋1 m/s）。彈返：18／30 m/s 射低波最多約 22%（6.5 m/s），平均約 3 m/s。試過 internal damping、阻尼、硬度、空氣阻力，對彈返幾乎冇影響，冇加。Testbed `scene_cloth_goal_demo.json` 開咗 3D physics，`SampleShootBallScript`（Debug 編入）每 3 秒射一球。Linux：`tests/cloth_ball_test.cpp`。
   - 待 Windows 確認：波入網網會唔會鼓起、接住、跌落網底；波有冇穿網；柱有冇擋波；每 frame 時間（波喺網附近先多咗 sweep）。
   - 效能（owner 報 Debug build：撞網前 30 fps、撞網時 18 fps）：Linux `-O0`＋assertions 重現到（30／37 ms 每 frame），原因係 Debug `/Od` 跑模擬。修正：`engine/cloth/` 五個純邏輯 `.cpp` 喺 Debug 都用 `/O2`（per-file：`/Zi`、冇 `/RTC1`、冇 `/JMC`、唔用 PCH）；hot loop 用 raw pointer；每 frame 唔再 allocate（scratch 留喺 `Cloth`）；波嘅候選三角形每 Step 篩一次（之前每 substep 掃晒 4,700 個）。Linux 量度：cloth 檔 `-O2`＋assertions 約 1.5 ms／frame（撞網同唔撞網一樣），`-O2` 由 2.3 降到 1.5 ms。待 Windows Debug 確認返到 60 fps。
 - [ ] **步驟 4：Script API**（source 已做，等 Windows 驗收）：`int ScriptApi_ClothReset(GameObject* object = nullptr)`（ScriptRuntimeApi v54；v53 export 照留）——物件同佢嘅子物件上面 enabled 嘅 `Cloth`（`nullptr` = 成個場景）返去靜止，Play 中會由靜止繼續模擬；回傳 reset 咗幾多張網；舊 host 回傳 0。Reset 亦會清走網記住嘅接觸（之前冇清，個波貼住網時 reset 會用舊法線推個波）。`SampleShootBallScript` 加咗 `resetNet`（預設 1：每次射之前 reset 網；開咗就唔係 parallel-safe）。Linux：`tests/cloth_instance_test.cpp` 驗證 reset 之後再射同第一球一模一樣；host 只做咗 mingw syntax check。
+  - 2026-12-14：示範場景每射前 reset 通過；仲欠 `resetNet: 0` 同舊 `GameScripts.dll`（見上面清單 B、C）。
   - 待 Windows 確認：示範場景每次射之前網即刻返到靜止；`resetNet` 改 0 網會繼續郁；舊 `GameScripts.dll`（v53）照舊載入。
 - 步驟 5／6（標題畫面 loop、足球動作場景）：2026-12-07 連素材搬去獨立 game repo，唔再係引擎待辦。留喺引擎嘅部分係 `visual.rootMotion: "inPlace"` 同 ScriptRuntimeApi v57（`ScriptApi_Visual_SetRootMotion`／`GetClipRootDelta`，Linux：`tests/root_motion_test.cpp`），Windows 驗收見上面清單。
 
@@ -213,7 +184,7 @@
 
 ## 渲染效能：Culling
 
-現況：3D main camera frustum culling（PR #25 `ba52894`）同 CSM per-cascade caster culling（PR #27 合併 `6db6040`）已入 master；後者 Windows Release A/B 已驗收。2D ortho sprite view-rect culling（PR #28 合併 `6adb343`）Windows Release runtime 已驗收。distance culling（`visual.cullDistance`）同 mesh LOD v1 已有 source（等 Windows 驗收）；仍然冇 occlusion culling；billboard／particle／effect 未做（見下面「Culling／LOD 缺口盤點」）。Physics AABB 仍然唔共用。`D3D11_QUERY` 仍然只見 timestamp／pipeline stats。
+現況：3D main camera frustum culling（PR #25 `ba52894`）同 CSM per-cascade caster culling（PR #27 合併 `6db6040`）已入 master；後者 Windows Release A/B 已驗收。2D ortho sprite view-rect culling（PR #28 合併 `6adb343`）Windows Release runtime 已驗收。distance culling（`visual.cullDistance`）、mesh LOD v1、billboard／particle／effect culling 已做（見下面）；仍然冇 occlusion culling。Physics AABB 仍然唔共用。`D3D11_QUERY` 仍然只見 timestamp／pipeline stats。
 
 參考：Unity 模型——自動 frustum culling、手動 baked occlusion、Unity 6 GPU occlusion、`CullingGroup` API。
 
@@ -235,7 +206,7 @@
   - Linux：`./tools/run_sprite_cull_check.sh`。
   - 驗收：Windows Debug＋Release 已 build；Release ON vs OFF capture 像素 diff 0；115-sprite 場景 overlay `2CULL c:115 x:84 d:31`，sprite draws 115→31，GPU 0.97→0.17 ms。Terry 批准合併。
   - 剩餘：tilemap／billboard／particle 之後另做。
-- [ ] **Distance cull 同 mesh LOD**（source 已做 v1；等 Windows 驗收）
+- [x] **Distance cull 同 mesh LOD**（v1；Terry 2026-12-14 Windows 驗收；Release、LOD mesh hot reload 未另驗）
   - `visual.lods`（`{model, maxDistance}` 陣列，level 0 係 `model`，`maxDistance` 係切換去該級嘅 camera 距離）同 `visual.cullDistance`。距離用 camera → 基礎 mesh world AABB 中心，5% hysteresis；`render.lodEnabled`（預設 true）、`render.lodBias`（預設 1，0.1–10）。選擇數學喺 `engine/rendering/culling/lod_select_math.h`，狀態同計數器喺 `lod_state.{h,cpp}`，接入點係 `GameObject::DrawVisual`。
   - Shadow pass 跟主 camera 揀嘅 level（`Lod_BeginFrame` 喺 shadow cascade 之前）。`animate: true` 嘅 Visual 只用 level 0（`cullDistance` 仍生效）；`proxy_model` edit view 唔行 LOD；LOD mesh 缺失退回 level 0。Preload 會載入 LOD mesh。
   - Counters：Rendering Settings、collision-viz、FPS `LOD`、bridge `perf.lod`；bridge `set_setting` 加 `lodEnabled`。Inspector Visual 區有 LOD 清單同 Cull Distance。
@@ -346,7 +317,7 @@
 - [x] **Prefab drag-drop Undo**：hierarchy 同 root drop zone 接受 `ASSET_PREFAB` 後呼叫 `EditorUndo_PushCreate`（`engine/core/engine_gui.cpp`）；`CreateObjectCommand::Undo` 會刪走個節點（`engine/editor/editor_undo.cpp`）。
 - [x] **deploy.bat executable 命名**：bat 仍複製 `IvyEngineRuntime.exe`（`external_content_template/deploy/deploy.bat`）。Editor package 用 `SanitizeGameExeStem` 寫成 `<GameName>.exe`（`engine/editor/playable_package_builder.cpp`）。兩邊嘅分別已寫喺 `docs/ENGINE_USER_GUIDE.md` §17／§21。若要 bat 都輸出遊戲名，先另開窄項。
 - [x] **Asset cache LRU／refcount**：`ModelAssetCache` 係 process-lifetime `std::map`（`engine/ecs/model_asset_cache.h`），同 README 寫法一致。冇 LRU、冇 refcount，亦冇「曾經做完再拆走」嘅 commit。有記憶體數字先重開。
-- [x] **Mesh collider recursion crash**：`915dce7` 停止 Box／mesh／cylinder 互相呼叫直到 stack overflow。當時改為無碰撞並 log。接觸已喺 source 實作，Windows runtime 未驗收，見上面「Cylinder pair collision」。唔好再當未還原嘅舊故障。
+- [x] **Mesh collider recursion crash**：`915dce7` 停止 Box／mesh／cylinder 互相呼叫直到 stack overflow。當時改為無碰撞並 log。接觸其後已實作並驗收，見上面「Cylinder pair collision」。唔好再當未還原嘅舊故障。
 
 PBR 球場已由引擎待辦移除：倉庫只有 PBR shader 同 `testbed/rom/scene/scene_pbr_showcase.json` 材質展示，冇球場內容；`FrisbeeArena` 屬已完成遊戲。
 
@@ -356,7 +327,7 @@ PBR 球場已由引擎待辦移除：倉庫只有 PBR shader 同 `testbed/rom/sc
   - `libraries/imguizmo/ImGuizmo.cpp` 三個 `AddPolyline` 已改返 ImGui 1.92.5 簽名 `(flags, thickness)`。Linux：`python3 tools/check_imguizmo_addpolyline_order.py`。MSVC 仍保留 PR #7 對 `ImGuizmo.cpp` 嘅 C4244 suppression。
 - [x] **PR #5 資產清理**：被刪嘅 `.ua/`、`rom/effects/`、`rom/skybox/001/`、`rom/model/character/YBot_white.fbx`、`rom/model/object/{tree,Wall,Cone_Yellow}.fbx`、`external_template/`、已刪 sample script，scene／prefab JSON 冇殘留引用。玩家模型其後喺 `testbed/rom/model/player/Y Bot_white.fbx`。`rom/effects/` 只剩 hot-reload 路徑前綴。當時 `samples/scenes` 的 2D 場景引用 `rom/texture/sprite_demo/`，呢批 PNG 唔喺 repo、亦唔係 PR #5 刪走。之後 testbed 用細 placeholder PNG 補咗四張圖（`adventurer_walk`、`test_sheet`、`hp_fill`、`hp_frame`），場景已移去 `testbed/rom/scene/`。
 - [x] **In-repo testbed**：`testbed/` 係 Debug editor 喺冇最近專案可開時會打開嘅 content project。`samples/scenes` 已移入 `testbed/rom/scene/`。引擎預設其後搬去 repo 根 `resources/`，用 `rom/<rest>` → `resources/<rest>` fallback，唔再做 NTFS junction。Testbed 專用模型同 sprite placeholder 喺 `testbed/rom/`。Linux：`tools/content_path_check.cpp`、`python3 tools/check_testbed_assets.py`、`python3 tools/check_engine_resource_paths.py`。Windows editor 實測未在呢次做。
-- [ ] **PR #7 視覺 regression**：Terry 確認合併前 Windows build 已成功。仍然開住嘅只係畫面：lighting、CSM、post-process、gizmo。Linux 不能代替呢次目視；ImGuizmo 線條見上一項。
+- [x] **PR #7 視覺 regression**：Terry 確認合併前 Windows build 已成功。畫面（lighting、CSM、post-process、gizmo）Terry 2026-12-14 Windows 驗收。
 
 > 勾選係 source review 或 Terry 對 build 嘅確認。畫面同玩法驗收仍然分開。
 
@@ -371,12 +342,11 @@ PBR 球場已由引擎待辦移除：倉庫只有 PBR shader 同 `testbed/rom/sc
 
 2026-12-14 更新。
 
-1. **清 Windows 驗收清單**（見最上面）。積壓太多未驗收代碼，之後出事好難追。
-2. 揀一個大方向：
-   - 打包／載入：mesh cook（runtime 唔再讀 FBX）→ 非同步載入場景。
-   - 玩法：AI 套件（Waypoint → Perception → BT／Blackboard → EQS）。
+1. **mesh cook**（runtime 唔再讀 FBX）→ 非同步載入場景。
+2. 玩法：AI 套件（Waypoint → Perception → BT／Blackboard → EQS）。
 3. 地形碰撞手感（先喺 Windows 記低具體現象）。
 4. 有需要先做：音效串流／OGG、CSM 低優先項、World-space UI（驗收範圍待設計）。
+5. 有空先清最上面剩低嘅驗收小項。
 
 暫緩：NavMesh、occlusion culling、LOD 進階項、box friction torque。
 
