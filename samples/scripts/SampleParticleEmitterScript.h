@@ -6,9 +6,10 @@
 #include "engine/scripting/script_fields.h"
 
 #include <cstdint>
+#include <string>
 
 // Teaching / verification script: owns one particle emitter at the object's world
-// position (untextured soft quads drifting outward). Used by the testbed
+// position (particles drifting outward). Used by the testbed
 // particle-culling scene; shows how a script drives ScriptApi_Particle*.
 class SampleParticleEmitterScript : public Script {
 public:
@@ -21,7 +22,8 @@ public:
     X(float, colorR, 1.0f) \
     X(float, colorG, 0.6f) \
     X(float, colorB, 0.2f) \
-    X(int, maxParticles, 128)
+    X(int, maxParticles, 128) \
+    X(std::string, texture, "") /* sprite of each particle; "" = plain quad */
 
     SAMPLE_PARTICLE_FIELDS(SCRIPT_DECLARE_FIELD)
     SCRIPT_SERIALIZE_METHODS(SAMPLE_PARTICLE_FIELDS)

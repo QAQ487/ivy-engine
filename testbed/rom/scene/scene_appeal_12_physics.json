@@ -1,0 +1,893 @@
+{
+  "version": 4,
+  "settings": {
+    "renderPath": "3d",
+    "physicsMode": "3d",
+    "render": {
+      "clearColor": [
+        0.55,
+        0.68,
+        0.86,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "skyboxEnabled": false,
+      "fogEnabled": false,
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 60.0,
+      "shadowAmbientStrength": 0.35
+    },
+    "camera": {
+      "mode": "scene",
+      "node": "Camera"
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Sun",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 45,
+          "rotY": -35,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": true,
+          "color": [
+            1.0,
+            0.95,
+            0.86
+          ],
+          "intensity": 1.15,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 32.0
+        }
+      }
+    },
+    {
+      "name": "Sky Fill",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 60,
+          "rotY": 160,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": false,
+          "color": [
+            0.5,
+            0.62,
+            1.0
+          ],
+          "intensity": 0.3,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 16.0
+        }
+      }
+    },
+    {
+      "name": "Camera",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 4.4,
+          "posZ": -13.0,
+          "rotX": 7,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Camera": {
+          "enabled": true,
+          "fov": 50.0,
+          "nearClip": 0.1,
+          "farClip": 300.0
+        }
+      }
+    },
+    {
+      "name": "Floor",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -0.25,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 40,
+          "scaleY": 0.5,
+          "scaleZ": 40
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.4,
+            0.43,
+            0.47
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Ramp Top",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.6,
+          "posY": 4.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": -22,
+          "scaleX": 6.0,
+          "scaleY": 0.3,
+          "scaleZ": 3.0
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.55,
+            0.58,
+            0.66
+          ],
+          "metallic": 0.0,
+          "roughness": 0.7
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Ramp Low",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.6,
+          "posY": 2.4,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 22,
+          "scaleX": 6.0,
+          "scaleY": 0.3,
+          "scaleZ": 3.0
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.55,
+            0.58,
+            0.66
+          ],
+          "metallic": 0.0,
+          "roughness": 0.7
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Sphere 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.4,
+          "posY": 6.4,
+          "posZ": -0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Sphere.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.25,
+            0.2
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 0.0
+          }
+        },
+        "SphereCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Cube 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.9,
+          "posY": 6.4,
+          "posZ": 0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 25,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1.0,
+            0.75,
+            0.1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 1.1
+          }
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Capsule 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.4,
+          "posY": 6.4,
+          "posZ": -0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 50,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Capsule.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.2,
+            0.55,
+            0.95
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 2.2
+          }
+        },
+        "CapsuleCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Cylinder 4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.4,
+          "posY": 6.4,
+          "posZ": 0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.2,
+            0.8,
+            0.45
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 3.3000000000000003
+          }
+        },
+        "CylinderCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Sphere 5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.9,
+          "posY": 6.4,
+          "posZ": -0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 25,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Sphere.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.25,
+            0.2
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 4.4
+          }
+        },
+        "SphereCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Cube 6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.4,
+          "posY": 6.4,
+          "posZ": 0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 50,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1.0,
+            0.75,
+            0.1
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 5.5
+          }
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Capsule 7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.4,
+          "posY": 6.4,
+          "posZ": -0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Capsule.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.2,
+            0.55,
+            0.95
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 6.6000000000000005
+          }
+        },
+        "CapsuleCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Drop Cylinder 8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.9,
+          "posY": 6.4,
+          "posZ": 0.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 25,
+          "scaleX": 0.7,
+          "scaleY": 0.7,
+          "scaleZ": 0.7
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.2,
+            0.8,
+            0.45
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.2,
+          "friction": 0.1
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 9.0,
+            "delay": 7.700000000000001
+          }
+        },
+        "CylinderCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Trigger Zone",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.2,
+          "posY": 0.07,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 3.6,
+          "scaleY": 0.1,
+          "scaleZ": 3.0
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.2,
+            0.35,
+            0.5
+          ],
+          "metallic": 0.0,
+          "roughness": 0.9
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": true
+        },
+        "Script": {
+          "scriptClass": "SampleTriggerLogScript",
+          "properties": {
+            "enableRaycastSmokeTest": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "12  3D PHYSICS",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "T",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": 430
+        },
+        "text": "TRIGGER ZONE CHANGES COLOUR",
+        "fontSize": 1.5,
+        "characterSpacing": 25.5,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
+}

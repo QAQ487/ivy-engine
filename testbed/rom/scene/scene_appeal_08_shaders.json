@@ -1,0 +1,880 @@
+{
+  "version": 4,
+  "settings": {
+    "renderPath": "3d",
+    "physicsMode": "none",
+    "render": {
+      "clearColor": [
+        0.14,
+        0.16,
+        0.24,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "skyboxEnabled": false,
+      "fogEnabled": false,
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 60.0,
+      "shadowAmbientStrength": 0.35
+    },
+    "camera": {
+      "mode": "scene",
+      "node": "Camera"
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Sun",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 38,
+          "rotY": -30,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": true,
+          "color": [
+            1.0,
+            0.95,
+            0.86
+          ],
+          "intensity": 1.15,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 32.0
+        }
+      }
+    },
+    {
+      "name": "Sky Fill",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 60,
+          "rotY": 160,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": false,
+          "color": [
+            0.5,
+            0.62,
+            1.0
+          ],
+          "intensity": 0.3,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 16.0
+        }
+      }
+    },
+    {
+      "name": "Camera",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 2.5,
+          "posZ": -9,
+          "rotX": 7,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Camera": {
+          "enabled": true,
+          "fov": 50.0,
+          "nearClip": 0.1,
+          "farClip": 300.0
+        }
+      }
+    },
+    {
+      "name": "Floor",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -0.25,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 40,
+          "scaleY": 0.5,
+          "scaleZ": 40
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.42,
+            0.43,
+            0.48
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Bot STANDARD",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.5,
+          "posY": 0,
+          "posZ": -0.4,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.013,
+          "scaleY": 0.013,
+          "scaleZ": 0.013
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "rootMotion": "inPlace",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.87,
+            0.95
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0
+        }
+      }
+    },
+    {
+      "name": "Donut STANDARD",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.5,
+          "posY": 3.0,
+          "posZ": 0.6,
+          "rotX": 65,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.6,
+          "scaleY": 1.6,
+          "scaleZ": 1.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.45,
+            0.25
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 40.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Bot HEMISPHERE",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.3,
+          "posY": 0,
+          "posZ": -0.4,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.013,
+          "scaleY": 0.013,
+          "scaleZ": 0.013
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "hemisphere",
+          "animate": true,
+          "active_clip": "idle",
+          "rootMotion": "inPlace",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.87,
+            0.95
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0
+        }
+      }
+    },
+    {
+      "name": "Donut HEMISPHERE",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.3,
+          "posY": 3.0,
+          "posZ": 0.6,
+          "rotX": 65,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.6,
+          "scaleY": 1.6,
+          "scaleZ": 1.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "hemisphere"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.45,
+            0.25
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 40.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Bot RIM",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.1,
+          "posY": 0,
+          "posZ": -0.4,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.013,
+          "scaleY": 0.013,
+          "scaleZ": 0.013
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "rim",
+          "animate": true,
+          "active_clip": "idle",
+          "rootMotion": "inPlace",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.87,
+            0.95
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0
+        }
+      }
+    },
+    {
+      "name": "Donut RIM",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.1,
+          "posY": 3.0,
+          "posZ": 0.6,
+          "rotX": 65,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.6,
+          "scaleY": 1.6,
+          "scaleZ": 1.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "rim"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.45,
+            0.25
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 40.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Bot SURFACE FX",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.1,
+          "posY": 0,
+          "posZ": -0.4,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.013,
+          "scaleY": 0.013,
+          "scaleZ": 0.013
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "surface_fx",
+          "animate": true,
+          "active_clip": "idle",
+          "rootMotion": "inPlace",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.87,
+            0.95
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0
+        }
+      }
+    },
+    {
+      "name": "Donut SURFACE FX",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.1,
+          "posY": 3.0,
+          "posZ": 0.6,
+          "rotX": 65,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.6,
+          "scaleY": 1.6,
+          "scaleZ": 1.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "surface_fx"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.45,
+            0.25
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 40.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Bot TOON",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.3,
+          "posY": 0,
+          "posZ": -0.4,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.013,
+          "scaleY": 0.013,
+          "scaleZ": 0.013
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "toon",
+          "animate": true,
+          "active_clip": "idle",
+          "rootMotion": "inPlace",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.87,
+            0.95
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0,
+          "outlineWidth": 0.004,
+          "outlineColor": [
+            0,
+            0,
+            0
+          ],
+          "shadeSteps": 3,
+          "rimStrength": 0.6
+        }
+      }
+    },
+    {
+      "name": "Donut TOON",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.3,
+          "posY": 3.0,
+          "posZ": 0.6,
+          "rotX": 65,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.6,
+          "scaleY": 1.6,
+          "scaleZ": 1.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "toon"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.45,
+            0.25
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0,
+          "outlineWidth": 0.004,
+          "outlineColor": [
+            0,
+            0,
+            0
+          ],
+          "shadeSteps": 3,
+          "rimStrength": 0.6
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 40.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Bot PBR",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.5,
+          "posY": 0,
+          "posZ": -0.4,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.013,
+          "scaleY": 0.013,
+          "scaleZ": 0.013
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "pbr",
+          "animate": true,
+          "active_clip": "idle",
+          "rootMotion": "inPlace",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx"
+          }
+        },
+        "Material": {
+          "color": [
+            0.85,
+            0.87,
+            0.95
+          ],
+          "roughness": 0.4,
+          "metallic": 0.0
+        }
+      }
+    },
+    {
+      "name": "Donut PBR",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.5,
+          "posY": 3.0,
+          "posZ": 0.6,
+          "rotX": 65,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.6,
+          "scaleY": 1.6,
+          "scaleZ": 1.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "pbr"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.45,
+            0.25
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 40.0
+          }
+        }
+      }
+    }
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "8  SHADERS  (PER OBJECT)",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L0",
+        "anchor": "CENTER",
+        "position": {
+          "x": -708,
+          "y": 390
+        },
+        "text": "STANDARD",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L1",
+        "anchor": "CENTER",
+        "position": {
+          "x": -425,
+          "y": 390
+        },
+        "text": "HEMISPHERE",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L2",
+        "anchor": "CENTER",
+        "position": {
+          "x": -142,
+          "y": 390
+        },
+        "text": "RIM",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L3",
+        "anchor": "CENTER",
+        "position": {
+          "x": 142,
+          "y": 390
+        },
+        "text": "SURFACE FX",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L4",
+        "anchor": "CENTER",
+        "position": {
+          "x": 425,
+          "y": 390
+        },
+        "text": "TOON",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L5",
+        "anchor": "CENTER",
+        "position": {
+          "x": 708,
+          "y": 390
+        },
+        "text": "PBR",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
+}
