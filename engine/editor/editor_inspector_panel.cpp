@@ -1288,17 +1288,32 @@ void DrawCloth(GameObject* n, ClothComponent* cc, bool& dirty) {
             insp::ReadOnlyRow(ICON_FA_TABLE_CELLS, "Net", "Particles / springs", info);
         }
 
-        insp::SubHeading(ICON_FA_RULER_COMBINED, "Goal Net", "Position, rotation Y and scale X place it", false);
+        {
+            insp::PropRow r(ICON_FA_SHAPES, "Preset", "Goal net, or a horizontal sheet");
+            int preset = cs.net.sheet ? 1 : 0;
+            if (ImGui::Combo("##v", &preset, "Goal Net\0Sheet\0")) {
+                cs.preset = preset == 1 ? cloth::kPresetSheet : cloth::kPresetGoalNet;
+                cs.net.sheet = preset == 1;
+                dirty = true;
+            }
+        }
+        insp::SubHeading(ICON_FA_RULER_COMBINED, "Shape", "Position, rotation Y and scale X place it", false);
         {
             float size[2] = { cs.net.width, cs.net.height };
-            if (insp::DragVecN(ICON_FA_EXPAND, "Size", "Mouth width / height (m)", size, 2, 0.05f,
+            if (insp::DragVecN(ICON_FA_EXPAND, "Size", "Width (X) / height above the object (m)", size, 2, 0.05f,
                     0.3f, 30.0f, 7.32f, 0.0f, "%.2f", "WH")) {
                 cs.net.width = size[0];
                 cs.net.height = size[1];
                 dirty = true;
             }
         }
-        {
+        if (cs.net.sheet) {
+            { insp::PropRow r(ICON_FA_ARROWS_LEFT_RIGHT, "Depth", "Sheet size along Z (m)");
+              Mark(ImGui::DragFloat("##v", &cs.net.depth, 0.05f, 0.3f, 30.0f, "%.2f"), dirty); }
+            { insp::PropRow r(ICON_FA_THUMBTACK, "Pin edges", "Off = held by the four corners only");
+              Mark(ImGui::Checkbox("##v", &cs.net.pinEdges), dirty); }
+        }
+        else {
             float depth[2] = { cs.net.depthTop, cs.net.depthBottom };
             if (insp::DragVecN(ICON_FA_ARROWS_LEFT_RIGHT, "Depth", "Depth at the top / ground (m)", depth, 2,
                     0.05f, 0.0f, 10.0f, 1.0f, 0.0f, "%.2f", "TB")) {

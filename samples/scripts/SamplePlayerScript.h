@@ -22,7 +22,8 @@ public:
     X(std::string, idleClip, "idle") \
     X(std::string, runClip, "run") \
     X(std::string, jumpClip, "jump") \
-    X(float, blendSeconds, 0.2f) /* clip crossfade; 0 = hard cut */
+    X(float, blendSeconds, 0.2f) /* clip crossfade; 0 = hard cut */ \
+    X(float, cameraLookHeight, 0.0f) /* follow camera aim height; 0 = camera default */
 
     SAMPLE_PLAYER_FIELDS(SCRIPT_DECLARE_FIELD)
     SCRIPT_SERIALIZE_METHODS(SAMPLE_PLAYER_FIELDS)

@@ -474,7 +474,29 @@ static void TestGoalNetCatchesShotsEverywhere() {
     Expect(tunnels == 0, "30 shots (15 and 32 m/s; corners, low, high) all stay in the net");
 }
 
+static void TestSheet() {
+    GoalNetDesc d;
+    d.sheet = true;
+    d.width = 2.0f;
+    d.depth = 1.0f;
+    d.height = 3.0f;
+    d.cellSize = 0.5f;
+    Cloth c;
+    Expect(BuildGoalNet(d, c), "sheet builds");
+    int pinned = 0;
+    for (float inv : c.invMass)
+        if (inv == 0.0f) ++pinned;
+    Expect(c.rest.size() == 5u * 3u && pinned == 4, "sheet is a grid held at its corners");
+    d.pinEdges = true;
+    Expect(BuildGoalNet(d, c), "edge-pinned sheet builds");
+    pinned = 0;
+    for (float inv : c.invMass)
+        if (inv == 0.0f) ++pinned;
+    Expect(pinned == 12, "sheet held along its edge");
+}
+
 int main() {
+    TestSheet();
     TestSanitize();
     TestFinalizeRejectsBadData();
     TestPinnedStayAndHangSettles();

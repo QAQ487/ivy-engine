@@ -1,51 +1,53 @@
 {
   "version": 4,
   "settings": {
+    "renderPath": "3d",
+    "physicsMode": "none",
     "render": {
       "clearColor": [
-        0.69,
-        0.77,
-        0.87,
+        0.55,
+        0.68,
+        0.86,
         1.0
       ],
       "defaultShader": "standard",
+      "skyboxEnabled": false,
       "fogEnabled": false,
-      "shadowQuality": "medium",
-      "skyboxCubemap": "rom/skybox/MySkybox.dds",
-      "skyboxEnabled": true,
-      "lodEnabled": true,
-      "animCullingEnabled": true,
-      "lodDebugLabels": true
-    },
-    "debugCamera": {
-      "mode": "fly",
-      "enabledOnPlay": true,
-      "yawDeg": 0.0,
-      "pitchDeg": -5.0,
-      "position": {
-        "x": 0.0,
-        "y": 2.5,
-        "z": 0.0
-      }
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 45.0,
+      "shadowAmbientStrength": 0.35,
+      "animCullingEnabled": true
     },
     "camera": {
       "mode": "scene",
       "node": "Camera"
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
     }
   },
   "nodes": [
     {
-      "name": "Directional Light",
+      "name": "Sun",
       "tag": 0,
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 0.0,
-          "posY": 10.0,
-          "posZ": 0.0,
-          "rotX": 50.0,
-          "rotY": -35.0,
-          "rotZ": 0.0,
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 45,
+          "rotY": -35,
+          "rotZ": 0,
           "scaleX": 1.0,
           "scaleY": 1.0,
           "scaleZ": 1.0
@@ -55,555 +57,50 @@
           "castShadows": true,
           "color": [
             1.0,
-            0.97,
-            0.92
+            0.95,
+            0.86
           ],
-          "intensity": 1.1,
+          "intensity": 1.15,
           "specColor": [
-            1.0,
-            1.0,
-            1.0
+            1,
+            1,
+            1
           ],
           "specPower": 32.0
         }
       }
     },
     {
-      "name": "Ground",
-      "tag": 2,
+      "name": "Sky Fill",
+      "tag": 0,
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 0.0,
-          "posY": -0.5,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 0.0,
-          "rotZ": 0.0,
-          "scaleX": 400.0,
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 60,
+          "rotY": 160,
+          "rotZ": 0,
+          "scaleX": 1.0,
           "scaleY": 1.0,
-          "scaleZ": 400.0
+          "scaleZ": 1.0
         },
-        "visual": {
-          "model": "rom/model/object/Box_Green.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Front 1",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -8.0,
-          "posY": 0.0,
-          "posZ": 8.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Front 2",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -4.0,
-          "posY": 0.0,
-          "posZ": 8.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Front 3",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 0.0,
-          "posY": 0.0,
-          "posZ": 8.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Front 4",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 4.0,
-          "posY": 0.0,
-          "posZ": 8.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Front 5",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 8.0,
-          "posY": 0.0,
-          "posZ": 8.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Back 1",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -8.0,
-          "posY": 0.0,
-          "posZ": -45.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Back 2",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -4.0,
-          "posY": 0.0,
-          "posZ": -45.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Back 3",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 0.0,
-          "posY": 0.0,
-          "posZ": -45.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Back 4",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 4.0,
-          "posY": 0.0,
-          "posZ": -45.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Back 5",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 8.0,
-          "posY": 0.0,
-          "posZ": -45.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Side 1",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -60.0,
-          "posY": 0.0,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Side 2",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -50.0,
-          "posY": 0.0,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Side 3",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 50.0,
-          "posY": 0.0,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Side 4",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 60.0,
-          "posY": 0.0,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
-        }
-      }
-    },
-    {
-      "name": "Far 1 (cullDistance 40)",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -6.0,
-          "posY": 0.0,
-          "posZ": 70.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          },
-          "cullDistance": 40.0
-        }
-      }
-    },
-    {
-      "name": "Far 2 (cullDistance 40)",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -2.0,
-          "posY": 0.0,
-          "posZ": 70.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          },
-          "cullDistance": 40.0
-        }
-      }
-    },
-    {
-      "name": "Far 3 (cullDistance 40)",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 2.0,
-          "posY": 0.0,
-          "posZ": 70.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          },
-          "cullDistance": 40.0
-        }
-      }
-    },
-    {
-      "name": "Far 4 (cullDistance 40)",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 6.0,
-          "posY": 0.0,
-          "posZ": 70.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          },
-          "cullDistance": 40.0
-        }
-      }
-    },
-    {
-      "name": "Shadow Caster (behind camera)",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 0.0,
-          "posY": 0.0,
-          "posZ": -12.0,
-          "rotX": 0.0,
-          "rotY": 180.0,
-          "rotZ": 0.0,
-          "scaleX": 0.01,
-          "scaleY": 0.01,
-          "scaleZ": 0.01
-        },
-        "visual": {
-          "model": "rom/model/player/Y Bot_white.fbx",
-          "shader": "standard",
-          "animate": true,
-          "active_clip": "idle",
-          "animations": {
-            "idle": "rom/model/player/Idle.fbx"
-          }
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": false,
+          "color": [
+            0.5,
+            0.62,
+            1.0
+          ],
+          "intensity": 0.3,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 16.0
         }
       }
     },
@@ -614,22 +111,1776 @@
       "components": {
         "SceneTransform": {
           "posX": 0,
-          "posY": 2.5,
-          "posZ": 0,
-          "rotX": 5,
+          "posY": 4.2,
+          "posZ": -2.0,
+          "rotX": 13,
           "rotY": 0,
           "rotZ": 0,
-          "scaleX": 1,
-          "scaleY": 1,
-          "scaleZ": 1
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
         },
         "Camera": {
           "enabled": true,
           "fov": 50.0,
           "nearClip": 0.1,
-          "farClip": 250.0
+          "farClip": 300.0
+        },
+        "Script": {
+          "scriptClass": "SampleOscillateScript",
+          "properties": {
+            "period": 10.0,
+            "yawDegrees": 85.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Floor",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -0.25,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 100,
+          "scaleY": 0.5,
+          "scaleZ": 100
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.45,
+            0.47,
+            0.5
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -8.8,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -6.6,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.4,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.2,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.2,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.4,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 6.6,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 1-9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 8.8,
+          "posY": 0,
+          "posZ": 7.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.7,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.5,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.3,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.1,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.1,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.3,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.5,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7.7,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 2-9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 9.9,
+          "posY": 0,
+          "posZ": 10.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -8.8,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -6.6,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.4,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.2,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.2,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.4,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 6.6,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 3-9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 8.8,
+          "posY": 0,
+          "posZ": 13.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.7,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.5,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.3,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.1,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.1,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.3,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.5,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7.7,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 4-9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 9.9,
+          "posY": 0,
+          "posZ": 16.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -8.8,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -6.6,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.4,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.2,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.2,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.4,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 6.6,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 5-9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 8.8,
+          "posY": 0,
+          "posZ": 19.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.7,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.5,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.3,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.1,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.1,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.3,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.5,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7.7,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        }
+      }
+    },
+    {
+      "name": "Crowd 6-9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 9.9,
+          "posY": 0,
+          "posZ": 22.0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
         }
       }
     }
-  ]
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "6  ANIMATION CULLING",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
 }

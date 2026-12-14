@@ -113,6 +113,8 @@ void SamplePlayerScript::OnCreate(engine::GameObject& self) {
     ThirdPersonCamera_SetMouseSensitivity(0.15f);
     // Keep the camera above the ground plane (head height 3, distance 8).
     ThirdPersonCamera_SetPitchLimits(-20.0f, 60.0f);
+    if (cameraLookHeight > 0.0f)
+        ThirdPersonCamera_SetLookAtHeight(cameraLookHeight);
     ThirdPersonCamera_ShowCursor(false);
 
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();

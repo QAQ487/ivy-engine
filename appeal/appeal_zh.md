@@ -5,8 +5,8 @@
 
 ## Appeal Point
 
-### 1. 自製布料模擬：會接住球的球門網
-用彈簧質點系統（mass-spring）模擬球門網，球射入時網會鼓起並接住球。
+### 1. 自製布料模擬：接住球的布與球門網
+用彈簧質點系統（mass-spring）模擬布料：四角固定的水平布接住掉下來的球（重球與輕球下陷不同），球射入球門網時網會鼓起並接住球。
 
 - 球與網之間按質量比例分配位移，保持動量守恆。
 - 修正了球被夾在地面與網底時，位置修正變成速度、令球異常彈飛的問題。
@@ -57,23 +57,23 @@ FBX 角色的骨骼動畫播放。
 - 不同體型角色之間套用動畫（retarget）。
 - 畫面外的角色跳過姿勢計算。
 
-> 示範：`SamplePlayerScript` 的待機／跑／跳已使用 crossfade（`blendSeconds`，預設 0.2 秒；0 = 直接切換），可拍前後對比。root motion 與 retarget 仍沒有示範（retarget 需要其他角色的動畫素材，root motion 未在 Windows 驗收），提交時建議只寫影片看得到的部分。
+> 示範：`scene_appeal_06a_crossfade` 並排播放硬切與 crossfade（`SampleAutoAnimScript`，`blendSeconds` 0 對 0.5）。root motion 與 retarget 仍沒有示範（retarget 需要其他角色的動畫素材，root motion 未在 Windows 驗收），提交時建議只寫影片看得到的部分。
 
 ## 影片分鏡（約 2 分 30 秒）
 
 | # | 時間 | 畫面與操作 | 字幕 | 場景／準備 |
 |---|---|---|---|---|
-| 0 | 0:00–0:08 | 引擎 logo → 編輯器全景 | Ivy Engine — C++／D3D11 自製引擎 | 任一美觀場景 |
-| 1 | 0:08–0:35 | F2 Play，連續射 3–4 球；一次正面、一次側面近鏡 | 自製布料模擬：球與網動量守恆 | `scene_appeal_01_cloth`（Debug） |
-| 2 | 0:35–1:05 | 雕出山丘 → 塗草與岩 → Undo 一次 → F2 行上去 | 雕刻、塗材質、立即行走 | `scene_appeal_02_terrain`（Debug） |
-| 3a | 1:05–1:18 | 左邊文字編輯器改 JSON、右邊引擎；儲存後物件移位；故意打錯 → 紅燈、場景仍在 | 儲存即反映；寫錯也不會壞 | `scene_appeal_03_hotreload`，編輯模式（Play 中不會套用場景 JSON） |
+| 0 | 0:00–0:08 | 引擎 logo → 場景選單 | Ivy Engine — C++／D3D11 自製引擎 | `scene_sample_menu`（返回：每個場景右下角 `< MENU`） |
+| 1 | 0:08–0:35 | 自動播放：左邊重球、輕球每 8 秒掉到布上；右邊每 3 秒射門。一次全景、一次近鏡 | 自製布料模擬：球與布動量守恆 | `scene_appeal_01_cloth`（Debug） |
+| 2 | 0:35–1:05 | 波和膠囊由山頂滾下 → 停 Play，雕一條坑 → 再 F2，滾動路線改變 → Undo | 雕刻、塗材質、物理即時跟隨 | `scene_appeal_02_terrain`（Debug） |
+| 3a | 1:05–1:18 | 左邊文字編輯器改 JSON（顏色、位置、`clearColor`）、右邊引擎；故意打錯 → 紅燈、場景仍在 | 儲存即反映；寫錯也不會壞 | `scene_appeal_03_hotreload`，編輯模式（Play 中不會套用場景 JSON） |
 | 3b | 1:18–1:28 | 改腳本數值 → build → 行為改變 | C++ 腳本不重開就更新 | 需另開有 `GameScripts` 的 content project |
-| 4 | 1:28–1:48 | Play 中轉圈，Rendering 面板顯示 culled 數；開啟 LOD 標籤，遠近移動 | 看不見的不畫，遠的畫少一點 | `scene_appeal_04_culling_lod` |
-| 5 | 1:48–2:05 | 旋轉物件的影子；面板切換 CSM ↔ Volume，放大邊緣 | 兩種陰影即時切換 | `scene_appeal_05_shadows` |
-| 6a | 2:05–2:12 | 角色走→停→跳：左右兩個角色同時操作（左硬切、右順接）；加慢鏡；不要動滑鼠 | 動畫切換淡入淡出：前／後 | `scene_appeal_06a_crossfade`（Debug） |
-| 6b | 2:12–2:18 | 大量角色播放動畫；轉身時 `ANIM` 計數變化 | 畫面外不計算 | `scene_appeal_06b_anim_culling` |
-| 7 | 2:18–2:28 | 左邊終端機跑測試劇本、右邊角色自己走；最後顯示通過結果 | 遊戲自己測自己 | 指令見下（Debug runtime） |
-| 8 | 2:28–2:35 | 5 個場景快速拼接 → 作品名、今後預定 | 今後：AI 系統、非同步載入、mesh 事前轉換 | — |
+| 4 | 1:28–1:48 | 鏡頭自動在森林中前後移動；Rendering 面板顯示 culled 數；指出 LOD 標籤 | 看不見的不畫，遠的畫少一點 | `scene_appeal_04_culling_lod` |
+| 5 | 1:48–2:05 | 低角度長影子跟著旋轉物件變形；面板切換 Volume ↔ CSM，放大邊緣 | 兩種陰影即時切換 | `scene_appeal_05_shadows`（預設 Volume） |
+| 6a | 2:05–2:12 | 自動播放（慢動作）：左硬切、右淡入淡出 | 動畫切換淡入淡出：前／後 | `scene_appeal_06a_crossfade`（Debug） |
+| 6b | 2:12–2:18 | 54 個角色播放動畫，鏡頭自動左右擺；`ANIM` 計數變化 | 畫面外不計算 | `scene_appeal_06b_anim_culling`（Debug） |
+| 7 | 2:18–2:28 | 左邊終端機跑測試劇本、右邊角色沿 1→4 號檢查點走；最後顯示 PASS | 遊戲自己測自己 | 指令見下（Debug runtime） |
+| 8 | 2:28–2:35 | 各場景快速拼接 → 作品名、今後預定 | 今後：AI 系統、非同步載入、mesh 事前轉換 | — |
 
 第 7 段指令（在 repo 根目錄；`--out-dir` 每次要用不存在的資料夾；場景是 `scene_appeal_07_bridge`）：
 

@@ -48,10 +48,12 @@ std::string ReadString(const nlohmann::json& j, const char* key, const std::stri
 Settings SanitizeSettings(const Settings& in) {
     const Settings d;
     Settings s = in;
-    if (s.preset != kPresetGoalNet)
+    if (s.preset != kPresetSheet)
         s.preset = kPresetGoalNet;
     // The net's own clamps; cellSize may grow to respect the particle cap.
-    s.net = SanitizeGoalNetDesc(in.net);
+    GoalNetDesc net = in.net;
+    net.sheet = s.preset == kPresetSheet;
+    s.net = SanitizeGoalNetDesc(net);
 
     // Simulation fields share the simulation's ranges.
     Params p;
@@ -105,7 +107,8 @@ Params ToParams(const Settings& s, float groundY) {
 bool SameNet(const GoalNetDesc& a, const GoalNetDesc& b) {
     return a.width == b.width && a.height == b.height && a.depthTop == b.depthTop &&
            a.depthBottom == b.depthBottom && a.cellSize == b.cellSize && a.mass == b.mass &&
-           a.uvTileSize == b.uvTileSize && a.pinBackTop == b.pinBackTop;
+           a.uvTileSize == b.uvTileSize && a.pinBackTop == b.pinBackTop && a.sheet == b.sheet &&
+           a.depth == b.depth && a.pinEdges == b.pinEdges;
 }
 
 nlohmann::json SettingsToJson(const Settings& s) {
@@ -118,6 +121,8 @@ nlohmann::json SettingsToJson(const Settings& s) {
     j["cellSize"] = s.net.cellSize;
     j["mass"] = s.net.mass;
     j["pinBackTop"] = s.net.pinBackTop;
+    j["depth"] = s.net.depth;
+    j["pin"] = s.net.pinEdges ? "edges" : "corners";
     j["stiffness"] = s.stiffness;
     j["shearStiffness"] = s.shearStiffness;
     j["bendStiffness"] = s.bendStiffness;
@@ -153,6 +158,8 @@ Settings SettingsFromJson(const nlohmann::json& j) {
     s.net.cellSize = ReadFloat(j, "cellSize", s.net.cellSize);
     s.net.mass = ReadFloat(j, "mass", s.net.mass);
     s.net.pinBackTop = ReadBool(j, "pinBackTop", s.net.pinBackTop);
+    s.net.depth = ReadFloat(j, "depth", s.net.depth);
+    s.net.pinEdges = ReadString(j, "pin", "corners") == "edges";
     s.stiffness = ReadFloat(j, "stiffness", s.stiffness);
     s.shearStiffness = ReadFloat(j, "shearStiffness", s.shearStiffness);
     s.bendStiffness = ReadFloat(j, "bendStiffness", s.bendStiffness);

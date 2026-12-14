@@ -1508,7 +1508,13 @@
     <ClInclude Include="samples\scripts\SampleParticleEmitterScript.h" />
     <ClCompile Include="samples\scripts\SampleParticleEmitterScript.cpp" />
     <ClInclude Include="samples\scripts\SampleSpinScript.h" />
+    <ClInclude Include="samples\scripts\SampleDropperScript.h" />
+    <ClInclude Include="samples\scripts\SampleOscillateScript.h" />
+    <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" />
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleDropperScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" />
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" />
     <ClInclude Include="samples\scripts\SampleSaveScript.h" />

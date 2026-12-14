@@ -37,6 +37,12 @@ struct GoalNetDesc {
     float mass = 6.0f;         // kg, whole net
     float uvTileSize = 0.5f;   // metres per texture repeat
     bool pinBackTop = true;    // hold the roof / back edge (a back bar)
+    // Preset "sheet": a horizontal width x depth cloth at y = height, centred on the
+    // origin, held by its four corners or by its whole edge. depthTop / depthBottom /
+    // pinBackTop are unused then.
+    bool sheet = false;
+    float depth = 4.0f;
+    bool pinEdges = false;
 };
 
 // Clamps every field (NaN -> default). depthBottom >= 0.1, cellSize grows until the

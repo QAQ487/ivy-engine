@@ -1,39 +1,52 @@
 {
   "version": 4,
   "settings": {
+    "renderPath": "3d",
+    "physicsMode": "none",
     "render": {
       "clearColor": [
-        0.69,
-        0.77,
-        0.87,
+        0.2,
+        0.23,
+        0.32,
         1.0
       ],
       "defaultShader": "standard",
+      "skyboxEnabled": false,
       "fogEnabled": false,
-      "shadowQuality": "medium",
-      "skyboxCubemap": "rom/skybox/MySkybox.dds",
-      "skyboxEnabled": true,
-      "lodEnabled": true,
-      "lodBias": 1.0
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 60.0,
+      "shadowAmbientStrength": 0.35
     },
     "camera": {
-      "mode": "thirdPerson"
+      "mode": "scene",
+      "node": "Camera"
     },
-    "physicsMode": "3d"
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
+    }
   },
   "nodes": [
     {
-      "name": "Directional Light",
+      "name": "Sun",
       "tag": 0,
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 0.0,
-          "posY": 10.0,
-          "posZ": 0.0,
-          "rotX": 50.0,
-          "rotY": -35.0,
-          "rotZ": 0.0,
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 40,
+          "rotY": -20,
+          "rotZ": 0,
           "scaleX": 1.0,
           "scaleY": 1.0,
           "scaleZ": 1.0
@@ -43,199 +56,197 @@
           "castShadows": true,
           "color": [
             1.0,
-            0.97,
-            0.92
+            0.95,
+            0.86
           ],
-          "intensity": 1.1,
+          "intensity": 1.15,
           "specColor": [
-            1.0,
-            1.0,
-            1.0
+            1,
+            1,
+            1
           ],
           "specPower": 32.0
         }
       }
     },
     {
-      "name": "Ground",
-      "tag": 2,
+      "name": "Sky Fill",
+      "tag": 0,
       "children": [],
       "components": {
-        "Collider": {
-          "colliderCenter": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
-          },
-          "colliderType": 1,
-          "halfExtents": {
-            "x": 100.0,
-            "y": 0.5,
-            "z": 100.0
-          },
-          "height": 1.0,
-          "meshSizePadding": 0.0,
-          "radius": 0.5,
-          "showDebugCollider": false
-        },
         "SceneTransform": {
-          "posX": 0.0,
-          "posY": -0.5,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 0.0,
-          "rotZ": 0.0,
-          "scaleX": 200.0,
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 60,
+          "rotY": 160,
+          "rotZ": 0,
+          "scaleX": 1.0,
           "scaleY": 1.0,
-          "scaleZ": 200.0
+          "scaleZ": 1.0
         },
-        "visual": {
-          "model": "rom/model/object/Box_Green.fbx",
-          "shader": "standard"
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": false,
+          "color": [
+            0.5,
+            0.62,
+            1.0
+          ],
+          "intensity": 0.3,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 16.0
         }
       }
     },
     {
-      "name": "Player_HardCut",
-      "tag": 5,
+      "name": "Camera",
+      "tag": 0,
+      "children": [],
       "components": {
-        "Collider": {
-          "colliderCenter": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
-          },
-          "colliderType": 2,
-          "halfExtents": {
-            "x": 0.5,
-            "y": 0.5,
-            "z": 0.5
-          },
-          "height": 2.0,
-          "meshSizePadding": 0.0,
-          "radius": 0.5,
-          "showDebugCollider": false
-        },
         "SceneTransform": {
-          "posX": -2.5,
-          "posY": 1.0,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 0.0,
-          "rotZ": 0.0,
+          "posX": 0,
+          "posY": 1.25,
+          "posZ": -3.3,
+          "rotX": 6,
+          "rotY": 0,
+          "rotZ": 0,
           "scaleX": 1.0,
           "scaleY": 1.0,
           "scaleZ": 1.0
         },
-        "Script": {
-          "scriptClass": "SamplePlayerScript",
-          "properties": {
-            "blendSeconds": 0.0
-          }
+        "Camera": {
+          "enabled": true,
+          "fov": 50.0,
+          "nearClip": 0.1,
+          "farClip": 300.0
         }
-      },
-      "children": [
-        {
-          "name": "Player_Model",
-          "tag": 5,
-          "children": [],
-          "components": {
-            "SceneTransform": {
-              "posX": 0.0,
-              "posY": -0.5,
-              "posZ": 0.0,
-              "rotX": 0.0,
-              "rotY": 0.0,
-              "rotZ": 0.0,
-              "scaleX": 0.01,
-              "scaleY": 0.01,
-              "scaleZ": 0.01
-            },
-            "visual": {
-              "active_clip": "idle",
-              "animate": true,
-              "animations": {
-                "idle": "rom/model/player/Idle.fbx",
-                "jump": "rom/model/player/Jump01.fbx",
-                "run": "rom/model/player/Running.fbx"
-              },
-              "model": "rom/model/player/Y Bot_white.fbx",
-              "shader": "standard"
-            }
-          }
-        }
-      ]
+      }
     },
     {
-      "name": "Player_Crossfade",
-      "tag": 5,
+      "name": "Floor",
+      "tag": 2,
+      "children": [],
       "components": {
-        "Collider": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -0.25,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 30,
+          "scaleY": 0.5,
+          "scaleZ": 30
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.3,
+            0.31,
+            0.36
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        },
+        "BoxCollider": {
           "colliderCenter": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
+            "x": 0,
+            "y": 0,
+            "z": 0
           },
-          "colliderType": 2,
           "halfExtents": {
             "x": 0.5,
             "y": 0.5,
             "z": 0.5
           },
-          "height": 2.0,
-          "meshSizePadding": 0.0,
-          "radius": 0.5,
-          "showDebugCollider": false
-        },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Hard Cut",
+      "tag": 0,
+      "children": [],
+      "components": {
         "SceneTransform": {
-          "posX": 0.0,
-          "posY": 1.0,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 0.0,
-          "rotZ": 0.0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
+          "posX": -1.0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 130,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
         },
         "Script": {
-          "scriptClass": "SamplePlayerScript",
+          "scriptClass": "SampleAutoAnimScript",
           "properties": {
-            "blendSeconds": 0.25
+            "period": 1.1,
+            "blendSeconds": 0.0,
+            "timeScale": 0.4
           }
         }
-      },
-      "children": [
-        {
-          "name": "Player_Model",
-          "tag": 5,
-          "children": [],
-          "components": {
-            "SceneTransform": {
-              "posX": 0.0,
-              "posY": -0.5,
-              "posZ": 0.0,
-              "rotX": 0.0,
-              "rotY": 0.0,
-              "rotZ": 0.0,
-              "scaleX": 0.01,
-              "scaleY": 0.01,
-              "scaleZ": 0.01
-            },
-            "visual": {
-              "active_clip": "idle",
-              "animate": true,
-              "animations": {
-                "idle": "rom/model/player/Idle.fbx",
-                "jump": "rom/model/player/Jump01.fbx",
-                "run": "rom/model/player/Running.fbx"
-              },
-              "model": "rom/model/player/Y Bot_white.fbx",
-              "shader": "standard"
-            }
+      }
+    },
+    {
+      "name": "Crossfade",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 130,
+          "rotZ": 0,
+          "scaleX": 0.01,
+          "scaleY": 0.01,
+          "scaleZ": 0.01
+        },
+        "visual": {
+          "model": "rom/model/player/Y Bot_white.fbx",
+          "shader": "standard",
+          "animate": true,
+          "active_clip": "idle",
+          "animations": {
+            "idle": "rom/model/player/Idle.fbx",
+            "run": "rom/model/player/Running.fbx",
+            "jump": "rom/model/player/Jump01.fbx"
+          },
+          "rootMotion": "inPlace"
+        },
+        "Script": {
+          "scriptClass": "SampleAutoAnimScript",
+          "properties": {
+            "period": 1.1,
+            "blendSeconds": 0.5,
+            "timeScale": 0.4
           }
         }
-      ]
+      }
     }
   ],
   "canvas": {
@@ -243,20 +254,20 @@
     "elements": [
       {
         "type": "text",
-        "name": "CutLabel",
+        "name": "Title",
         "anchor": "CENTER",
         "position": {
-          "x": -380.0,
-          "y": -40.0
+          "x": 0,
+          "y": -470
         },
-        "text": "HARD CUT",
-        "fontSize": 1.4,
-        "characterSpacing": 24.0,
+        "text": "6  ANIMATION CROSSFADE  (SLOW MOTION)",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
         "alignment": "CENTER",
         "color": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
+          "r": 1,
+          "g": 1,
+          "b": 1,
           "a": 1.0
         },
         "font": {
@@ -269,20 +280,20 @@
       },
       {
         "type": "text",
-        "name": "FadeLabel",
+        "name": "Cut",
         "anchor": "CENTER",
         "position": {
-          "x": 0.0,
-          "y": -40.0
+          "x": -430,
+          "y": 420
         },
-        "text": "CROSSFADE",
-        "fontSize": 1.4,
-        "characterSpacing": 24.0,
+        "text": "HARD CUT",
+        "fontSize": 2.2,
+        "characterSpacing": 37.4,
         "alignment": "CENTER",
         "color": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
+          "r": 1,
+          "g": 1,
+          "b": 1,
           "a": 1.0
         },
         "font": {
@@ -290,6 +301,83 @@
           "charWidth": 32.0,
           "charHeight": 32.0,
           "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "Fade",
+        "anchor": "CENTER",
+        "position": {
+          "x": 430,
+          "y": 420
+        },
+        "text": "CROSSFADE",
+        "fontSize": 2.2,
+        "characterSpacing": 37.4,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
         },
         "visible": true
       }

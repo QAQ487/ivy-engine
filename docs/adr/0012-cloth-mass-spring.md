@@ -25,3 +25,4 @@ The engine has no deformable surfaces. A title-screen showcase needs a football 
 - *Ball–particle collision with velocity impulses:* simplest, but a fast ball slips between particles, and a particle tied to a pin by the stretch limit acts as a 2 g mass, so the ball barely slows and drags the net through. Rejected after tests.
 - *GPU (compute shader) simulation:* faster for large cloths, but untestable on Linux and unnecessary at 2,500 particles.
 - *Animated net (morph targets / skinned):* no real interaction with the ball.
+- **Sheet preset:** `preset: "sheet"` builds a flat horizontal grid (pinned corners or edges) through the same builder, simulation, ball hand-off and renderer as the goal net; only the particle layout and pins differ.
