@@ -762,6 +762,11 @@ void DebugDrawer::QueueLine(const DirectX::XMFLOAT3& start,
 	s_lineQueue.push_back({ start, end, color });
 }
 
+void DebugDrawer::ClearQueues() {
+	s_sphereQueue.clear();
+	s_lineQueue.clear();
+}
+
 void DebugDrawer::FlushLineQueue() {
 	if (s_lineQueue.empty()) return;
 

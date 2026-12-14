@@ -145,6 +145,11 @@ void InputActionSystem_Update() {
     InputActionSystem_Set().Update(s);
 }
 
+void InputActionSystem_ConsumeEdges() {
+    std::lock_guard<std::mutex> lock(InputActionSystem_Mutex());
+    InputActionSystem_Set().ConsumeEdges();
+}
+
 void InputActionSystem_ReloadDefaults() {
     std::lock_guard<std::mutex> lock(InputActionSystem_Mutex());
     LoadLocked();

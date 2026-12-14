@@ -29,6 +29,8 @@ const input_actions::Snapshot& InputActionSystem_LastSnapshot();
 
 // Main thread, once per frame: sample raw input and update every action.
 void InputActionSystem_Update();
+// Clears triggered / released until the next Update (extra sim steps in a frame).
+void InputActionSystem_ConsumeEdges();
 // Re-read project.json defaults and the saved rebinding (drops unsaved runtime
 // changes). The editor calls it after the Input page saves, when a project is
 // opened and when Play stops.

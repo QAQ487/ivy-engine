@@ -13,6 +13,9 @@ void KeyLogger_Initialize();
 void KeyLogger_Update(double now_time);
 
 static void Keyboard_SetKeyDown(Keyboard_State* state, Keyboard_Keys key, bool down);
+// Clears trigger / release / double-tap / repeat until the next KeyLogger_Update.
+void KeyLogger_ConsumeEdges();
+
 bool KeyLogger_IsPressed(Keyboard_Keys key);     // True while the key is held down
 bool KeyLogger_IsTrigger(Keyboard_Keys key);     // True only on the frame the key is pressed
 bool KeyLogger_IsRelease(Keyboard_Keys key);     // True only on the frame the key is released

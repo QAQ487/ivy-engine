@@ -50,6 +50,9 @@ void Controller_Update();
 bool Controller_IsConnected(int padIndex = 0);
 
 // Button state
+// Clears IsTrigger / IsRelease until the next Controller_Update.
+void Controller_ConsumeEdges();
+
 bool Controller_IsPressed(ControllerButton button, int padIndex = 0);
 bool Controller_IsTrigger(ControllerButton button, int padIndex = 0);  // Pressed this frame (edge)
 bool Controller_IsRelease(ControllerButton button, int padIndex = 0);  // Released this frame (edge)

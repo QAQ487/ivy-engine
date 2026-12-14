@@ -59,6 +59,32 @@ int main() {
     Expect(WaitMilliseconds(0.0, frame, nan) == 0, "NaN margin");
     Expect(WaitMilliseconds(0.0, inf, 0.0) == 1000u * 1000u, "inf frame clamps");
 
+    // Catch-up steps: simulated time follows real time at any frame rate.
+    using frame_pacing::SimSteps;
+    const auto stepsOver = [](double frameSec, int frames) {
+        double acc = 0.0;
+        int total = 0;
+        for (int i = 0; i < frames; ++i)
+            total += SimSteps(acc, frameSec);
+        return total;
+    };
+    Expect(stepsOver(frame, 600) == 600, "60 fps -> one step per frame");
+    Expect(stepsOver(frame * 2.0, 300) == 600, "30 fps -> two steps per frame");
+    const int at40 = stepsOver(1.0 / 40.0, 400);  // 10 s -> 600 steps
+    Expect(at40 >= 599 && at40 <= 601, "40 fps keeps real time");
+    // Jitter around 60 fps never gives 0 or 2 steps.
+    double jitterAcc = 0.0;
+    for (int i = 0; i < 600; ++i)
+        Expect(SimSteps(jitterAcc, frame + (i % 2 ? 0.0008 : -0.0008)) == 1, "jitter -> 1 step");
+    // Capped, and the backlog is dropped rather than repaid later.
+    double acc = 0.0;
+    Expect(SimSteps(acc, 2.0) == frame_pacing::kMaxSimSteps, "hitch is capped");
+    Expect(SimSteps(acc, frame) == 1, "no backlog after a hitch");
+    Expect(SimSteps(acc, nan) == 1, "NaN elapsed -> 1");
+    Expect(SimSteps(acc, -1.0) == 1, "negative elapsed -> 1");
+    Expect(SimSteps(acc, inf) == frame_pacing::kMaxSimSteps, "inf elapsed capped");
+    Expect(SimSteps(acc, frame) == 1, "recovers after inf");
+
     if (g_failed) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failed);
         return 1;

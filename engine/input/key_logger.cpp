@@ -122,6 +122,13 @@ static void Keyboard_SetKeyDown(Keyboard_State* state, Keyboard_Keys key, bool d
 	else      p[index] &= ~bit;
 }
 
+void KeyLogger_ConsumeEdges() {
+	g_trigger_state = {};
+	g_release_state = {};
+	g_double_tap_state = {};
+	g_repeat_state = {};
+}
+
 bool KeyLogger_IsPressed(Keyboard_Keys key) {
 	return Keyboard_IsKeyDown(key);
 }
