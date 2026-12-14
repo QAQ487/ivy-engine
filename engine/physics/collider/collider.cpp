@@ -1686,6 +1686,7 @@ void SphereCollider::ResolveCollision(Collider* other) {
         }
         break;
     }
+    case ColliderType::CAPSULE:
     case ColliderType::CYLINDER:
         other->ResolveCollision(this);
         return;
