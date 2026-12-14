@@ -722,6 +722,8 @@ Project gravity defaults come from `project.json` → `physics.gravity` (Project
 
 `project.json` → `display.lockAspect16x9` (`true` / `false`, default `false`, edit by hand) makes the runtime keep a 16:9 picture: on other window shapes such as 16:10 it draws black bars instead of stretching the UI. The boot loading screen still fills the window.
 
+The runtime opens in borderless fullscreen (Alt+Enter toggles back to a window). To start in a window, set `project.json` → `display.startFullscreen` to `false` (edit by hand). The editor is not affected.
+
 ### Colliders
 
 Prefer a shape collider component (`BoxCollider`, …) in the editor. For runtime boxes from scripts:

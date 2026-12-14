@@ -72,6 +72,7 @@ void Model3D::Release() {
 		m_subsets.clear();
 		m_baseScene = nullptr;
 		m_animScenes.clear();
+		m_animSources.clear();
 		m_bakedClips.clear();
 		m_rootBoneIndex = -2;
 		m_meshXformScratch.clear();
@@ -2545,6 +2546,12 @@ void Model3D::AddAnimation(const std::string& animName, const char* fileName)
 
 	// 4. Store it
 	m_animScenes[animName] = newScene;
+	m_animSources[animName] = fileName;
+}
+
+const std::string* Model3D::AnimationSource(const std::string& animName) const {
+	const auto it = m_animSources.find(animName);
+	return it != m_animSources.end() ? &it->second : nullptr;
 }
 
 void Model3D::PlayAnimation(const std::string& animName) {

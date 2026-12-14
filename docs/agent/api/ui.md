@@ -20,7 +20,7 @@ Scene canvas + element scripts. Canvas blob is the scene JSON `canvas` field.
 
 ## Screen shapes
 
-The canvas is authored at 1920×1080 and x / y scale separately, so it stretches on other aspect ratios. `project.json` → `display.lockAspect16x9: true` (edit by hand) makes the runtime keep 16:9 with black bars.
+The canvas is authored at 1920×1080 and x / y scale separately, so it stretches on other aspect ratios. `project.json` → `display.lockAspect16x9: true` (edit by hand) makes the runtime keep 16:9 with black bars. The runtime opens in borderless fullscreen (Alt+Enter toggles back), so do not send Alt+Enter from a script; `display.startFullscreen: false` starts it in a window.
 
 ## `api:UICanvasScript`
 

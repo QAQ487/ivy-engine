@@ -126,6 +126,7 @@ A content project is a directory with `rom/` and usually `project.json`; the edi
 |-------|---------|
 | `name`, `version` | Display name (window title / package exe), schema `1` |
 | `lastOpenedScene`, `defaultScene` | Scene file names; `defaultScene` mirrors `rom/scene/default_scene.txt` |
+| `display.lockAspect16x9` / `display.startFullscreen` | Runtime only, hand-edited. `lockAspect16x9` (default `false`): keep 16:9 with black bars. `startFullscreen` (default `true`): open in borderless fullscreen; skipped under the test bridge and frame capture |
 | `editor.uiZoomPercent` | UI Scale percent (100–200). Also written immediately to `rom/editor/ui_prefs.json` by Preferences; effective scale = UI Scale × monitor DPI, applied once |
 | `editor.uiStylePreset` | `Trellis` / `Hollow Soft` (invalid → Trellis) |
 | `editor.uiColorScheme` | `Ivy` / `Ivy Dark` / `Classic Dark` / `Neutral Gray` / `Light` (invalid → Ivy) |

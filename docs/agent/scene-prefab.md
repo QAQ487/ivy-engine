@@ -206,7 +206,7 @@ Node JSON (recursive), from `prefab_serializer.h`:
 
 `visual.rootMotion` (string, default `"clip"`, written only as `"inPlace"`): `"inPlace"` keeps every clip's root bone over the object's origin horizontally (its height still animates), so a run or jog clip plays on the spot and a script moves the object (`api:ScriptApi_Visual_GetClipRootDelta` gives the clip's travel). Unknown values read as `"clip"`. Inspector: **In Place** toggle (needs **Animate**).
 
-**Clip names are shared by every Visual that uses the same `model`**, not per object. The first FBX loaded under a name wins, and it stays loaded until the game exits, including across scene changes. A second Visual mapping `"idle"` to a different file plays the first one. Give different files different names (e.g. `idle`, `freeIdle`).
+**Clip names are shared by every Visual that uses the same `model`**, not per object. The first FBX loaded under a name wins, and it stays loaded until the game exits, including across scene changes. A second Visual mapping `"idle"` to a different file plays the first one. Give different files different names (e.g. `idle`, `freeIdle`); the engine logs `[Visual] clip ... is ignored` when two files claim one name.
 
 Files written by `api:PrefabSerializer` `SaveToFile` use the scene-style wrapper:
 

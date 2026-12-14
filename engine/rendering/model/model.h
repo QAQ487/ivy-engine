@@ -139,6 +139,8 @@ public:
     void AddAnimation(const std::string& animName, const char* fileName);
     void EnsureAnimation(const std::string& animName, const char* fileName);
     bool HasAnimation(const std::string& animName) const;
+    // File AddAnimation loaded the clip from; null for the model's own clips.
+    const std::string* AnimationSource(const std::string& animName) const;
     void MergeAnimScenesFrom(const Model3D& shared);
     void PlayAnimation(const std::string& animName);
     // PlayAnimation, then blend from the pose shown now into the new clip over fadeSec
@@ -214,6 +216,7 @@ private:
     // --------- FBX ------------
     fbxsdk::FbxScene* m_baseScene = nullptr;
     std::map<std::string, fbxsdk::FbxScene*> m_animScenes;
+    std::map<std::string, std::string> m_animSources;  // clip -> file it was loaded from
     fbxsdk::FbxScene* m_currentAnimScene = nullptr;
     fbxsdk::FbxMesh* m_mesh = nullptr;
     fbxsdk::FbxNode* m_meshNode = nullptr;
