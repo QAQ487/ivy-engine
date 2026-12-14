@@ -106,7 +106,6 @@ You should get a window (design size **1920×1080**). The editor opens a **conte
 | **F6** | Show / hide the mouse cursor while playing |
 | **F7** | Cycle time scale |
 | **F8** | Job-system debug overlay |
-| **F9** / **F10** | PostFX showcase: RGB burst / mosaic toggle |
 | **F11** | Collision visualizer (3D and 2D colliders) |
 | **F12** | Step one frame |
 | **Ctrl+S** / **Ctrl+Shift+S** | Save Scene / Save Project |

@@ -110,7 +110,7 @@ Windows-only harnesses: `tools/run_*.cmd`, `tools/run_*.ps1` (2D regression, col
 
 Main flow: `src/app/main.cpp` → initialize renderer/input/audio/effects → `SceneManager` → `GameScene` → `SceneLoader_LoadFromFile` → `GameObject` roots → components + scripts → draw passes (models, sprites, billboards, effects, UI).
 
-Editor hotkeys (editor build only): F1 debug camera, F2 viewport Play/Stop, F3 fullscreen Play/Stop, F6 cursor toggle, F7 time-scale cycle, F8 job-system overlay, F9 RGB burst / F10 mosaic (PostFX showcase), F11 collision visualizer, F12 frame step.
+Editor hotkeys (editor build only): F1 debug camera, F2 viewport Play/Stop, F3 fullscreen Play/Stop, F6 cursor toggle, F7 time-scale cycle, F8 job-system overlay, F11 collision visualizer, F12 frame step.
 
 ## Content projects and paths
 

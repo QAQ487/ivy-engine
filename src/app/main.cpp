@@ -915,18 +915,6 @@ void Update(double current_time, double elapsed_time) {
 	const double scaled_dt = (SceneLoader_Uses2DPhysics()?elapsed_time:fixed_dt) * static_cast<double>(ts);
 	PostProcess_Update(static_cast<float>(elapsed_time * static_cast<double>(ts)));
 
-#ifndef GAME_RUNTIME
-	// Editor-only PostFX showcase: F9 = RGB burst, F10 = toggle mosaic
-	if (KeyLogger_IsTrigger(KK_F9))
-		PostProcess_TriggerBurst(0.012f, 0.45f);
-	if (KeyLogger_IsTrigger(KK_F10)) {
-		float rgb = 0.0f;
-		float mosaic = 0.0f;
-		PostProcess_GetEffects(rgb, mosaic);
-		PostProcess_SetEffects(rgb, (mosaic > 0.0f) ? 0.0f : 40.0f);
-	}
-#endif
-
 	SceneTransition_Update(elapsed_time);
 
 	// One step in Edit mode, for 2D physics, for the test bridge (one frame =

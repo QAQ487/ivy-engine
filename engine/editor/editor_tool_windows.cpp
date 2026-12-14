@@ -152,9 +152,6 @@ void DrawPostFxShowcaseWindow(bool* open) {
     if (ImGui::Button("Strong Burst (0.025 / 0.6s)"))
         PostProcess_TriggerBurst(0.025f, 0.6f);
 
-    ImGui::Spacing();
-    ImGui::TextDisabled("Hotkeys: F9 = GOAL burst, F10 = toggle mosaic");
-
     ImGui::End();
 }
 
@@ -205,8 +202,6 @@ void DrawShortcutHintsWindow(bool* open) {
         row("F7", "Cycle time scale (1.0 ?? 0.5 ?? 0.25 ?? freeze)");
         row("F11", "Toggle collision visualizer");
         row("F12", "Step one frame while frozen");
-        row("F9", "PostFX GOAL RGB burst");
-        row("F10", "Toggle PostFX mosaic showcase");
 
         ImGui::EndTable();
     }
