@@ -379,9 +379,29 @@ float3 EvalDirectionalLight(LightParam light, float3 N, float3 V, float3 baseRGB
     return diffuse + specular;
 }
 
+// Point and spot lights are evaluated in world space: in object space a scaled
+// object would also scale the distance (range, falloff) and bend the angles.
+float3 ToWorldVector(float3 vOS)
+{
+    return mul(float4(vOS, 0.0f), World).xyz;
+}
+
+// Cofactor matrix = inverse transpose up to the determinant, so non-uniform and
+// mirrored scales keep the normal perpendicular to the surface.
+float3 ToWorldNormal(float3 nOS)
+{
+    float3x3 m = (float3x3) World;
+    float3 n = nOS.x * cross(m[1], m[2]) + nOS.y * cross(m[2], m[0]) + nOS.z * cross(m[0], m[1]);
+    if (dot(m[0], cross(m[1], m[2])) < 0.0f)
+        n = -n;
+    return n / max(length(n), 1e-12f);
+}
+
 float3 EvalPointLight(LightParam light, float3 N, float3 V, float3 inPosOS, float3 baseRGB, bool withSpecular)
 {
-    float3 toLight = light.PosOS - inPosOS;
+    N = ToWorldNormal(N);
+    V = normalize(ToWorldVector(V));
+    float3 toLight = ToWorldVector(light.PosOS - inPosOS);
     float dist = length(toLight);
     float3 L = (dist > 1e-6f) ? (toLight / dist) : float3(0, 0, 1);
 
@@ -410,11 +430,13 @@ float3 EvalPointLight(LightParam light, float3 N, float3 V, float3 inPosOS, floa
 
 float3 EvalSpotLight(LightParam light, float3 N, float3 V, float3 inPosOS, float3 baseRGB, bool withSpecular)
 {
-    float3 toLight = light.PosOS - inPosOS;
+    N = ToWorldNormal(N);
+    V = normalize(ToWorldVector(V));
+    float3 toLight = ToWorldVector(light.PosOS - inPosOS);
     float dist = length(toLight);
     float3 L = (dist > 1e-6f) ? (toLight / dist) : float3(0, 0, 1);
 
-    float3 coneDir = normalize(light.DirOS);
+    float3 coneDir = normalize(ToWorldVector(light.DirOS));
     float cosTheta = dot(-L, coneDir);
     float innerC = light.InnerCos;
     float outerC = light.OuterCos;
@@ -468,7 +490,8 @@ float3 EvalDirectionalDiffuse(LightParam light, float3 N)
 
 float3 EvalPointDiffuse(LightParam light, float3 N, float3 inPosOS)
 {
-    float3 toLight = light.PosOS - inPosOS;
+    N = ToWorldNormal(N);
+    float3 toLight = ToWorldVector(light.PosOS - inPosOS);
     float dist = length(toLight);
     float3 L = (dist > 1e-6f) ? (toLight / dist) : float3(0, 0, 1);
 
@@ -485,11 +508,12 @@ float3 EvalPointDiffuse(LightParam light, float3 N, float3 inPosOS)
 
 float3 EvalSpotDiffuse(LightParam light, float3 N, float3 inPosOS)
 {
-    float3 toLight = light.PosOS - inPosOS;
+    N = ToWorldNormal(N);
+    float3 toLight = ToWorldVector(light.PosOS - inPosOS);
     float dist = length(toLight);
     float3 L = (dist > 1e-6f) ? (toLight / dist) : float3(0, 0, 1);
 
-    float3 coneDir = normalize(light.DirOS);
+    float3 coneDir = normalize(ToWorldVector(light.DirOS));
     float cosTheta = dot(-L, coneDir);
     float innerC = light.InnerCos;
     float outerC = light.OuterCos;
@@ -516,7 +540,9 @@ float3 EvalCelSpecular(LightParam light, float3 N, float3 V, float type, float3 
     }
     else
     {
-        float3 toLight = light.PosOS - inPosOS;
+        N = ToWorldNormal(N);
+        V = normalize(ToWorldVector(V));
+        float3 toLight = ToWorldVector(light.PosOS - inPosOS);
         float dist = length(toLight);
         L = (dist > 1e-6f) ? (toLight / dist) : float3(0, 0, 1);
 
@@ -533,7 +559,7 @@ float3 EvalCelSpecular(LightParam light, float3 N, float3 V, float type, float3 
         }
         else
         {
-            float3 coneDir = normalize(light.DirOS);
+            float3 coneDir = normalize(ToWorldVector(light.DirOS));
             float cosTheta = dot(-L, coneDir);
             float t = saturate((cosTheta - light.OuterCos) / max(light.InnerCos - light.OuterCos, 1e-4f));
             atten *= t;
@@ -662,7 +688,9 @@ float3 EvalDirectionalPBR(LightParam light, float3 N, float3 V, float3 baseColor
 
 float3 EvalPointPBR(LightParam light, float3 N, float3 V, float3 inPosOS, float3 baseColor, float roughness, float metallic)
 {
-    float3 toLight = light.PosOS - inPosOS;
+    N = ToWorldNormal(N);
+    V = normalize(ToWorldVector(V));
+    float3 toLight = ToWorldVector(light.PosOS - inPosOS);
     float dist = length(toLight);
     float3 L = (dist > 1e-6f) ? (toLight / dist) : float3(0, 0, 1);
 
@@ -678,11 +706,13 @@ float3 EvalPointPBR(LightParam light, float3 N, float3 V, float3 inPosOS, float3
 
 float3 EvalSpotPBR(LightParam light, float3 N, float3 V, float3 inPosOS, float3 baseColor, float roughness, float metallic)
 {
-    float3 toLight = light.PosOS - inPosOS;
+    N = ToWorldNormal(N);
+    V = normalize(ToWorldVector(V));
+    float3 toLight = ToWorldVector(light.PosOS - inPosOS);
     float dist = length(toLight);
     float3 L = (dist > 1e-6f) ? (toLight / dist) : float3(0, 0, 1);
 
-    float3 coneDir = normalize(light.DirOS);
+    float3 coneDir = normalize(ToWorldVector(light.DirOS));
     float cosTheta = dot(-L, coneDir);
     float t = saturate((cosTheta - light.OuterCos) / max(light.InnerCos - light.OuterCos, 1e-4f));
 

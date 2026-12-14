@@ -4,6 +4,74 @@
 > 整理基準：source audit 對 `3f5afe9`（PR #7 合併）嘅引擎源碼。實作前仍要核實 hooks，避免重做已有系統。
 > 已完成遊戲（MagneticField／FrisbeeArena／GravitySwing）嘅舊遊戲任務唔列入引擎待辦。建議次序見文末；其餘清單順序唔等於排期。
 
+## Windows 驗收清單
+
+2026-12-14 整理。按場景排，一次過可以剔晒一批；詳細驗收準則喺下面各項目。剔咗之後順手剔返原項目。全部用 **Debug x64** editor（sample script 只編入 Debug），除非另外寫明。開場景：File → Open Testbed，再喺 Asset Browser 開 `rom/scene/...`；F2 = Play。出事就記低場景、步驟同 Console 內容。
+
+### A. Editor 本身（唔使 Play）
+
+- [ ] Theme：Engine Settings 逐組 preset × color scheme 睇；UI zoom 字清晰；Play／Stop 色正常。
+- [ ] Asset Browser：長檔名兩行＋`...`、hover 全名；Grid／List、tile size 重開後保留；CJK 檔名顯示正常。
+- [ ] Inspector 喺五個 color scheme 同好窄嘅 dock 都冇橫向捲軸。
+- [ ] 手動喺 `project.json` 加一個未知 key，Save Project 後仲喺度。
+- [ ] PR #7 畫面：lighting、CSM、post-process（F9／F10）、gizmo 目視冇異樣。
+
+### B. Testbed 場景
+
+- [ ] `scene_shadow_volume`：圓環陰影見到窿、落喺斜坡；鏡頭行入影唔反轉；天空唔暗；轉光源即時更新。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：影落斜坡、天空冇變暗、圓環會轉。未驗：圓環影見唔見到窿、鏡頭行入影、轉光源。
+- [ ] `scene_shadow_volume`（掉幀慢鏡）：喺 `src/app/main.cpp` `Update()` 暫時加 `Sleep(30);`，圓環一圈仍然約 10.3 秒（35°/s）。驗完刪走嗰行。
+- [ ] `scene_save_demo`：`Sleep(30)` 仲喺度時，按一下 K 只加 1；L 清 slot；Stop 再 Play，`plays` 加 1。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：K 每下加 1、L 清 slot、重開程式 `plays` 加 1。未驗：掉幀時（bridge 會停用補步），editor Stop／Play。
+- [ ] `scene_shadow_light_verify`：只有剔咗 `castShadows` 嘅燈有影；另一盞照亮影區。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：有出圖；`castShadows` 開關未驗。
+- [ ] `scene_terrain_demo`：4 層材質過渡平滑；換 PBR／Toon 跟住變；Paint、Undo、Add／Remove Layer、Save 後重開。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：地形、陰影、物件正常出圖。未驗：4 層過渡、PBR／Toon、Paint／Undo／存檔。
+- [ ] `scene_cloth_goal_demo`：網兩面有光、孔同影正確、隨風擺；波入網鼓起、唔穿網；每射前 reset；Stop 還原；inspector 改 Cell 即時重建；Debug 撞網時仍然約 60 fps。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：網、孔、影正確，網會郁同鼓起；frame avg 6.6 ms、p95 8.7 ms（最長一次 78 ms）。未驗：波有冇穿網、reset、Stop 還原、inspector。
+- [ ] `scene_lod`（兼驗 `SamplePlayerScript`）：行近行遠切換、counters、`lodEnabled` A/B、Inspector 加減 LOD＋Undo＋保存重載。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：LOD 分級同 counters 正常；`Shadow LOD Offset` 3 影變粗。但開 LOD 反而慢咗（見下面發現 3）。未驗：行走目視、Inspector。
+- [ ] `scene_lod_screen_fly`：Inspector 開關 Screen Size Mode、改 %、保存重載（畫面切換已驗收）。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：標籤同分級正常。Inspector 未驗。
+- [ ] `scene_anim_cull_fly`：`ANIM u/s` 隨視角變；轉返身 pose 冇跳；影唔凍結。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：`ANIM u/s` 8／11，熄 culling 19／0，轉身後 12／7。未驗：pose 連續、影唔凍結。
+- [ ] `scene_light_select_fly`：`lights enabled 13 | used 4`，亮區跟鏡頭，唔閃。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 Light Selection 畫面有變；修咗 local space 光照後由上面望到三個光區。未驗：`lights enabled 13 | used 4`（editor 面板）、行飛時唔閃。
+- [x] `scene_billboard_cull_fly`、`scene_particle_cull_fly`：開關 culling 同一視角畫面一樣（剔除數量已驗收）。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 culling 像素一致（只差 HUD 數字）。
+- [ ] `scene_lod`：`Shadow LOD Offset` 0–3、`Force LOD Level`、Show LOD Ranges 正常。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：`Shadow LOD Offset` 正常；Force LOD Level、Show LOD Ranges（editor）未驗。
+- [ ] `scene_audio_formats_fly`：1–7 有聲、8 靜音（WAV 重載同快取已驗收）。
+- [x] `scene_input_rebind_demo`：R 改鍵、Enter 存、Backspace 還原；重新 Play 後保留。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：改鍵、存、重開後保留、還原預設全部正常。
+- [ ] 任何有 clip 嘅 skinned 角色：Inspector **In Place** 開關正常。
+
+### C. Runtime／打包（要一個有 GameScripts 嘅 content project）
+
+- [ ] File → Build Current Project 成功；打包版預設全螢幕，Alt+Enter 切得返；`display.startFullscreen: false` 開視窗。
+- [ ] 打包資料夾放喺中文／日文名目錄：角色有動畫（唔係 T-pose）。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：runtime 資料夾放喺中文／日文名目錄，角色有 pose（唔係 T-pose）。打包流程本身未驗。
+- [ ] `display.lockAspect16x9` 喺非 16:9 視窗有黑邊。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：2560×1600 全螢幕下畫面區係 2560×1440。黑邊顏色未目視。
+- [ ] `.splat`／terrain、shadow volume 嘅 `.cso` 有入包。
+- [ ] 存檔寫去 Saved Games，重開仲喺度。
+- [ ] 舊版 `GameScripts.dll` 照載入（或者清楚講原因拒絕）。
+
+### D. 要自己寫 script／用自己素材先驗到
+
+- [ ] v50：Rigidbody velocity／force、`FindGameObjectByName`／`ByTag`、`GetTimeScale`。
+- [ ] v54 `ClothReset` 嘅 `resetNet: 0`（網會繼續郁）。
+- [ ] v57 root motion：`SetRootMotion`、`GetClipRootDelta`。
+- [ ] v58 `SetGameTimeScale(0)`：物理、動畫、粒子、布料停，UI script 照行。
+- [ ] Effekseer 剔除：effect 喺畫面邊唔會突然消失。
+- [ ] 同一 model 兩個物件用同名 clip 指向唔同檔案：Console 有 `[Visual] clip ... is ignored`。
+
+### 發現（2026-12-14，未修）
+
+1. Runtime 唔理場景嘅 `debugCamera.enabledOnPlay`，所以冇 game camera 嘅 `*_fly` 場景喺 runtime 全黑；只可以喺 editor 睇。今次係喺暫存副本加相機先驗到。
+2. ~~Point／spot light 喺物件 local space 計，放大咗嘅物件 `range` 同衰減唔啱。~~ 已修（2026-12-14）：`LightingCommon.hlsli` 改喺 world space 計距離、方向、cone 同法線。放大咗嘅場景燈光效果會變（而家先係啱）。未改：directional light 喺非等比放大嘅物件上，法線仍然喺 local space 計。
+3. Debug runtime `scene_lod`：開 Mesh LOD draw 10.6 ms，熄咗 7.2 ms（來回量兩次一致）。原因未查，Release 未量。
+
 ## 已列入目前 backlog（尚未驗收完成）
 
 - [x] **重做 Properties Panel／Inspector**（Terry 2026-11-20 Windows 驗收）
@@ -119,17 +187,7 @@
   - 效能（owner 報 Debug build：撞網前 30 fps、撞網時 18 fps）：Linux `-O0`＋assertions 重現到（30／37 ms 每 frame），原因係 Debug `/Od` 跑模擬。修正：`engine/cloth/` 五個純邏輯 `.cpp` 喺 Debug 都用 `/O2`（per-file：`/Zi`、冇 `/RTC1`、冇 `/JMC`、唔用 PCH）；hot loop 用 raw pointer；每 frame 唔再 allocate（scratch 留喺 `Cloth`）；波嘅候選三角形每 Step 篩一次（之前每 substep 掃晒 4,700 個）。Linux 量度：cloth 檔 `-O2`＋assertions 約 1.5 ms／frame（撞網同唔撞網一樣），`-O2` 由 2.3 降到 1.5 ms。待 Windows Debug 確認返到 60 fps。
 - [ ] **步驟 4：Script API**（source 已做，等 Windows 驗收）：`int ScriptApi_ClothReset(GameObject* object = nullptr)`（ScriptRuntimeApi v54；v53 export 照留）——物件同佢嘅子物件上面 enabled 嘅 `Cloth`（`nullptr` = 成個場景）返去靜止，Play 中會由靜止繼續模擬；回傳 reset 咗幾多張網；舊 host 回傳 0。Reset 亦會清走網記住嘅接觸（之前冇清，個波貼住網時 reset 會用舊法線推個波）。`SampleShootBallScript` 加咗 `resetNet`（預設 1：每次射之前 reset 網；開咗就唔係 parallel-safe）。Linux：`tests/cloth_instance_test.cpp` 驗證 reset 之後再射同第一球一模一樣；host 只做咗 mingw syntax check。
   - 待 Windows 確認：示範場景每次射之前網即刻返到靜止；`resetNet` 改 0 網會繼續郁；舊 `GameScripts.dll`（v53）照舊載入。
-- [ ] **步驟 5：標題畫面電影感 loop**（source 已做，等 Windows 驗收）：testbed `scene_penalty_cinematic.json`——Y Bot（Idle＋Mixamo「Soccer Penalty Kick」，`rom/model/player/Soccer_Penalty_Kick.fbx`）喺 11 m 罰球點後面，`SamplePenaltyDirectorScript`（Debug 編入，Director 物件）用 Intro 鏡頭模式切 6 個鏡：草地高度影個波 → 射手 → 側面跟住助跑 → 出腳慢鏡（0.2×）→ 跟波 → 龍門後面反打（波入網慢鏡 0.3×＋震鏡）→ 大全景升降；之後 `ScriptApi_ClothReset`、波同射手重設，下一球射另一個角。場景加咗剪草條紋、禁區線、罰球點、黃昏斜陽、canvas 黑邊（2.39:1）。踢波時間由 FBX 計出：片長 1.5 s，右腳約 0.71 s 踢中，波心喺 clip 嘅 (-97, 11, 220) cm；script 開頭播幾格 kick 讀 Hips 骨，判斷 importer 有冇反轉 X／Z，再擺射手位置同方向，令腳啱啱踢中個波。純數學 `samples/scripts/SamplePenaltyShotMath.h`，Linux：`tests/sample_penalty_shot_math_test.cpp`；script 只做咗 mingw syntax check。
-  - 2026-12-07：呢步嘅場景、script、測試同素材已搬去 football-fever content project（獨立 game repo），Windows 驗收喺嗰邊做。
-  - 待 Windows 確認：射手隻腳真係踢中個波（冇早／遲／偏）；鏡頭構圖（有冇鏡頭穿入物件、射手出晒鏡）；慢鏡同震鏡感覺；Idle ↔ kick 嘅跳格係咪都俾切鏡遮住；黑邊喺 editor viewport 同全螢幕都啱位。
-  - 已知：Intro 鏡頭固定 45° FOV（冇 API 改）；kick 由 Idle 直接切入（冇動畫混合），靠切鏡遮住；`ScriptApi_Debug_PulseTimeScale` 喺 F7 唔係 1× 時唔生效。
-- [ ] **步驟 6：Mixamo 足球動作包，三個獨立循環場景**（source 已做，等 Windows 驗收；`scene_football_title.json` 冇改）：21 個 clip 放喺 `testbed/rom/model/player/soccer/`，時間同骨位置用 `tools/soccer_clip_probe.py`（純 Python FBX 讀取＋FK）量。
-  - 2026-12-07：呢步嘅場景、script、測試同素材已搬去 football-fever content project（獨立 game repo），Windows 驗收喺嗰邊做。
-  - 引擎：`visual.rootMotion: "inPlace"`（Inspector **In Place**）——`SampleBakedClip` 將所有骨頭水平移返 root 第一格位置（只移骨，唔郁 mesh global）；ScriptRuntimeApi **v57**：`ScriptApi_Visual_SetRootMotion`、`ScriptApi_Visual_GetClipRootDelta`（clip root 由頭到尾嘅位移，經物件 world 矩陣）。Linux：`tests/root_motion_test.cpp`。
-  - `scene_football_penalty_variety.json`：`SamplePenaltyDirectorScript` 新 `outcomes`（goal／save／block／catchLow／catchHigh／catchJump／keeperMiss／wide），門將 clip 按接觸時間提早開始，最後 `steerSeconds` 將波拉去手骨。`outcomes` 空 = 原本嘅 loop。Linux：`tests/sample_penalty_outcome_math_test.cpp`。
-  - `scene_football_freestyle.json`：`SampleFreestyleScript`，`routine` 文字列出 clip 同每下觸波（腳尖／腳背／膝／頭＋時間）。Linux：`tests/sample_freestyle_math_test.cpp`。
-  - `scene_football_cross_header.json`：`SampleCrossHeaderScript`，`plays` = header／claim／scissor／headerSave；前鋒同翼鋒用 testbed 原有嘅原地 `Running.fbx`（約 5.6 m/s；足球包冇 sprint，只有 2.4 m/s 嘅 jog）衝刺，帶住慣性減速入頂頭動作、轉身、起跳（`headerLeap`）；加咗藍衣防守球員貼身爭頂，同 `tackle` play（低平傳中，防守球員由遠柱橫向衝刺鏟波解圍，`Soccer_Tackle_2.fbx`，鏟波時關 In Place 用 clip 自己嘅 root motion，完咗將物件移去 Hips 再 alignRoot 接 idle）；鏡頭追身＋傳中慢鏡＋觸波震鏡＋入波 RGB 閃。`sprintClip` 清空就返用斜跑 jog。Linux：`tests/sample_cross_header_math_test.cpp`。
-  - 三個 script 只做咗 mingw syntax check。待 Windows 確認：importer 軸向校準（`clipRunDeltaX/Z`、`frontSign`）啱唔啱；波有冇真係碰到頭／腳／手（必要時調 `kHeaderForward` 等常數或 routine 時間）；In Place 喺 crossfade 時有冇跳格；門將出擊接波（Goalkeeper_Catch_3）位置；鏡頭構圖。
+- 步驟 5／6（標題畫面 loop、足球動作場景）：2026-12-07 連素材搬去獨立 game repo，唔再係引擎待辦。留喺引擎嘅部分係 `visual.rootMotion: "inPlace"` 同 ScriptRuntimeApi v57（`ScriptApi_Visual_SetRootMotion`／`GetClipRootDelta`，Linux：`tests/root_motion_test.cpp`），Windows 驗收見上面清單。
 
 ## AI 系統套件（source audit：引擎內全部 missing）
 
@@ -269,7 +327,7 @@
 - [ ] **音效冇快取、冇串流**（快取已做，Terry 2026-12-14 喺 Windows 確認：`engine/audio/file_cache.h`，解碼後嘅 WAV 按檔案共用，大細／寫入時間變就重讀，換場景丟棄冇人用嘅；串流、OGG 未做）：原問題：`PlaySFX3D` 等每次播都由碟同步讀成個 WAV；同一 id 會先 `Stop` 舊嗰個，同一音效唔可以疊住播；BGM 都係成個讀入記憶體；只支援 WAV。
 - [ ] **Runtime 直接讀 FBX**：`model.cpp` 喺 runtime 用 FBX SDK 解析，遊戲包要帶 `libfbxsdk.dll`。可以跟紋理 BC7 cook 一樣，Build 時轉成二進制 mesh 格式。
 
-### Script API 缺口（審計時 `ScriptRuntimeApi` v49；而家 v50）
+### Script API 缺口（審計時 `ScriptRuntimeApi` v49；而家 v58）
 
 - [x] 3D Rigidbody：`ScriptApi_RigidbodyGet/SetVelocity`、`Get/SetAngularVelocity`、`AddForce`、`AddTorque`（v50；source 已做，等 Windows 驗收）
 - [x] 按名／tag 搵 GameObject：`ScriptApi_FindGameObjectByName`、`ScriptApi_FindGameObjectsByTag`（v50；深度優先、scene 次序、包括生成嘅 prefab；`engine/ecs/game_object_search.h`，Linux：`tests/game_object_search_test.cpp`）
@@ -310,14 +368,16 @@ PBR 球場已由引擎待辦移除：倉庫只有 PBR shader 同 `testbed/rom/sc
 
 ## 建議優先次序
 
-0. **Terrain build system**（Terry 揀嘅下一個主線，ADR 0011）：按「Terrain build system」一節步驟 2 → 3 → 4 做；3D 時間模型（掉幀變慢鏡）建議喺步驟 3 前後處理，因為地形場景較易掉幀。
-1. PR #7 視覺檢查（lighting、CSM、post-process、gizmo）喺 Windows 做（ImGuizmo AddPolyline 已驗收）。
-2. 重做 Properties Panel／Inspector（先有 UI 草案；現有編輯同 Undo 要保住）。
-   Culling／LOD 跟進（獨立 PR，順序：`DrawVisual` 先剔除、離屏動畫降頻 → 燈光揀選 → billboard／粒子／effect 剔除）見「Culling／LOD 缺口盤點」。
-3. AI 套件：Waypoint → Perception → BT／Blackboard → EQS。NavMesh 繼續暫緩。
-4. 引擎審計（見「引擎審計」一節）：主循環空轉＋swap chain／device lost → 3D 時間模型（先決定設計）→ `GameObject` ABI 保護＋Script API 缺口 → 音效快取／串流、mesh cook。
+2026-12-14 更新。
 
-Box friction torque 同 World-space UI 未排入上面次序：前者只有想箱子傾側先做；後者驗收仍待設計。Culling 主線（3D frustum／shadow cascade／2D sprite）已入 master；距離／occlusion／tilemap／billboard／particle 未排入。
+1. **清 Windows 驗收清單**（見最上面）。積壓太多未驗收代碼，之後出事好難追。
+2. 揀一個大方向：
+   - 打包／載入：mesh cook（runtime 唔再讀 FBX）→ 非同步載入場景。
+   - 玩法：AI 套件（Waypoint → Perception → BT／Blackboard → EQS）。
+3. 地形碰撞手感（先喺 Windows 記低具體現象）。
+4. 有需要先做：音效串流／OGG、CSM 低優先項、World-space UI（驗收範圍待設計）。
+
+暫緩：NavMesh、occlusion culling、LOD 進階項、box friction torque。
 
 ## 維護規則
 
