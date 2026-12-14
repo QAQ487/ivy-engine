@@ -36,7 +36,7 @@ inline EulerDeg RollPitchYawDegFromMatrix(const float m[3][3]) {
     const float pitch = std::atan2(-m[2][1], cosPitch);
     float yaw = 0.0f;
     float roll = 0.0f;
-    if (cosPitch > 1e-6f) {
+    if (cosPitch > 1e-4f) { // below this, yaw / roll are float noise
         yaw = std::atan2(m[2][0], m[2][2]);
         roll = std::atan2(m[0][1], m[1][1]);
     } else {

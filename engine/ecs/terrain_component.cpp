@@ -329,7 +329,12 @@ void TerrainComponent::ApplyColliderToOwner() {
         owner->m_colliderOwnedByHost = false;
     }
     // ResolveContact reads the terrain's rigidbody: it must be static, never pushed.
+    // Contact friction is min(body, terrain), so an unauthored terrain must not be 0
+    // or nothing grips it (balls slide instead of rolling); the body's value decides.
+    const bool authoredBody = owner->GetComponent<RigidbodyComponent>() != nullptr;
     Rigidbody& rb = owner->GetRigidbody();
+    if (!authoredBody)
+        rb.SetFriction(1.0f);
     rb.SetIsKinematic(true);
     rb.SetUseGravity(false);
 }

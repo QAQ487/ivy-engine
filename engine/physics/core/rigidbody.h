@@ -37,7 +37,7 @@ DirectX::XMFLOAT3 Rigidbody_ApplyInvInertiaWorld(
 	const DirectX::XMFLOAT3& rotationDeg,
 	const DirectX::XMFLOAT3& worldVec);
 
-// Integrate a world-space finite rotation (radians) into a ZYX Euler pose.
+// Integrate a world-space finite rotation (radians) into an Euler pose (degrees).
 void Rigidbody_ApplyWorldDeltaRotation(
 	DirectX::XMFLOAT3& rotationDeg,
 	const DirectX::XMFLOAT3& dThetaRad);
