@@ -3,35 +3,34 @@
   "settings": {
     "renderPath": "3d",
     "physicsMode": "3d",
-    "camera": {
-      "mode": "scene",
-      "node": "GoalCamera"
-    },
     "render": {
       "clearColor": [
-        0.69,
-        0.77,
-        0.87,
+        0.46,
+        0.58,
+        0.74,
         1.0
       ],
       "defaultShader": "standard",
+      "skyboxEnabled": false,
       "fogEnabled": false,
-      "skyboxEnabled": true,
-      "skyboxCubemap": "rom/skybox/MySkybox.dds",
       "shadowMode": "csm",
       "shadowQuality": "high",
-      "shadowDistance": 40.0,
-      "shadowAmbientStrength": 0.3
+      "shadowDistance": 45.0,
+      "shadowAmbientStrength": 0.35
+    },
+    "camera": {
+      "mode": "scene",
+      "node": "Camera"
     },
     "debugCamera": {
       "mode": "fly",
       "enabledOnPlay": false,
-      "yawDeg": 29.0,
-      "pitchDeg": -4.0,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
       "position": {
-        "x": -5.0,
-        "y": 1.8,
-        "z": -8.0
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
       }
     }
   },
@@ -45,12 +44,12 @@
           "posX": 0,
           "posY": 12,
           "posZ": 0,
-          "rotX": 42,
+          "rotX": 45,
           "rotY": -35,
           "rotZ": 0,
-          "scaleX": 1,
-          "scaleY": 1,
-          "scaleZ": 1
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
         },
         "DirectionalLight": {
           "enabled": true,
@@ -60,7 +59,7 @@
             0.95,
             0.86
           ],
-          "intensity": 1.25,
+          "intensity": 1.15,
           "specColor": [
             1,
             1,
@@ -82,9 +81,9 @@
           "rotX": 60,
           "rotY": 160,
           "rotZ": 0,
-          "scaleX": 1,
-          "scaleY": 1,
-          "scaleZ": 1
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
         },
         "DirectionalLight": {
           "enabled": true,
@@ -94,7 +93,7 @@
             0.62,
             1.0
           ],
-          "intensity": 0.25,
+          "intensity": 0.3,
           "specColor": [
             1,
             1,
@@ -105,44 +104,44 @@
       }
     },
     {
-      "name": "GoalCamera",
+      "name": "Camera",
       "tag": 0,
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": -5.0,
-          "posY": 1.8,
-          "posZ": -8.0,
-          "rotX": 4.0,
-          "rotY": 29.0,
+          "posX": -3.2,
+          "posY": 4.6,
+          "posZ": -10.6,
+          "rotX": 17,
+          "rotY": 0,
           "rotZ": 0,
-          "scaleX": 1,
-          "scaleY": 1,
-          "scaleZ": 1
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
         },
         "Camera": {
           "enabled": true,
           "fov": 50.0,
           "nearClip": 0.1,
-          "farClip": 200.0
+          "farClip": 300.0
         }
       }
     },
     {
-      "name": "Pitch",
+      "name": "Floor",
       "tag": 2,
       "children": [],
       "components": {
         "SceneTransform": {
           "posX": 0,
-          "posY": -0.1,
+          "posY": -0.25,
           "posZ": 0,
           "rotX": 0,
           "rotY": 0,
           "rotZ": 0,
-          "scaleX": 40,
-          "scaleY": 0.2,
-          "scaleZ": 40
+          "scaleX": 60,
+          "scaleY": 0.5,
+          "scaleZ": 60
         },
         "visual": {
           "model": "rom/model/primitives/Cube.fbx",
@@ -150,18 +149,18 @@
         },
         "Material": {
           "color": [
-            0.22,
-            0.52,
-            0.2
+            0.3,
+            0.47,
+            0.3
           ],
           "metallic": 0.0,
           "roughness": 0.95
         },
         "BoxCollider": {
           "colliderCenter": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
+            "x": 0,
+            "y": 0,
+            "z": 0
           },
           "halfExtents": {
             "x": 0.5,
@@ -678,7 +677,287 @@
             "aimLowY": 0.5,
             "aimHighY": 1.9,
             "gravity": 9.81,
-            "resetNet": 1
+            "resetNet": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Sheet Cloth",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.4,
+          "posY": 0,
+          "posZ": -0.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Cloth": {
+          "preset": "sheet",
+          "width": 4.6,
+          "depth": 4.6,
+          "height": 2.4,
+          "pin": "corners",
+          "cellSize": 0.13,
+          "mass": 2.5,
+          "stiffness": 800.0,
+          "shearStiffness": 400.0,
+          "bendStiffness": 40.0,
+          "damping": 0.6,
+          "airDrag": 0.3,
+          "maxStretch": 1.12,
+          "stretchIterations": 3,
+          "substeps": 16,
+          "ground": true,
+          "collideBalls": true,
+          "texture": "rom/texture/cloth/checker.png",
+          "uvTileSize": 1.15,
+          "alphaCutoff": 0.0,
+          "castShadows": true,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Sheet Pole 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -9.73,
+          "posY": 1.2,
+          "posZ": -2.83,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 2.4,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.9,
+            0.9,
+            0.92
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        }
+      }
+    },
+    {
+      "name": "Sheet Pole 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.07,
+          "posY": 1.2,
+          "posZ": -2.83,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 2.4,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.9,
+            0.9,
+            0.92
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        }
+      }
+    },
+    {
+      "name": "Sheet Pole 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -9.73,
+          "posY": 1.2,
+          "posZ": 1.83,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 2.4,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.9,
+            0.9,
+            0.92
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        }
+      }
+    },
+    {
+      "name": "Sheet Pole 4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.07,
+          "posY": 1.2,
+          "posZ": 1.83,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.12,
+          "scaleY": 2.4,
+          "scaleZ": 0.12
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.9,
+            0.9,
+            0.92
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        }
+      }
+    },
+    {
+      "name": "Heavy Ball",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.9,
+          "posY": 5.2,
+          "posZ": -0.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/primitives/Sphere.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.9,
+            0.22,
+            0.18
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "SphereCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "showDebugCollider": false,
+          "isTrigger": false
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 5.0,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.1,
+          "friction": 0.6
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 8.0,
+            "delay": 0.5
+          }
+        }
+      }
+    },
+    {
+      "name": "Light Ball",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -6.2,
+          "posY": 5.2,
+          "posZ": 0.1,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.6,
+          "scaleY": 0.6,
+          "scaleZ": 0.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Sphere.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1.0,
+            0.8,
+            0.15
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        },
+        "SphereCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "radius": 0.5,
+          "showDebugCollider": false,
+          "isTrigger": false
+        },
+        "Rigidbody": {
+          "useGravity": true,
+          "isKinematic": false,
+          "mass": 0.4,
+          "drag": 0.05,
+          "angularDrag": 0.1,
+          "restitution": 0.3,
+          "friction": 0.6
+        },
+        "Script": {
+          "scriptClass": "SampleDropperScript",
+          "properties": {
+            "interval": 8.0,
+            "delay": 4.0
           }
         }
       }
@@ -689,9 +968,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": -18,
+          "posX": -22,
           "posY": 0,
-          "posZ": 12.0,
+          "posZ": 13.0,
           "rotX": 0,
           "rotY": 0,
           "rotZ": 0,
@@ -711,9 +990,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": -14,
+          "posX": -18,
           "posY": 0,
-          "posZ": 13.5,
+          "posZ": 14.5,
           "rotX": 0,
           "rotY": 47,
           "rotZ": 0,
@@ -733,9 +1012,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": -10,
+          "posX": -14,
           "posY": 0,
-          "posZ": 15.0,
+          "posZ": 16.0,
           "rotX": 0,
           "rotY": 94,
           "rotZ": 0,
@@ -755,9 +1034,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": -6,
+          "posX": -10,
           "posY": 0,
-          "posZ": 12.0,
+          "posZ": 13.0,
           "rotX": 0,
           "rotY": 141,
           "rotZ": 0,
@@ -777,9 +1056,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": -2,
+          "posX": -6,
           "posY": 0,
-          "posZ": 13.5,
+          "posZ": 14.5,
           "rotX": 0,
           "rotY": 188,
           "rotZ": 0,
@@ -799,9 +1078,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 2,
+          "posX": -2,
           "posY": 0,
-          "posZ": 15.0,
+          "posZ": 16.0,
           "rotX": 0,
           "rotY": 235,
           "rotZ": 0,
@@ -821,9 +1100,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 6,
+          "posX": 2,
           "posY": 0,
-          "posZ": 12.0,
+          "posZ": 13.0,
           "rotX": 0,
           "rotY": 282,
           "rotZ": 0,
@@ -843,9 +1122,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 10,
+          "posX": 6,
           "posY": 0,
-          "posZ": 13.5,
+          "posZ": 14.5,
           "rotX": 0,
           "rotY": 329,
           "rotZ": 0,
@@ -865,9 +1144,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 14,
+          "posX": 10,
           "posY": 0,
-          "posZ": 15.0,
+          "posZ": 16.0,
           "rotX": 0,
           "rotY": 376,
           "rotZ": 0,
@@ -887,9 +1166,9 @@
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 18,
+          "posX": 14,
           "posY": 0,
-          "posZ": 12.0,
+          "posZ": 13.0,
           "rotX": 0,
           "rotY": 423,
           "rotZ": 0,
@@ -902,6 +1181,162 @@
           "shader": "standard"
         }
       }
+    },
+    {
+      "name": "Backdrop Pine 11",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 18,
+          "posY": 0,
+          "posZ": 14.5,
+          "rotX": 0,
+          "rotY": 470,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD1.fbx",
+          "shader": "standard"
+        }
+      }
     }
-  ]
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "1  CLOTH SIMULATION",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L",
+        "anchor": "CENTER",
+        "position": {
+          "x": -470,
+          "y": 420
+        },
+        "text": "SHEET : HEAVY / LIGHT BALL",
+        "fontSize": 1.6,
+        "characterSpacing": 27.2,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "Rr",
+        "anchor": "CENTER",
+        "position": {
+          "x": 420,
+          "y": 420
+        },
+        "text": "GOAL NET",
+        "fontSize": 1.6,
+        "characterSpacing": 27.2,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
 }

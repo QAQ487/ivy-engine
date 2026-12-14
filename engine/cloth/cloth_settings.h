@@ -5,7 +5,9 @@
 // one of these plus the simulated cloth.
 //
 //   "Cloth": {
-//     "preset": "goalNet",                       // the only shape so far
+//     "preset": "goalNet",                       // or "sheet" (horizontal cloth)
+//     "depth": 4.0, "pin": "corners",            // sheet only: Z size; "corners" | "edges"
+//                                                // (sheet: width = X size, height = drop height)
 //     "width": 7.32, "height": 2.44,             // goal mouth (m)
 //     "depthTop": 1.0, "depthBottom": 2.0,       // roof depth / ground depth (m)
 //     "cellSize": 0.12,                          // simulated grid spacing (m)
@@ -48,6 +50,7 @@
 namespace cloth {
 
 inline constexpr const char* kPresetGoalNet = "goalNet";
+inline constexpr const char* kPresetSheet = "sheet";
 inline constexpr const char* kDefaultNetTexture = "rom/texture/cloth/goal_net.png";
 inline constexpr float kMaxGravityScale = 10.0f;
 inline constexpr int kAnyBallTag = -1;

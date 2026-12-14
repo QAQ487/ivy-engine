@@ -85,7 +85,7 @@ JSON type names come from each component's `GetTypeName()` (via `REGISTER_COMPON
 | `Audio` | `api:AudioComponent` |
 | `AudioListener` | `api:AudioListenerComponent` |
 | `Terrain` | `api:TerrainComponent` (heightmap terrain, ADR 0011; fields below) |
-| `Cloth` | `api:ClothComponent` (mass-spring goal net, ADR 0012; fields below) |
+| `Cloth` | `api:ClothComponent` (mass-spring goal net or sheet, ADR 0012; fields below) |
 
 ### `Audio` fields
 
@@ -143,11 +143,13 @@ Shaded by the scene's `render.defaultShader`. Script height queries: `api:Script
 
 ### `Cloth` fields
 
-Mass-spring cloth (ADR 0012), currently a parametric goal net. The node's world position, rotation Y and scale X place it. It rests in its built shape in Edit mode and is simulated in Play (from rest; pinned edges follow the node; back to rest on Stop). Missing or wrong-typed keys keep their defaults; numbers are clamped.
+Mass-spring cloth (ADR 0012): a parametric goal net or a flat sheet. The node's world position, rotation Y and scale X place it. It rests in its built shape in Edit mode and is simulated in Play (from rest; pinned edges follow the node; back to rest on Stop). Missing or wrong-typed keys keep their defaults; numbers are clamped.
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `preset` | `"goalNet"` | Cloth shape; only `goalNet` exists (others read as it) |
+| `preset` | `"goalNet"` | `goalNet`, or `sheet`: a flat horizontal rectangle centred on the node, `width` (X) × `depth` (Z) at `height` above it (others read as `goalNet`) |
+| `depth` | `4` | `sheet` only: size along local Z (0.3–30) |
+| `pin` | `"corners"` | `sheet` only: `corners` or `edges` (all four sides) |
 | `width`, `height` | `7.32`, `2.44` | Goal mouth in metres (0.5–30, 0.3–10). The goal line is the node's local z = 0; the net extends along local +Z |
 | `depthTop`, `depthBottom` | `1`, `2` | Net depth at the crossbar / ground (0–10, 0.1–10) |
 | `cellSize` | `0.12` | Spring spacing (0.03–2); grows when the net would exceed 20000 particles |

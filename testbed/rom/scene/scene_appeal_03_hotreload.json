@@ -3,25 +3,35 @@
   "settings": {
     "renderPath": "3d",
     "physicsMode": "none",
+    "render": {
+      "clearColor": [
+        0.16,
+        0.18,
+        0.26,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "skyboxEnabled": false,
+      "fogEnabled": false,
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 60.0,
+      "shadowAmbientStrength": 0.35
+    },
     "camera": {
       "mode": "scene",
       "node": "Camera"
     },
-    "render": {
-      "clearColor": [
-        0.69,
-        0.77,
-        0.87,
-        1.0
-      ],
-      "defaultShader": "standard",
-      "fogEnabled": false,
-      "skyboxEnabled": true,
-      "skyboxCubemap": "rom/skybox/MySkybox.dds",
-      "shadowMode": "csm",
-      "shadowQuality": "high",
-      "shadowDistance": 40.0,
-      "shadowAmbientStrength": 0.3
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
     }
   },
   "nodes": [
@@ -34,12 +44,12 @@
           "posX": 0,
           "posY": 12,
           "posZ": 0,
-          "rotX": 42,
-          "rotY": -35,
+          "rotX": 50,
+          "rotY": -25,
           "rotZ": 0,
-          "scaleX": 1,
-          "scaleY": 1,
-          "scaleZ": 1
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
         },
         "DirectionalLight": {
           "enabled": true,
@@ -49,7 +59,7 @@
             0.95,
             0.86
           ],
-          "intensity": 1.25,
+          "intensity": 1.15,
           "specColor": [
             1,
             1,
@@ -71,9 +81,9 @@
           "rotX": 60,
           "rotY": 160,
           "rotZ": 0,
-          "scaleX": 1,
-          "scaleY": 1,
-          "scaleZ": 1
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
         },
         "DirectionalLight": {
           "enabled": true,
@@ -83,7 +93,7 @@
             0.62,
             1.0
           ],
-          "intensity": 0.25,
+          "intensity": 0.3,
           "specColor": [
             1,
             1,
@@ -100,37 +110,37 @@
       "components": {
         "SceneTransform": {
           "posX": 0,
-          "posY": 4,
-          "posZ": -11,
-          "rotX": 16,
+          "posY": 3.8,
+          "posZ": -10,
+          "rotX": 13,
           "rotY": 0,
           "rotZ": 0,
-          "scaleX": 1,
-          "scaleY": 1,
-          "scaleZ": 1
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
         },
         "Camera": {
           "enabled": true,
           "fov": 50.0,
           "nearClip": 0.1,
-          "farClip": 250.0
+          "farClip": 300.0
         }
       }
     },
     {
       "name": "Floor",
-      "tag": 0,
+      "tag": 2,
       "children": [],
       "components": {
         "SceneTransform": {
           "posX": 0,
-          "posY": -0.1,
+          "posY": -0.25,
           "posZ": 0,
           "rotX": 0,
           "rotY": 0,
           "rotZ": 0,
           "scaleX": 30,
-          "scaleY": 0.2,
+          "scaleY": 0.5,
           "scaleZ": 30
         },
         "visual": {
@@ -139,30 +149,44 @@
         },
         "Material": {
           "color": [
-            0.28,
-            0.3,
-            0.34
+            0.55,
+            0.57,
+            0.62
           ],
           "metallic": 0.0,
-          "roughness": 0.9
+          "roughness": 0.95
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
         }
       }
     },
     {
-      "name": "EDIT ME Cube",
+      "name": "Back Wall",
       "tag": 0,
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": -3,
-          "posY": 1,
-          "posZ": 0,
+          "posX": 0,
+          "posY": 2.5,
+          "posZ": 4,
           "rotX": 0,
           "rotY": 0,
           "rotZ": 0,
-          "scaleX": 2,
-          "scaleY": 2,
-          "scaleZ": 2
+          "scaleX": 14,
+          "scaleY": 5,
+          "scaleZ": 0.3
         },
         "visual": {
           "model": "rom/model/primitives/Cube.fbx",
@@ -170,30 +194,92 @@
         },
         "Material": {
           "color": [
-            0.85,
-            0.2,
-            0.2
+            0.22,
+            0.25,
+            0.36
           ],
           "metallic": 0.0,
-          "roughness": 0.6
+          "roughness": 0.9
         }
       }
     },
     {
-      "name": "EDIT ME Sphere",
+      "name": "EDIT ME Pillar Red",
       "tag": 0,
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 0,
-          "posY": 1,
+          "posX": -3.6,
+          "posY": 0.9,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 20,
+          "rotZ": 0,
+          "scaleX": 1.3,
+          "scaleY": 1.8,
+          "scaleZ": 1.3
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.95,
+            0.2,
+            0.2
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        }
+      }
+    },
+    {
+      "name": "EDIT ME Pillar Green",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.2,
+          "posY": 1.5,
           "posZ": 0,
           "rotX": 0,
           "rotY": 0,
           "rotZ": 0,
-          "scaleX": 2,
-          "scaleY": 2,
-          "scaleZ": 2
+          "scaleX": 1.3,
+          "scaleY": 3.0,
+          "scaleZ": 1.3
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cylinder.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.2,
+            0.85,
+            0.35
+          ],
+          "metallic": 0.0,
+          "roughness": 0.4
+        }
+      }
+    },
+    {
+      "name": "EDIT ME Sphere Blue",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.4,
+          "posY": 1.1,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 2.2,
+          "scaleY": 2.2,
+          "scaleZ": 2.2
         },
         "visual": {
           "model": "rom/model/primitives/Sphere.fbx",
@@ -201,30 +287,30 @@
         },
         "Material": {
           "color": [
-            0.2,
+            0.15,
             0.55,
-            0.9
+            1.0
           ],
           "metallic": 0.0,
-          "roughness": 0.3
+          "roughness": 0.25
         }
       }
     },
     {
-      "name": "EDIT ME Donut",
+      "name": "EDIT ME Donut Gold",
       "tag": 0,
       "children": [],
       "components": {
         "SceneTransform": {
-          "posX": 3,
-          "posY": 1.2,
+          "posX": 3.9,
+          "posY": 1.6,
           "posZ": 0,
-          "rotX": 0,
+          "rotX": 70,
           "rotY": 0,
           "rotZ": 0,
-          "scaleX": 2,
-          "scaleY": 2,
-          "scaleZ": 2
+          "scaleX": 2.2,
+          "scaleY": 2.2,
+          "scaleZ": 2.2
         },
         "visual": {
           "model": "rom/model/primitives/Donut.fbx",
@@ -232,15 +318,128 @@
         },
         "Material": {
           "color": [
-            0.95,
-            0.7,
-            0.15
+            1.0,
+            0.72,
+            0.1
           ],
           "metallic": 0.0,
-          "roughness": 0.35
+          "roughness": 0.3
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 40.0
+          }
         }
       }
     }
   ],
-  "canvas": {}
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "3  HOT RELOAD",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "Hint",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": 420
+        },
+        "text": "EDIT THE SCENE JSON AND SAVE",
+        "fontSize": 2.0,
+        "characterSpacing": 34.0,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1.0,
+          "g": 0.85,
+          "b": 0.2,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
 }

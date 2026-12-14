@@ -250,13 +250,50 @@ GoalNetDesc SanitizeGoalNetDesc(const GoalNetDesc& in) {
     s.mass = Clamp(in.mass, d.mass, 0.01f, 1000.0f);
     s.uvTileSize = Clamp(in.uvTileSize, d.uvTileSize, 0.01f, 100.0f);
     s.pinBackTop = in.pinBackTop;
-    while (EstimateParticles(ComputeLayout(s)) > kMaxGoalNetParticles) s.cellSize *= 1.25f;
+    s.sheet = in.sheet;
+    s.depth = Clamp(in.depth, d.depth, 0.3f, 30.0f);
+    s.pinEdges = in.pinEdges;
+    auto particles = [&s]() {
+        return s.sheet ? (Cells(s.width, s.cellSize) + 1) * (Cells(s.depth, s.cellSize) + 1)
+                       : EstimateParticles(ComputeLayout(s));
+    };
+    while (particles() > kMaxGoalNetParticles) s.cellSize *= 1.25f;
     return s;
 }
+
+namespace {
+
+// One horizontal grid at y = height; normals face up.
+bool BuildSheet(const GoalNetDesc& d, Cloth& out) {
+    const int cols = Cells(d.width, d.cellSize) + 1;
+    const int rows = Cells(d.depth, d.cellSize) + 1;
+    const float invTile = 1.0f / d.uvTileSize;
+    Builder b(out);
+    std::vector<uint32_t> grid(static_cast<size_t>(rows) * cols);
+    std::vector<Uv> uv(grid.size());
+    for (int r = 0; r < rows; ++r) {
+        const bool edgeRow = r == 0 || r == rows - 1;
+        for (int c = 0; c < cols; ++c) {
+            const bool edgeColumn = c == 0 || c == cols - 1;
+            const float x = d.width * (static_cast<float>(c) / static_cast<float>(cols - 1) - 0.5f);
+            const float z = d.depth * (static_cast<float>(r) / static_cast<float>(rows - 1) - 0.5f);
+            const size_t node = static_cast<size_t>(r) * cols + c;
+            grid[node] = b.Add({x, d.height, z},
+                               d.pinEdges ? (edgeRow || edgeColumn) : (edgeRow && edgeColumn));
+            uv[node] = {x * invTile, z * invTile};
+        }
+    }
+    b.Connect(grid, uv, rows, cols);
+    return b.Finish(d.mass, {0.0f, d.height - 1.0f, 0.0f});
+}
+
+} // namespace
 
 bool BuildGoalNet(const GoalNetDesc& rawDesc, Cloth& out) {
     out = Cloth{};
     const GoalNetDesc d = SanitizeGoalNetDesc(rawDesc);
+    if (d.sheet)
+        return BuildSheet(d, out);
     const Layout l = ComputeLayout(d);
     const int rows = l.roofRows + l.backRows + 1; // sheet particle rows
     const int cols = l.columns + 1;
