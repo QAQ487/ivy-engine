@@ -17,6 +17,18 @@
 #include <filesystem>
 #include <iterator>
 
+// Immutable once decoded: voices read it directly, so holders only share it.
+struct WavData {
+    std::vector<BYTE> audio;
+    // Whole voice format: XAudio2 reads sizeof(WAVEFORMATEX) + cbSize bytes,
+    // so WAVE_FORMAT_EXTENSIBLE (cbSize 22) and ADPCM (cbSize 32) need room
+    // past the 18-byte WAVEFORMATEX.
+    union VoiceFormat {
+        WAVEFORMATEX ex;
+        BYTE         bytes[64];
+    } format = {};
+};
+
  // Internal structure to hold all data for a single sound
 struct Playback {
     std::string contentPath;
@@ -30,14 +42,7 @@ struct Playback {
 
     // XAudio2 Data
     IXAudio2SourceVoice* sourceVoice = nullptr;
-    std::vector<BYTE>                           audioData; // Owns the raw WAV data
-    // Whole voice format: XAudio2 reads sizeof(WAVEFORMATEX) + cbSize bytes,
-    // so WAVE_FORMAT_EXTENSIBLE (cbSize 22) and ADPCM (cbSize 32) need room
-    // past the 18-byte WAVEFORMATEX. Copied by value with the Playback.
-    union VoiceFormat {
-        WAVEFORMATEX ex;
-        BYTE         bytes[64];
-    } format = {};
+    std::shared_ptr<const WavData>              wav; // Outlives the voice
 
     // 3D Data
     DirectX::XMFLOAT3           position;
@@ -155,42 +160,55 @@ void AudioManager::Update() {
 // ---------------------------------------------------------------------------
 // Helper: Load WAV from disk
 // ---------------------------------------------------------------------------
+static std::shared_ptr<const WavData> DecodeWav(const std::filesystem::path& file,
+    const std::string& path) {
+    std::vector<std::uint8_t> bytes;
+    try {
+        std::ifstream in(file, std::ios::binary);
+        if (!in) return nullptr;
+        bytes.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+    catch (...) {
+        return nullptr;
+    }
+
+    wav_parse::WavChunks chunks;
+    if (!wav_parse::ParseRiffWave(bytes.data(), bytes.size(), &chunks)) return nullptr;
+
+    auto wav = std::make_shared<WavData>();
+    static_assert(sizeof(WAVEFORMATEX) == wav_parse::kWaveFormatExSize, "WAVEFORMATEX size");
+    wav_parse::FormatCopy copy;
+    if (!wav_parse::PlanFormatCopy(bytes.data() + chunks.fmtOffset, chunks.fmtSize,
+            sizeof(wav->format.bytes), &copy)) {
+        const std::string msg = "AudioManager: unsupported WAV format chunk (cbSize too large): " + path + "\n";
+        hal::DebugWriteA(msg.c_str());
+        return nullptr;
+    }
+    memcpy(wav->format.bytes, bytes.data() + chunks.fmtOffset, copy.bytes);
+    if (copy.zeroCbSize)
+        wav->format.ex.cbSize = 0;
+
+    const auto dataBegin = bytes.begin() + static_cast<std::ptrdiff_t>(chunks.dataOffset);
+    wav->audio.assign(dataBegin, dataBegin + static_cast<std::ptrdiff_t>(chunks.dataSize));
+    return wav;
+}
+
 bool AudioManager::LoadWav(const std::string& path, Playback* outSource) {
     outSource->contentPath = path;
 
     // UTF-8 safe: rom/ paths resolve project-then-resources; other paths stay
     // literal. mmioOpenA decoded the path as the ANSI code page instead.
-    std::vector<std::uint8_t> bytes;
     try {
         const std::filesystem::path file = content_path::ReadableFileCurrent(path);
         if (file.empty()) return false;
-        std::ifstream in(file, std::ios::binary);
-        if (!in) return false;
-        bytes.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        outSource->wav = m_wavCache.Get(file, [&](const std::filesystem::path& full) {
+            return DecodeWav(full, path);
+        });
     }
     catch (...) {
         return false;
     }
-
-    wav_parse::WavChunks chunks;
-    if (!wav_parse::ParseRiffWave(bytes.data(), bytes.size(), &chunks)) return false;
-
-    static_assert(sizeof(WAVEFORMATEX) == wav_parse::kWaveFormatExSize, "WAVEFORMATEX size");
-    wav_parse::FormatCopy copy;
-    if (!wav_parse::PlanFormatCopy(bytes.data() + chunks.fmtOffset, chunks.fmtSize,
-            sizeof(outSource->format.bytes), &copy)) {
-        const std::string msg = "AudioManager: unsupported WAV format chunk (cbSize too large): " + path + "\n";
-        hal::DebugWriteA(msg.c_str());
-        return false;
-    }
-    memset(&outSource->format, 0, sizeof(outSource->format));
-    memcpy(outSource->format.bytes, bytes.data() + chunks.fmtOffset, copy.bytes);
-    if (copy.zeroCbSize)
-        outSource->format.ex.cbSize = 0;
-
-    const auto dataBegin = bytes.begin() + static_cast<std::ptrdiff_t>(chunks.dataOffset);
-    outSource->audioData.assign(dataBegin, dataBegin + static_cast<std::ptrdiff_t>(chunks.dataSize));
-    return true;
+    return outSource->wav != nullptr;
 }
 
 // ---------------------------------------------------------------------------
@@ -209,7 +227,7 @@ void AudioManager::PlaySFX3D(const std::string& id, const std::string& path, con
     source->position = position;
 
     // Create Source Voice
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
 
     // --- 3D Setup (The Fix) ---
     // We force the Emitter calculation to be MONO (1 channel) regardless of the file.
@@ -231,8 +249,8 @@ void AudioManager::PlaySFX3D(const std::string& id, const std::string& path, con
 
     // Submit Buffer
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
 
     source->sourceVoice->SubmitSourceBuffer(&buffer);
@@ -255,11 +273,11 @@ void AudioManager::PlaySFX(const std::string& id, const std::string& path, float
     source->isLooping = loop;
     source->baseVolume = volume;
 
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
 
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
 
     source->sourceVoice->SubmitSourceBuffer(&buffer);
@@ -279,11 +297,11 @@ void AudioManager::PlayBGM(const std::string& id, const std::string& path, float
     source->isLooping = loop;
     source->baseVolume = volume;
 
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
 
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
 
     source->sourceVoice->SubmitSourceBuffer(&buffer);
@@ -303,11 +321,11 @@ void AudioManager::PlayVoice(const std::string& id, const std::string& path, flo
     source->isLooping = false;
     source->baseVolume = volume;
 
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
 
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
 
     source->sourceVoice->SubmitSourceBuffer(&buffer);
     source->sourceVoice->Start();
@@ -356,17 +374,15 @@ void AudioManager::PlayBGM(const std::string& id, float volume, bool loop) {
     source->baseVolume = volume;
     source->isLoaded = false; // Now it's playing, not just loaded
     
-    // Deep copy audio data
-    source->audioData = loaded->audioData; // std::vector does deep copy
-    source->format = loaded->format;
+    source->wav = loaded->wav;
     
     // Create Source Voice
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
     
     // Submit Buffer
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
     
     source->sourceVoice->SubmitSourceBuffer(&buffer);
@@ -413,17 +429,15 @@ void AudioManager::PlaySFX(const std::string& id, float volume, bool loop) {
     source->baseVolume = volume;
     source->isLoaded = false; // Now it's playing, not just loaded
     
-    // Deep copy audio data
-    source->audioData = loaded->audioData; // std::vector does deep copy
-    source->format = loaded->format;
+    source->wav = loaded->wav;
     
     // Create Source Voice
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
     
     // Submit Buffer
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
     
     source->sourceVoice->SubmitSourceBuffer(&buffer);
@@ -470,17 +484,15 @@ void AudioManager::PlayVoice(const std::string& id, float volume) {
     source->baseVolume = volume;
     source->isLoaded = false; // Now it's playing, not just loaded
     
-    // Deep copy audio data
-    source->audioData = loaded->audioData; // std::vector does deep copy
-    source->format = loaded->format;
+    source->wav = loaded->wav;
     
     // Create Source Voice
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
     
     // Submit Buffer
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = 0; // Voice never loops
     
     source->sourceVoice->SubmitSourceBuffer(&buffer);
@@ -545,9 +557,7 @@ void AudioManager::PlaySFX3D(const std::string& id, float volume, bool loop) {
     source->isLoaded = false; // Now it's playing, not just loaded
     source->gameObject = nullptr; // Will be set separately if needed
     
-    // Deep copy audio data
-    source->audioData = loaded->audioData; // std::vector does deep copy
-    source->format = loaded->format;
+    source->wav = loaded->wav;
     
     // Copy 3D data
     source->position = loaded->position;
@@ -563,12 +573,12 @@ void AudioManager::PlaySFX3D(const std::string& id, float volume, bool loop) {
     source->dspSettings.pMatrixCoefficients = source->matrixCoefficients.data();
     
     // Create Source Voice
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex))) return;
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex))) return;
     
     // Submit Buffer
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
     
     source->sourceVoice->SubmitSourceBuffer(&buffer);
@@ -614,7 +624,7 @@ void AudioManager::Apply3DAudio(Playback* source) {
     }
 
     // 5. Apply to Voice (Handling Stereo Files correctly)
-    int voiceChannels = source->format.ex.nChannels;
+    int voiceChannels = source->wav->format.ex.nChannels;
 
     if (voiceChannels == 1) {
         // Mono File: Direct mapping
@@ -656,7 +666,7 @@ void AudioManager::Stop(const std::string& id) {
             it->second->sourceVoice->DestroyVoice();
             it->second->sourceVoice = nullptr;
         }
-        m_sources.erase(it); // Unique_ptr handles cleanup of audioData
+        m_sources.erase(it); // Unique_ptr releases the shared WAV data
     }
 }
 
@@ -907,12 +917,12 @@ void AudioManager::Setup3DEmitter(Playback* source, const DirectX::XMFLOAT3& pos
 
 bool AudioManager::SubmitAndStart(Playback* source, bool loop) {
     if (!source || !m_xaudio) return false;
-    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->format.ex)))
+    if (FAILED(m_xaudio->CreateSourceVoice(&source->sourceVoice, &source->wav->format.ex)))
         return false;
 
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)source->audioData.size();
-    buffer.pAudioData = source->audioData.data();
+    buffer.AudioBytes = (UINT32)source->wav->audio.size();
+    buffer.pAudioData = source->wav->audio.data();
     buffer.LoopCount = loop ? XAUDIO2_LOOP_INFINITE : 0;
     source->sourceVoice->SubmitSourceBuffer(&buffer);
     source->sourceVoice->Start();
@@ -991,8 +1001,7 @@ AudioPlaybackId AudioManager::StartInstanceFromLoaded(const std::string& loadedI
     playback->baseVolume = Clamp01(volume);
     playback->isLoaded = false;
     playback->persistAcrossScene = persistAcrossScene;
-    playback->audioData = loaded->audioData;
-    playback->format = loaded->format;
+    playback->wav = loaded->wav;
     playback->position = loaded->position;
 
     if (playback->is3D)
@@ -1077,6 +1086,7 @@ void AudioManager::StopSceneInstances() {
         DestroyPlaybackVoice(it->second.get());
         it = m_instances.erase(it);
     }
+    m_wavCache.DropUnused();
 }
 
 bool AudioManager::LoadBusVolumesFromProjectFile(const std::string& projectJsonPath) {
@@ -1160,8 +1170,7 @@ bool AudioManager::ReloadContent(const std::string& path) {
         auto& source = *entry.second;
         if (!matches(source)) continue;
         DestroyPlaybackVoice(&source);
-        source.audioData = candidate.audioData;
-        source.format = candidate.format;
+        source.wav = candidate.wav;
     }
     return true;
 }
