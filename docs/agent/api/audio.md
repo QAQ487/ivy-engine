@@ -6,8 +6,11 @@ Registered types: `Audio` → `api:AudioComponent`, `AudioListener` → `api:Aud
 
 Script helpers:
 
-- `api:ScriptApi_FindAudioComponent`
-- `api:ScriptApi_Audio_Play` / `api:ScriptApi_Audio_Stop`
+- `AudioComponent* ScriptApi_FindAudioComponent(engine::GameObject& object)` — `api:ScriptApi_FindAudioComponent`: the object's own `Audio` component (children are not searched), or `nullptr`.
+- `void ScriptApi_Audio_Play(AudioComponent* component)` — `api:ScriptApi_Audio_Play`: starts `clipPath` from the beginning, stopping this component's previous playback first. One component plays one sound at a time; use several components to overlap.
+- `void ScriptApi_Audio_Stop(AudioComponent* component)` — `api:ScriptApi_Audio_Stop`.
+
+Both accept `nullptr`. Only WAV files load. JSON keys: [`../scene-prefab.md`](../scene-prefab.md) `Audio` fields.
 
 Do not assign `clipPath` from a script (see [`../scripting.md`](../scripting.md)). To change the clip at run time call the component's virtual `Deserialize` with `{"clipPath": ..., "bus": ..., "volume": ..., "loop": ..., "autoPlay": ...}`; fields left out return to their defaults.
 - `api:ScriptApi_AudioSetMasterVolume` / `api:ScriptApi_AudioGetMasterVolume`
