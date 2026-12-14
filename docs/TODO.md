@@ -19,26 +19,40 @@
 ### B. Testbed 場景
 
 - [ ] `scene_shadow_volume`：圓環陰影見到窿、落喺斜坡；鏡頭行入影唔反轉；天空唔暗；轉光源即時更新。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：影落斜坡、天空冇變暗、圓環會轉。未驗：圓環影見唔見到窿、鏡頭行入影、轉光源。
 - [ ] `scene_shadow_volume`（掉幀慢鏡）：喺 `src/app/main.cpp` `Update()` 暫時加 `Sleep(30);`，圓環一圈仍然約 10.3 秒（35°/s）。驗完刪走嗰行。
 - [ ] `scene_save_demo`：`Sleep(30)` 仲喺度時，按一下 K 只加 1；L 清 slot；Stop 再 Play，`plays` 加 1。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：K 每下加 1、L 清 slot、重開程式 `plays` 加 1。未驗：掉幀時（bridge 會停用補步），editor Stop／Play。
 - [ ] `scene_shadow_light_verify`：只有剔咗 `castShadows` 嘅燈有影；另一盞照亮影區。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：有出圖；`castShadows` 開關未驗。
 - [ ] `scene_terrain_demo`：4 層材質過渡平滑；換 PBR／Toon 跟住變；Paint、Undo、Add／Remove Layer、Save 後重開。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：地形、陰影、物件正常出圖。未驗：4 層過渡、PBR／Toon、Paint／Undo／存檔。
 - [ ] `scene_cloth_goal_demo`：網兩面有光、孔同影正確、隨風擺；波入網鼓起、唔穿網；每射前 reset；Stop 還原；inspector 改 Cell 即時重建；Debug 撞網時仍然約 60 fps。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：網、孔、影正確，網會郁同鼓起；frame avg 6.6 ms、p95 8.7 ms（最長一次 78 ms）。未驗：波有冇穿網、reset、Stop 還原、inspector。
 - [ ] `scene_lod`（兼驗 `SamplePlayerScript`）：行近行遠切換、counters、`lodEnabled` A/B、Inspector 加減 LOD＋Undo＋保存重載。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：LOD 分級同 counters 正常；`Shadow LOD Offset` 3 影變粗。但開 LOD 反而慢咗（見下面發現 3）。未驗：行走目視、Inspector。
 - [ ] `scene_lod_screen_fly`：Inspector 開關 Screen Size Mode、改 %、保存重載（畫面切換已驗收）。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：標籤同分級正常。Inspector 未驗。
 - [ ] `scene_anim_cull_fly`：`ANIM u/s` 隨視角變；轉返身 pose 冇跳；影唔凍結。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：`ANIM u/s` 8／11，熄 culling 19／0，轉身後 12／7。未驗：pose 連續、影唔凍結。
 - [ ] `scene_light_select_fly`：`lights enabled 13 | used 4`，亮區跟鏡頭，唔閃。
-- [ ] `scene_billboard_cull_fly`、`scene_particle_cull_fly`：開關 culling 同一視角畫面一樣（剔除數量已驗收）。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 Light Selection 畫面有變；修咗 local space 光照後由上面望到三個光區。未驗：`lights enabled 13 | used 4`（editor 面板）、行飛時唔閃。
+- [x] `scene_billboard_cull_fly`、`scene_particle_cull_fly`：開關 culling 同一視角畫面一樣（剔除數量已驗收）。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 culling 像素一致（只差 HUD 數字）。
 - [ ] `scene_lod`：`Shadow LOD Offset` 0–3、`Force LOD Level`、Show LOD Ranges 正常。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：`Shadow LOD Offset` 正常；Force LOD Level、Show LOD Ranges（editor）未驗。
 - [ ] `scene_audio_formats_fly`：1–7 有聲、8 靜音（WAV 重載同快取已驗收）。
-- [ ] `scene_input_rebind_demo`：R 改鍵、Enter 存、Backspace 還原；重新 Play 後保留。
+- [x] `scene_input_rebind_demo`：R 改鍵、Enter 存、Backspace 還原；重新 Play 後保留。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：改鍵、存、重開後保留、還原預設全部正常。
 - [ ] 任何有 clip 嘅 skinned 角色：Inspector **In Place** 開關正常。
 
 ### C. Runtime／打包（要一個有 GameScripts 嘅 content project）
 
 - [ ] File → Build Current Project 成功；打包版預設全螢幕，Alt+Enter 切得返；`display.startFullscreen: false` 開視窗。
 - [ ] 打包資料夾放喺中文／日文名目錄：角色有動畫（唔係 T-pose）。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：runtime 資料夾放喺中文／日文名目錄，角色有 pose（唔係 T-pose）。打包流程本身未驗。
 - [ ] `display.lockAspect16x9` 喺非 16:9 視窗有黑邊。
+  - 2026-12-14 自動（Debug runtime＋bridge 截圖）：2560×1600 全螢幕下畫面區係 2560×1440。黑邊顏色未目視。
 - [ ] `.splat`／terrain、shadow volume 嘅 `.cso` 有入包。
 - [ ] 存檔寫去 Saved Games，重開仲喺度。
 - [ ] 舊版 `GameScripts.dll` 照載入（或者清楚講原因拒絕）。
@@ -51,6 +65,12 @@
 - [ ] v58 `SetGameTimeScale(0)`：物理、動畫、粒子、布料停，UI script 照行。
 - [ ] Effekseer 剔除：effect 喺畫面邊唔會突然消失。
 - [ ] 同一 model 兩個物件用同名 clip 指向唔同檔案：Console 有 `[Visual] clip ... is ignored`。
+
+### 發現（2026-12-14，未修）
+
+1. Runtime 唔理場景嘅 `debugCamera.enabledOnPlay`，所以冇 game camera 嘅 `*_fly` 場景喺 runtime 全黑；只可以喺 editor 睇。今次係喺暫存副本加相機先驗到。
+2. ~~Point／spot light 喺物件 local space 計，放大咗嘅物件 `range` 同衰減唔啱。~~ 已修（2026-12-14）：`LightingCommon.hlsli` 改喺 world space 計距離、方向、cone 同法線。放大咗嘅場景燈光效果會變（而家先係啱）。未改：directional light 喺非等比放大嘅物件上，法線仍然喺 local space 計。
+3. Debug runtime `scene_lod`：開 Mesh LOD draw 10.6 ms，熄咗 7.2 ms（來回量兩次一致）。原因未查，Release 未量。
 
 ## 已列入目前 backlog（尚未驗收完成）
 
