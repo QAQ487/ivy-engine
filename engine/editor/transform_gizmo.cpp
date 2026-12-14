@@ -341,7 +341,11 @@ void Draw(GameObject* selected) {
     ImGuizmo::SetRect(c.x, c.y, c.w, c.h);
     ImGuizmo::SetOrthographic(GetCamera().orthographic);
     // PassthruCentralNode: WantCaptureMouse is false over the empty central node.
-    ImGuizmo::Enable(!EditorDocking_WantCaptureMouseForGame());
+    // ImGuizmo itself requests capture while hovered or dragged, so that must not
+    // disable it. Popups still block it.
+    ImGuizmo::Enable(!ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopup)
+        && (ImGuizmo::IsUsing() || ImGuizmo::IsOver()
+            || !EditorDocking_WantCaptureMouseForGame()));
 
     float view[16], proj[16], matrix[16];
     BuildCameraMatrices(GetCamera(), c.w, c.h, view, proj);

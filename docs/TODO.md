@@ -10,32 +10,33 @@
 
 ### A. Editor 本身（唔使 Play）
 
-- [ ] Theme：Engine Settings 逐組 preset × color scheme 睇；UI zoom 字清晰；Play／Stop 色正常。
-- [ ] Asset Browser：長檔名兩行＋`...`、hover 全名；Grid／List、tile size 重開後保留；CJK 檔名顯示正常。
-- [ ] Inspector 喺五個 color scheme 同好窄嘅 dock 都冇橫向捲軸。
+- [x] Theme：Engine Settings 逐組 preset × color scheme 睇；UI zoom 字清晰；Play／Stop 色正常。
+- [x] Asset Browser：長檔名兩行＋`...`、hover 全名；Grid／List、tile size 重開後保留；CJK 檔名顯示正常。
+- [x] Inspector 喺五個 color scheme 同好窄嘅 dock 都冇橫向捲軸。
 - [ ] 手動喺 `project.json` 加一個未知 key，Save Project 後仲喺度。
-- [ ] PR #7 畫面：lighting、CSM、post-process（F9／F10）、gizmo 目視冇異樣。
+- [x] PR #7 畫面：lighting、CSM、post-process、gizmo 目視冇異樣。
+  - 2026-12-14 Terry 驗收 A（上面已剔）、B 主要場景、C 打包／全螢幕／存檔。驗收時發現 gizmo 拖唔郁，已修（`transform_gizmo.cpp`）；F9／F10 熱鍵已移除。
 
 ### B. Testbed 場景
 
-- [ ] `scene_shadow_volume`：圓環陰影見到窿、落喺斜坡；鏡頭行入影唔反轉；天空唔暗；轉光源即時更新。
+- [x] `scene_shadow_volume`：圓環陰影見到窿、落喺斜坡；鏡頭行入影唔反轉；天空唔暗；轉光源即時更新。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：影落斜坡、天空冇變暗、圓環會轉。未驗：圓環影見唔見到窿、鏡頭行入影、轉光源。
 - [ ] `scene_shadow_volume`（掉幀慢鏡）：喺 `src/app/main.cpp` `Update()` 暫時加 `Sleep(30);`，圓環一圈仍然約 10.3 秒（35°/s）。驗完刪走嗰行。
 - [ ] `scene_save_demo`：`Sleep(30)` 仲喺度時，按一下 K 只加 1；L 清 slot；Stop 再 Play，`plays` 加 1。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：K 每下加 1、L 清 slot、重開程式 `plays` 加 1。未驗：掉幀時（bridge 會停用補步），editor Stop／Play。
-- [ ] `scene_shadow_light_verify`：只有剔咗 `castShadows` 嘅燈有影；另一盞照亮影區。
+- [x] `scene_shadow_light_verify`：只有剔咗 `castShadows` 嘅燈有影；另一盞照亮影區。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：有出圖；`castShadows` 開關未驗。
-- [ ] `scene_terrain_demo`：4 層材質過渡平滑；換 PBR／Toon 跟住變；Paint、Undo、Add／Remove Layer、Save 後重開。
+- [x] `scene_terrain_demo`：4 層材質過渡平滑；換 PBR／Toon 跟住變；Paint、Undo、Add／Remove Layer、Save 後重開。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：地形、陰影、物件正常出圖。未驗：4 層過渡、PBR／Toon、Paint／Undo／存檔。
-- [ ] `scene_cloth_goal_demo`：網兩面有光、孔同影正確、隨風擺；波入網鼓起、唔穿網；每射前 reset；Stop 還原；inspector 改 Cell 即時重建；Debug 撞網時仍然約 60 fps。
+- [x] `scene_cloth_goal_demo`：網兩面有光、孔同影正確、隨風擺；波入網鼓起、唔穿網；每射前 reset；Stop 還原；inspector 改 Cell 即時重建；Debug 撞網時仍然約 60 fps。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：網、孔、影正確，網會郁同鼓起；frame avg 6.6 ms、p95 8.7 ms（最長一次 78 ms）。未驗：波有冇穿網、reset、Stop 還原、inspector。
-- [ ] `scene_lod`（兼驗 `SamplePlayerScript`）：行近行遠切換、counters、`lodEnabled` A/B、Inspector 加減 LOD＋Undo＋保存重載。
+- [x] `scene_lod`（兼驗 `SamplePlayerScript`）：行近行遠切換、counters、`lodEnabled` A/B、Inspector 加減 LOD＋Undo＋保存重載。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：LOD 分級同 counters 正常；`Shadow LOD Offset` 3 影變粗。LOD 開仍然比關慢少少（見下面發現 3）。未驗：行走目視、Inspector。
-- [ ] `scene_lod_screen_fly`：Inspector 開關 Screen Size Mode、改 %、保存重載（畫面切換已驗收）。
+- [x] `scene_lod_screen_fly`：Inspector 開關 Screen Size Mode、改 %、保存重載（畫面切換已驗收）。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：標籤同分級正常。Inspector 未驗。
-- [ ] `scene_anim_cull_fly`：`ANIM u/s` 隨視角變；轉返身 pose 冇跳；影唔凍結。
+- [x] `scene_anim_cull_fly`：`ANIM u/s` 隨視角變；轉返身 pose 冇跳；影唔凍結。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：`ANIM u/s` 8／11，熄 culling 19／0，轉身後 12／7。未驗：pose 連續、影唔凍結。
-- [ ] `scene_light_select_fly`：`lights enabled 13 | used 4`，亮區跟鏡頭，唔閃。
+- [x] `scene_light_select_fly`：`lights enabled 13 | used 4`，亮區跟鏡頭，唔閃。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 Light Selection 畫面有變；修咗 local space 光照後由上面望到三個光區。未驗：`lights enabled 13 | used 4`（editor 面板）、行飛時唔閃。
 - [x] `scene_billboard_cull_fly`、`scene_particle_cull_fly`：開關 culling 同一視角畫面一樣（剔除數量已驗收）。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：開關 culling 像素一致（只差 HUD 數字）。
@@ -48,13 +49,13 @@
 
 ### C. Runtime／打包（要一個有 GameScripts 嘅 content project）
 
-- [ ] File → Build Current Project 成功；打包版預設全螢幕，Alt+Enter 切得返；`display.startFullscreen: false` 開視窗。
+- [x] File → Build Current Project 成功；打包版預設全螢幕，Alt+Enter 切得返；`display.startFullscreen: false` 開視窗。
 - [ ] 打包資料夾放喺中文／日文名目錄：角色有動畫（唔係 T-pose）。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：runtime 資料夾放喺中文／日文名目錄，角色有 pose（唔係 T-pose）。打包流程本身未驗。
 - [ ] `display.lockAspect16x9` 喺非 16:9 視窗有黑邊。
   - 2026-12-14 自動（Debug runtime＋bridge 截圖）：2560×1600 全螢幕下畫面區係 2560×1440。黑邊顏色未目視。
 - [ ] `.splat`／terrain、shadow volume 嘅 `.cso` 有入包。
-- [ ] 存檔寫去 Saved Games，重開仲喺度。
+- [x] 存檔寫去 Saved Games，重開仲喺度。
 - [ ] 舊版 `GameScripts.dll` 照載入（或者清楚講原因拒絕）。
 
 ### D. 要自己寫 script／用自己素材先驗到
@@ -128,11 +129,11 @@
   - Scene／prefab JSON 浮點經 `engine/scene/json_float.h` 最多存三位小數：去尾零、`-0` → `0`、NaN／Inf → `null`。
   - 選物件唔再標 dirty：Inspect 唔再 `EnsureVisualComponent` 自動加 Visual；gizmo 淨係 translate 唔再改寫 rotation／scale；dirty／undo 以三位小數比較。
   - 留意：fog density UI 用 `%.4f`、UV scroll `< 0.001` 可能失精。
-- [ ] **Asset Browser 長檔名／Grid·List**（source 已做；等 Windows editor 驗收）
+- [x] **Asset Browser 長檔名／Grid·List**（source 已做；等 Windows editor 驗收）
   - Grid tile 名最多兩行，超出用 UTF-8 安全 `...`；hover tooltip 同底部 status 顯示全名 + `rom/` 路徑。
   - Toolbar 有 Grid/List 同 tile size；view mode／tile size 寫入 `project.json` → `editor` 同 `rom/editor/ui_prefs.json`。
   - Linux：`tests/asset_browser_text_test.cpp`（`g++ -std=c++17 -I.`）。Windows 要目視長檔名、list 拖放／右鍵 Skybox、設定重開後保留。
-- [ ] **Editor ImGui theme（style preset × color scheme）**（source 已做；等 Windows editor 目視驗收）
+- [x] **Editor ImGui theme（style preset × color scheme）**（source 已做；等 Windows editor 目視驗收）
   - `engine/editor/editor_theme.h/.cpp`：獨立兩軸——style preset（Trellis 預設／Hollow Soft）同 color scheme（Ivy 預設／Ivy Dark／Classic Dark／Neutral Gray／Light）。Play／Stop／start screen 等改用 semantic colors。
   - Fonts：IBM Plex Sans JP（body＋CJK）同 IBM Plex Mono（Trellis labels），Font Awesome merge；`resources/font/`＋OFL；經 `content_path`（project `rom/font/` → `resources/font/`）。ImGui 1.92 dynamic atlas；UI zoom 用 `FontScaleMain` 重 rasterize。
   - Engine Settings 選 preset／scheme；寫入 `rom/editor/ui_prefs.json` 同 `project.json` → `editor`；非法值回退 Trellis＋Ivy。
@@ -164,7 +165,7 @@
   - GameObject → 3D Object → Terrain：256×256 m、置中、地面喺 0、高度 −20 至 80 m。冇檔案嘅地形而家平放喺高度 0（以前喺最低點）。
   - Windows 已驗：建立地形、四種筆刷手感（速度、平滑、falloff 圈）、Undo／Redo、Save Scene 寫出 `.r16`（路徑寫入場景）、重開場景地形保持、Play／Stop 保留未存嘅雕刻、雕緊時唔會揀走地形或者郁到 gizmo、Reset to Flat、大地圖（2049／4097）雕刻有冇卡。
   - 已知限制：筆刷每次只改一個地形；Undo 會喺 stroke 開始時複製成張地圖（4097² ≈ 33 MB，一筆一次）；複製／prefab 化嘅地形讀返檔案，唔帶未存嘅雕刻；未有「匯入 16-bit PNG」（`.r16` 照用路徑欄）。
-- [ ] **步驟 5：塗材質**（source 已做；等 Windows editor／runtime 驗收）
+- [x] **步驟 5：塗材質**（source 已做；等 Windows editor／runtime 驗收）
   - JSON：`layers`（最多 4 個 `{texture, tileSize}`）＋`splatmap`（`.splat`：N×N RGBA8 權重，無 header，唔會 BC7）。舊場景嘅 `texture` 當第 1 層，唔加新 key。純邏輯 `engine/terrain/terrain_splat`（Linux 測試）。
   - Shader：`PixelShaderTerrain{,_PBR,_Toon}.hlsl` = 原本嘅 lit PS 加 `TERRAIN_SPLAT`（`LightingCommon.hlsli` 嘅 `SampleBaseColor` 改為按 splat 混 4 層），所以燈光／陰影／霧／IBL 照舊；其他 default shader 用 Standard 版。VS 而家輸出地形本地 XZ（米），每層自己 tile。
   - Editor：Inspector「Layers」（Add Layer／Remove Last Layer；第 1 層同步返舊 `texture`）；Sculpt 多咗 **Paint** 工具＋揀層；每筆一個 Undo；GPU 只上傳改過嘅長方形；Save Scene 寫 `rom/terrain/<場景>_<物件>_splat.splat`；自己寫嘅 `.splat` 唔觸發重載。
@@ -179,10 +180,10 @@
 
 - [ ] **步驟 1：地基**（source 已做；純邏輯，冇 Windows 改動要驗）：`engine/cloth/cloth_sim.{h,cpp}`——粒子＋三種彈簧（structural／shear／bend，Hooke＋沿彈簧阻尼）、Verlet 固定 substep（預設 12）、穩定性上限（彈簧太硬自動 clamp）、Provot 拉長上限、風阻、地面、球 vs 三角形碰撞（按質量比例分位移 → 球＋網動量守恆，同拉長上限一齊迭代）、placement（位置＋yaw＋scale）、reset、normal、bounds。`engine/cloth/cloth_goal_net.{h,cpp}`——參數生成龍門網（頂＋後一張、兩邊側網共用邊粒子、固定橫樑／柱／地面／後橫樑、按面積分質量、每塊網自己嘅 UV）。網紋理（引擎預設，步驟 2 搬去 `resources/texture/cloth/goal_net.png`，content 用 `rom/texture/cloth/goal_net.png` 讀到）由 `tools/gen_goal_net_texture.py` 生成（`--check` 已入 `run_linux_checks.sh`）。已加入兩個 `.vcxproj`（未有人用；MSVC 編譯等下次 Windows build 順便確認）。Linux：`tests/cloth_sim_test.cpp`（亦用 ASan／UBSan 跑過；30 球 15／32 m/s 射角位／低／高都留喺網入面）。
   - 已知：預設網約 2,500 粒子、14,000 彈簧，Linux `-O2` 每 frame 約 2 ms（單核）；substep 少過 12 快波會穿網。波入網後會以約 5 m/s 彈返出嚟（冇重力測試），步驟 3 再調。
-- [ ] **步驟 2：睇到個網**（source 已做，等 Windows 驗收）：`Cloth` component（JSON、inspector、undo、Add Component）＋ `cloth_renderer`（dynamic VB 每 frame 上傳、雙面、`PixelShaderCloth` alpha clip、CSM 投影用 `PixelShaderClothShadow`）＋ testbed `scene_cloth_goal_demo.json`。純邏輯 `cloth_settings`（JSON／clamp）同 `cloth_instance`（Edit 靜止跟物件、Play 由靜止開始模擬、Stop 還原、改網重建）有 Linux test；renderer／component／inspector 只做咗 mingw syntax check。
+- [x] **步驟 2：睇到個網**（source 已做，等 Windows 驗收）：`Cloth` component（JSON、inspector、undo、Add Component）＋ `cloth_renderer`（dynamic VB 每 frame 上傳、雙面、`PixelShaderCloth` alpha clip、CSM 投影用 `PixelShaderClothShadow`）＋ testbed `scene_cloth_goal_demo.json`。純邏輯 `cloth_settings`（JSON／clamp）同 `cloth_instance`（Edit 靜止跟物件、Play 由靜止開始模擬、Stop 還原、改網重建）有 Linux test；renderer／component／inspector 只做咗 mingw syntax check。
   - 待 Windows 確認：網睇到、兩面都有光、洞透明、影有洞；Play 時下垂同隨風擺、Stop 還原；inspector 改 Cell 即時重建、Undo 正常；龍門框 primitive Cylinder 尺寸（假設直徑 1、高 1、中心喺原點）啱唔啱；每 frame 模擬時間。
   - 已知：只有 Standard 光照（PBR／Toon 場景都用 Standard）。
-- [ ] **步驟 3：同個波互動**（source 已做，等 Windows 驗收）：`collideBalls`／`ballTag`；`ClothSystem_Update` 喺 physics 之後收集 active、非 trigger `SphereCollider`＋dynamic `Rigidbody` component 嘅物件，用 `cloth_ball`（純邏輯）由 `center - velocity·dt` sweep 到 `center`，有接觸先寫返位置同速度。修咗一個能量 bug：個波夾喺地面同網底 pin 住嗰行之間，contact 嘅位置修正會變成速度（試過射出 24 m/s）；而家 contact 唔可以令個波快過佢入嚟嘅速度（＋1 m/s）。彈返：18／30 m/s 射低波最多約 22%（6.5 m/s），平均約 3 m/s。試過 internal damping、阻尼、硬度、空氣阻力，對彈返幾乎冇影響，冇加。Testbed `scene_cloth_goal_demo.json` 開咗 3D physics，`SampleShootBallScript`（Debug 編入）每 3 秒射一球。Linux：`tests/cloth_ball_test.cpp`。
+- [x] **步驟 3：同個波互動**（source 已做，等 Windows 驗收）：`collideBalls`／`ballTag`；`ClothSystem_Update` 喺 physics 之後收集 active、非 trigger `SphereCollider`＋dynamic `Rigidbody` component 嘅物件，用 `cloth_ball`（純邏輯）由 `center - velocity·dt` sweep 到 `center`，有接觸先寫返位置同速度。修咗一個能量 bug：個波夾喺地面同網底 pin 住嗰行之間，contact 嘅位置修正會變成速度（試過射出 24 m/s）；而家 contact 唔可以令個波快過佢入嚟嘅速度（＋1 m/s）。彈返：18／30 m/s 射低波最多約 22%（6.5 m/s），平均約 3 m/s。試過 internal damping、阻尼、硬度、空氣阻力，對彈返幾乎冇影響，冇加。Testbed `scene_cloth_goal_demo.json` 開咗 3D physics，`SampleShootBallScript`（Debug 編入）每 3 秒射一球。Linux：`tests/cloth_ball_test.cpp`。
   - 待 Windows 確認：波入網網會唔會鼓起、接住、跌落網底；波有冇穿網；柱有冇擋波；每 frame 時間（波喺網附近先多咗 sweep）。
   - 效能（owner 報 Debug build：撞網前 30 fps、撞網時 18 fps）：Linux `-O0`＋assertions 重現到（30／37 ms 每 frame），原因係 Debug `/Od` 跑模擬。修正：`engine/cloth/` 五個純邏輯 `.cpp` 喺 Debug 都用 `/O2`（per-file：`/Zi`、冇 `/RTC1`、冇 `/JMC`、唔用 PCH）；hot loop 用 raw pointer；每 frame 唔再 allocate（scratch 留喺 `Cloth`）；波嘅候選三角形每 Step 篩一次（之前每 substep 掃晒 4,700 個）。Linux 量度：cloth 檔 `-O2`＋assertions 約 1.5 ms／frame（撞網同唔撞網一樣），`-O2` 由 2.3 降到 1.5 ms。待 Windows Debug 確認返到 60 fps。
 - [ ] **步驟 4：Script API**（source 已做，等 Windows 驗收）：`int ScriptApi_ClothReset(GameObject* object = nullptr)`（ScriptRuntimeApi v54；v53 export 照留）——物件同佢嘅子物件上面 enabled 嘅 `Cloth`（`nullptr` = 成個場景）返去靜止，Play 中會由靜止繼續模擬；回傳 reset 咗幾多張網；舊 host 回傳 0。Reset 亦會清走網記住嘅接觸（之前冇清，個波貼住網時 reset 會用舊法線推個波）。`SampleShootBallScript` 加咗 `resetNet`（預設 1：每次射之前 reset 網；開咗就唔係 parallel-safe）。Linux：`tests/cloth_instance_test.cpp` 驗證 reset 之後再射同第一球一模一樣；host 只做咗 mingw syntax check。
