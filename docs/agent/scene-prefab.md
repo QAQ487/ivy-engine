@@ -87,6 +87,40 @@ JSON type names come from each component's `GetTypeName()` (via `REGISTER_COMPON
 | `Terrain` | `api:TerrainComponent` (heightmap terrain, ADR 0011; fields below) |
 | `Cloth` | `api:ClothComponent` (mass-spring goal net, ADR 0012; fields below) |
 
+### `Audio` fields
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `clipPath` | `""` | `rom/...wav`. WAV only (no OGG / MP3) |
+| `bus` | `"SFX"` | `"BGM"`, `"SFX"` or `"VOICE"` (case-sensitive; anything else reads as `"SFX"`) |
+| `volume` | `1` | 0–1, multiplied by the bus and master volumes |
+| `loop` | `false` | Repeat until stopped |
+| `autoPlay` | `true` | Play on the first update. Set `false` for sounds a script triggers |
+| `spatial` | `false` | 3D sound at the object's position, heard by the `AudioListener` |
+| `distanceScale` | `20` | Distance scale for `spatial` sounds |
+
+`AudioListener` has no fields.
+
+### Light fields
+
+The node's world position places a point / spot light. Colours are `[r, g, b]` arrays.
+
+| Key | Types | Default | Meaning |
+|-----|-------|---------|---------|
+| `enabled` | all | `true` | |
+| `color`, `intensity` | all | white, `1` | Light colour = `color × intensity` |
+| `specColor`, `specPower` | all | white, `32` | Specular colour and power |
+| `castShadows` | directional, spot | `true` directional, `false` spot | Spot shadows are not implemented |
+| `range` | point, spot | `10` | Metres; light fades linearly to 0 at this distance |
+| `attenuation` | point, spot | point `[1, 0.09, 0.032]`, spot `[1, 0, 1]` | `[constant, linear, quadratic]` |
+| `innerAngleDeg`, `outerAngleDeg` | spot | `20`, `30` | Full cone angles: full brightness inside inner, none outside outer |
+
+Brightness at distance d = `1 / (constant + linear·d + quadratic·d²) × (1 − d / range)`. The spot default has a strong quadratic term; lower it for a light far from its target.
+
+**Direction:** directional and spot lights shine along the node's local +Z. `rotY` turns first (0 = +Z), then `rotX` pitches about the X axis (90 = straight down). To aim along a unit vector (dx, dy, dz) with no parent rotation: `rotY = asin(dx)`, `rotX = atan2(-dy, dz)`, in degrees.
+
+**Slots:** only 4 lights are used at once. With more enabled, directional lights come first, then point / spot lights ranked by brightness and range as seen from the camera position (not from the lit object). `render.lightSelectionEnabled: false` takes the first 4 in scene order. Disable lights a shot does not need.
+
 ### `Terrain` fields
 
 Heightmap terrain (ADR 0011). The node's position places the terrain's (0, 0) corner; rotation and scale are ignored. Missing or wrong-typed keys keep their defaults; numbers are clamped.
@@ -171,6 +205,8 @@ Node JSON (recursive), from `prefab_serializer.h`:
 `visual.shadowVolume` (bool, default `false`, written only when `true`): cast a stencil shadow volume when `render.shadowMode` is `"volume"`. The mesh must be a closed (watertight) FBX: vertices split for UV / normal seams are welded by position, but any open or non-manifold edge makes the engine log `[ShadowVolume] <model>: mesh is not closed` once and skip the object. OBJ models cannot cast. The volume uses the base mesh (no LOD, no camera-frustum cull) and follows GPU / CPU skinning. Check testbed casters on Linux with `tools/run_shadow_volume_check.sh`.
 
 `visual.rootMotion` (string, default `"clip"`, written only as `"inPlace"`): `"inPlace"` keeps every clip's root bone over the object's origin horizontally (its height still animates), so a run or jog clip plays on the spot and a script moves the object (`api:ScriptApi_Visual_GetClipRootDelta` gives the clip's travel). Unknown values read as `"clip"`. Inspector: **In Place** toggle (needs **Animate**).
+
+**Clip names are shared by every Visual that uses the same `model`**, not per object. The first FBX loaded under a name wins, and it stays loaded until the game exits, including across scene changes. A second Visual mapping `"idle"` to a different file plays the first one. Give different files different names (e.g. `idle`, `freeIdle`).
 
 Files written by `api:PrefabSerializer` `SaveToFile` use the scene-style wrapper:
 
