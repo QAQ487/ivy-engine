@@ -2520,7 +2520,8 @@ void Model3D::AddAnimation(const std::string& animName, const char* fileName)
 	// 1. Create Importer
 	FbxImporter* importer = FbxImporter::Create(shared.mgr, "");
 	const std::filesystem::path resolvedAnim = content_path::ReadableFileCurrent(fileName);
-	std::string path_utf8 = resolvedAnim.empty() ? std::string(fileName) : resolvedAnim.string();
+	// FBX SDK wants UTF-8; path::string() would give ANSI-codepage bytes.
+	std::string path_utf8 = resolvedAnim.empty() ? std::string(fileName) : PathToUtf8(resolvedAnim);
 
 	if (!importer->Initialize(path_utf8.c_str(), -1, shared.mgr->GetIOSettings())) {
 		std::string msg = "[Model3D] Failed to load animation '";
