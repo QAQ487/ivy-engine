@@ -13,6 +13,7 @@
 #include <xaudio2.h>
 #include <x3daudio.h>
 #include <DirectXMath.h>
+#include "engine/audio/file_cache.h"
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -33,6 +34,7 @@ using AudioPlaybackId = std::uint32_t;
 static constexpr AudioPlaybackId kInvalidAudioPlaybackId = 0;
 
 struct Playback; // Internal voice + WAV data
+struct WavData;  // Decoded WAV, shared by every playback of the file
 class GameObject;
 
 class AudioManager {
@@ -164,6 +166,8 @@ private:
     std::unordered_map<std::string, std::unique_ptr<Playback>> m_sources;
     std::unordered_map<std::string, std::unique_ptr<Playback>> m_loadedAudio;
     std::unordered_map<AudioPlaybackId, std::unique_ptr<Playback>> m_instances;
+    // So repeated plays do not read the disk; unused entries go on scene change.
+    FileCache<WavData> m_wavCache;
     AudioPlaybackId m_nextInstanceId = 1;
 
     float m_masterVol = 1.0f;
