@@ -1,36 +1,50 @@
 {
-  "name": "Ivy Engine Testbed",
-  "version": 1,
-  "lastOpenedScene": "scene_sample_menu.json",
+  "audio": {
+    "bgmVolume": 1.0,
+    "masterVolume": 1.0,
+    "sfxVolume": 1.0,
+    "uiClickSound": "",
+    "voiceVolume": 1.0
+  },
   "defaultScene": "scene_sample_menu.json",
   "editor": {
+    "assetBrowserListView": true,
+    "assetBrowserTileSize": 160,
+    "uiColorScheme": "Ivy",
+    "uiStylePreset": "Trellis",
     "uiZoomPercent": 100
   },
   "input": {
     "actions": {
       "Jump": {
-        "type": "button",
         "bindings": [
           "Key.SPACE",
           "Pad.A"
-        ]
+        ],
+        "type": "button"
       },
       "MoveX": {
-        "type": "axis",
         "bindings": [
           "Key.D/Key.A",
           "Key.RIGHT/Key.LEFT",
           "Pad.LeftStickX"
-        ]
+        ],
+        "type": "axis"
       },
       "MoveY": {
-        "type": "axis",
         "bindings": [
           "Key.W/Key.S",
           "Key.UP/Key.DOWN",
           "Pad.LeftStickY"
-        ]
+        ],
+        "type": "axis"
       }
     }
-  }
+  },
+  "lastOpenedScene": "scene_sample_menu.json",
+  "name": "Ivy Engine Testbed",
+  "physics": {
+    "gravity": 9.81
+  },
+  "version": 1
 }

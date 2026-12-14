@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the mesh-LOD test assets and the walkable LOD testbed scene.
+"""Generate the mesh-LOD test assets.
 
 Everything here is original procedural content (no third-party assets):
 
   testbed/rom/model/lod/Boulder_LOD{0..3}.fbx    displaced icosphere rock (textured)
   testbed/rom/model/lod/PineTree_LOD{0..3}.fbx   stacked-cone pine, trunk + foliage (textured)
   testbed/rom/model/lod/{rock_albedo,bark,needles}.png   procedural tileable textures
-  testbed/rom/scene/scene_lod.json               third-person walkable field (needs SamplePlayerScript)
-  testbed/rom/scene/scene_lod_fly.json           same field, free-fly debug camera, no scripts
 
 The three levels of one object are the same shape (same noise / same tiers, same
 origin at the base) and differ only in facet count, so a LOD switch is a quality
@@ -15,11 +13,7 @@ step rather than a jump. Meshes are ASCII FBX 7.4 (Y-up, unit scale 1, like the
 engine primitives). Textures need numpy + Pillow. Run from the repo root:
 
     python3 tools/gen_lod_test_assets.py
-
-Player: the scene uses SamplePlayerScript (samples/scripts), which is compiled
-into the Debug IvyEngineRuntime host only. See docs/TODO.md for how to run it.
 """
-import json
 import math
 import random
 import sys
@@ -31,8 +25,6 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_DIR = ROOT / "testbed/rom/model/lod"
-SCENE_PATH = ROOT / "testbed/rom/scene/scene_lod.json"
-FLY_SCENE_PATH = ROOT / "testbed/rom/scene/scene_lod_fly.json"
 
 Vec = tuple
 
@@ -613,129 +605,8 @@ def generate_meshes():
                   pine_mesh(level), PINE_MATERIALS, False)
 
 
-# --- scene -------------------------------------------------------------------------------
-def transform(x, y, z, scale=1.0, rot_y=0.0):
-    return {"posX": round(x, 3), "posY": round(y, 3), "posZ": round(z, 3),
-            "rotX": 0.0, "rotY": round(rot_y, 3), "rotZ": 0.0,
-            "scaleX": scale, "scaleY": scale, "scaleZ": scale}
-
-
-# Distances are derived from the object's size so detail is held until the object is small
-# on screen (vertical FOV 45 deg: coverage = size / (2 * d * tan(22.5 deg)), so
-# d = size / (0.8284 * coverage)). LOD0 -> 1 at 12 % of the screen height (~120 px at 1080p),
-# 1 -> 2 at 6 %, 2 -> 3 at 3 %; the object is dropped below 0.7 % (capped, the field is
-# ~140 m across). Scale every distance with render.lodBias (< 1 keeps detail further out).
-LOD_SWITCH_COVERAGE = (0.12, 0.06, 0.03)
-LOD_CULL_COVERAGE = 0.007
-LOD_CULL_CAP = 160.0
-FOV_TAN = 0.8284271247461903   # 2 * tan(22.5 deg)
-
-
-def lod_distances(size, count):
-    return [round(size / (FOV_TAN * c), 1) for c in LOD_SWITCH_COVERAGE[:count]]
-
-
-def prop(name, kind, x, z, scale, rot_y, size, forced=None):
-    """size = world extent the screen coverage is measured on (tree crown, rock diameter).
-    forced = explicit per-level switch distances (used by the side-by-side gallery)."""
-    levels = len(PINE_LEVELS) if kind == "PineTree" else len(BOULDER_LEVELS)
-    base = "rom/model/lod/%s_LOD%%d.fbx" % kind
-    distances = forced if forced is not None else lod_distances(size, levels - 1)
-    visual = {"model": base % 0, "shader": "standard",
-              "lods": [{"model": base % (i + 1), "maxDistance": d} for i, d in enumerate(distances)]}
-    if forced is None:
-        visual["cullDistance"] = round(min(size / (FOV_TAN * LOD_CULL_COVERAGE), LOD_CULL_CAP), 1)
-    return {"name": name, "tag": 0, "children": [],
-            "components": {"SceneTransform": transform(x, 0.0, z, scale, rot_y), "visual": visual}}
-
-
-def build_scene(fly):
-    rng = random.Random(20261118)
-    nodes = [
-        {"name": "Directional Light", "tag": 0, "children": [], "components": {
-            "SceneTransform": {**transform(0.0, 10.0, 0.0), "rotX": 50.0, "rotY": -35.0},
-            "DirectionalLight": {"enabled": True, "castShadows": True, "color": [1.0, 0.97, 0.92],
-                                 "intensity": 1.1, "specColor": [1.0, 1.0, 1.0], "specPower": 32.0}}},
-        {"name": "Ground", "tag": 2, "children": [], "components": {
-            "Collider": {"colliderCenter": {"x": 0.0, "y": 0.0, "z": 0.0}, "colliderType": 1,
-                         "halfExtents": {"x": 100.0, "y": 0.5, "z": 100.0}, "height": 1.0,
-                         "meshSizePadding": 0.0, "radius": 0.5, "showDebugCollider": False},
-            "SceneTransform": {**transform(0.0, -0.5, 0.0), "scaleX": 200.0, "scaleY": 1.0, "scaleZ": 200.0},
-            "visual": {"model": "rom/model/object/Box_Green.fbx", "shader": "standard"}}},
-    ]
-    if not fly:
-        nodes.append(
-        {"name": "Player", "tag": 5, "components": {
-            "Collider": {"colliderCenter": {"x": 0.0, "y": 0.0, "z": 0.0}, "colliderType": 2,
-                         "halfExtents": {"x": 0.5, "y": 0.5, "z": 0.5}, "height": 2.0,
-                         "meshSizePadding": 0.0, "radius": 0.5, "showDebugCollider": False},
-            "SceneTransform": transform(0.0, 1.0, 0.0),
-            "Script": {"scriptClass": "SamplePlayerScript"}},
-         "children": [{"name": "Player_Model", "tag": 5, "children": [], "components": {
-             # Y Bot natively faces +Z (toes at +Z in the FBX; the DirectX axis conversion only
-             # mirrors X), which is heading 0 for SamplePlayerScript. No extra yaw here: an
-             # additional 180 makes the bot face away from its movement direction.
-             "SceneTransform": transform(0.0, -0.5, 0.0, 0.01),
-             "visual": {"active_clip": "idle", "animate": True,
-                        "animations": {"idle": "rom/model/player/Idle.fbx",
-                                       "jump": "rom/model/player/Jump01.fbx",
-                                       "run": "rom/model/player/Running.fbx"},
-                        "model": "rom/model/player/Y Bot_white.fbx", "shader": "standard"}}}]})
-
-    # Gallery in front of the spawn: the same object forced to each LOD level by thresholds
-    # (1e6 keeps a level, 0 skips past it) so all detail levels can be compared side by side
-    # without walking anywhere. Columns left to right: LOD0, LOD1, LOD2, LOD3.
-    columns = (-9.0, -3.0, 3.0, 9.0)
-    for level, x in enumerate(columns):
-        forced = [0.0] * level + [1.0e6] * (len(columns) - 1 - level)
-        nodes.append(prop("Gallery Pine LOD%d (forced)" % level, "PineTree", x, 11.0, 1.0, 0.0,
-                          PINE_HEIGHT, forced))
-        nodes.append(prop("Gallery Boulder LOD%d (forced)" % level, "Boulder", x, 19.0, 2.5, 30.0,
-                          2.5, forced))
-
-    # Natural scatter: levels switch with distance as the player walks.
-    placed = [(0.0, 0.0)] + [(x, 11.0) for x in columns] + [(x, 19.0) for x in columns]
-
-    def free(x, z, gap):
-        return all((x - px) ** 2 + (z - pz) ** 2 >= gap * gap for px, pz in placed)
-
-    def scatter(count, kind, gap, r_min, r_max, scale_range, unit_size, label):
-        made = 0
-        while made < count:
-            a = rng.uniform(0.0, 2.0 * math.pi)
-            r = math.sqrt(rng.uniform(r_min * r_min, r_max * r_max))
-            x, z = r * math.cos(a), r * math.sin(a)
-            if not free(x, z, gap):
-                continue
-            placed.append((x, z))
-            made += 1
-            scale = round(rng.uniform(*scale_range), 2)
-            nodes.append(prop("%s %02d" % (label, made), kind, x, z, scale,
-                              rng.uniform(0.0, 360.0), unit_size * scale))
-
-    scatter(70, "PineTree", 5.0, 8.0, 92.0, (0.8, 1.5), PINE_CROWN, "Pine")
-    scatter(28, "Boulder", 6.0, 8.0, 92.0, (1.5, 4.0), ROCK_SIZE, "Boulder")
-
-    settings = {"render": {"clearColor": [0.69, 0.77, 0.87, 1.0], "defaultShader": "standard",
-                           "fogEnabled": False, "shadowQuality": "medium",
-                           "skyboxCubemap": "rom/skybox/MySkybox.dds", "skyboxEnabled": True,
-                           "lodEnabled": True, "lodBias": 1.0}}
-    if fly:
-        # No scripts needed: the free-fly debug camera is the viewer (RMB + WASD, Shift boost).
-        settings["debugCamera"] = {"mode": "fly", "enabledOnPlay": True, "yawDeg": 0.0,
-                                   "pitchDeg": -8.0, "position": {"x": 0.0, "y": 3.0, "z": -8.0}}
-    else:
-        # Third-person follow camera; the target is set by SamplePlayerScript on Player.
-        settings["camera"] = {"mode": "thirdPerson"}
-    return {"version": 4, "settings": settings, "nodes": nodes, "canvas": {}}
-
-
 def main():
     generate_meshes()
-    for path, fly in ((SCENE_PATH, False), (FLY_SCENE_PATH, True)):
-        scene = build_scene(fly)
-        path.write_text(json.dumps(scene, indent=2) + "\n", encoding="utf-8", newline="\n")
-        print("wrote %s: %d top-level nodes" % (path.relative_to(ROOT), len(scene["nodes"])))
     return 0
 
 

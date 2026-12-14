@@ -1,0 +1,298 @@
+{
+  "version": 4,
+  "settings": {
+    "render": {
+      "clearColor": [
+        0.69,
+        0.77,
+        0.87,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "fogEnabled": false,
+      "shadowQuality": "medium",
+      "skyboxCubemap": "rom/skybox/MySkybox.dds",
+      "skyboxEnabled": true,
+      "lodEnabled": true,
+      "lodBias": 1.0
+    },
+    "camera": {
+      "mode": "thirdPerson"
+    },
+    "physicsMode": "3d"
+  },
+  "nodes": [
+    {
+      "name": "Directional Light",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 10.0,
+          "posZ": 0.0,
+          "rotX": 50.0,
+          "rotY": -35.0,
+          "rotZ": 0.0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": true,
+          "color": [
+            1.0,
+            0.97,
+            0.92
+          ],
+          "intensity": 1.1,
+          "specColor": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "specPower": 32.0
+        }
+      }
+    },
+    {
+      "name": "Ground",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "Collider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "colliderType": 1,
+          "halfExtents": {
+            "x": 100.0,
+            "y": 0.5,
+            "z": 100.0
+          },
+          "height": 1.0,
+          "meshSizePadding": 0.0,
+          "radius": 0.5,
+          "showDebugCollider": false
+        },
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": -0.5,
+          "posZ": 0.0,
+          "rotX": 0.0,
+          "rotY": 0.0,
+          "rotZ": 0.0,
+          "scaleX": 200.0,
+          "scaleY": 1.0,
+          "scaleZ": 200.0
+        },
+        "visual": {
+          "model": "rom/model/object/Box_Green.fbx",
+          "shader": "standard"
+        }
+      }
+    },
+    {
+      "name": "Player_HardCut",
+      "tag": 5,
+      "components": {
+        "Collider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "colliderType": 2,
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "height": 2.0,
+          "meshSizePadding": 0.0,
+          "radius": 0.5,
+          "showDebugCollider": false
+        },
+        "SceneTransform": {
+          "posX": -2.5,
+          "posY": 1.0,
+          "posZ": 0.0,
+          "rotX": 0.0,
+          "rotY": 0.0,
+          "rotZ": 0.0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SamplePlayerScript",
+          "properties": {
+            "blendSeconds": 0.0
+          }
+        }
+      },
+      "children": [
+        {
+          "name": "Player_Model",
+          "tag": 5,
+          "children": [],
+          "components": {
+            "SceneTransform": {
+              "posX": 0.0,
+              "posY": -0.5,
+              "posZ": 0.0,
+              "rotX": 0.0,
+              "rotY": 0.0,
+              "rotZ": 0.0,
+              "scaleX": 0.01,
+              "scaleY": 0.01,
+              "scaleZ": 0.01
+            },
+            "visual": {
+              "active_clip": "idle",
+              "animate": true,
+              "animations": {
+                "idle": "rom/model/player/Idle.fbx",
+                "jump": "rom/model/player/Jump01.fbx",
+                "run": "rom/model/player/Running.fbx"
+              },
+              "model": "rom/model/player/Y Bot_white.fbx",
+              "shader": "standard"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Player_Crossfade",
+      "tag": 5,
+      "components": {
+        "Collider": {
+          "colliderCenter": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "colliderType": 2,
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "height": 2.0,
+          "meshSizePadding": 0.0,
+          "radius": 0.5,
+          "showDebugCollider": false
+        },
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 1.0,
+          "posZ": 0.0,
+          "rotX": 0.0,
+          "rotY": 0.0,
+          "rotZ": 0.0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SamplePlayerScript",
+          "properties": {
+            "blendSeconds": 0.25
+          }
+        }
+      },
+      "children": [
+        {
+          "name": "Player_Model",
+          "tag": 5,
+          "children": [],
+          "components": {
+            "SceneTransform": {
+              "posX": 0.0,
+              "posY": -0.5,
+              "posZ": 0.0,
+              "rotX": 0.0,
+              "rotY": 0.0,
+              "rotZ": 0.0,
+              "scaleX": 0.01,
+              "scaleY": 0.01,
+              "scaleZ": 0.01
+            },
+            "visual": {
+              "active_clip": "idle",
+              "animate": true,
+              "animations": {
+                "idle": "rom/model/player/Idle.fbx",
+                "jump": "rom/model/player/Jump01.fbx",
+                "run": "rom/model/player/Running.fbx"
+              },
+              "model": "rom/model/player/Y Bot_white.fbx",
+              "shader": "standard"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "CutLabel",
+        "anchor": "CENTER",
+        "position": {
+          "x": -380.0,
+          "y": -40.0
+        },
+        "text": "HARD CUT",
+        "fontSize": 1.4,
+        "characterSpacing": 24.0,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "FadeLabel",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0.0,
+          "y": -40.0
+        },
+        "text": "CROSSFADE",
+        "fontSize": 1.4,
+        "characterSpacing": 24.0,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      }
+    ]
+  }
+}

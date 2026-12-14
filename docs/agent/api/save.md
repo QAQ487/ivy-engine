@@ -43,4 +43,4 @@ if (!ScriptApi_SaveCommit("slot1")) { /* the Console says why */ }
 const auto restored = nlohmann::json::parse(ScriptApi_SaveGetJson("slot1", "player"), nullptr, false);
 ```
 
-Reference script: engine `samples/scripts/SampleSaveScript.cpp`, used by testbed `scene_save_demo.json`.
+Reference script: engine `samples/scripts/SampleSaveScript.cpp`.

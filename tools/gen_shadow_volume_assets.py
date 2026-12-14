@@ -1,21 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the stencil shadow-volume demo: uneven terrain, closed casters and the scene.
+"""Generate the stencil shadow-volume demo meshes: uneven terrain and closed casters.
 
 Everything here is original procedural content (no third-party assets):
 
   testbed/rom/model/shadow_volume/Terrain.fbx   closed heightfield slab (hills, receiver only)
   testbed/rom/model/shadow_volume/Torus.fbx     ring (genus 1: tests a volume with a hole)
   testbed/rom/model/shadow_volume/Obelisk.fbx   tapered pillar with a pyramid cap
-  testbed/rom/scene/scene_shadow_volume.json    render.shadowMode = "volume", free-fly camera
-
-The scene also reuses the closed LOD meshes from tools/gen_lod_test_assets.py
-(Boulder_LOD1, PineTree_LOD1). Every caster sits on the terrain at the height of the
-same height function, so the shadows fall across slopes rather than a flat plane.
-One box keeps "shadowVolume": false to show that casting is per Visual.
-
-The torus and the large boulder carry SampleSpinScript (samples/scripts), compiled into
-the Debug editor and Debug runtime host, so in Play they turn and their shadows update
-every frame (a Release build without a GameScripts DLL leaves them still).
 
 Meshes are ASCII FBX 7.4 written by gen_lod_test_assets.write_fbx, which refuses
 non-manifold or inward-wound meshes, so every caster is closed (what the engine's
@@ -24,7 +14,6 @@ Run from the repo root:
 
     python3 tools/gen_shadow_volume_assets.py
 """
-import json
 import math
 import sys
 from pathlib import Path
@@ -34,8 +23,6 @@ import gen_lod_test_assets as lod  # noqa: E402  (write_fbx, Mesh, validation)
 
 ROOT = lod.ROOT
 MODEL_DIR = ROOT / "testbed/rom/model/shadow_volume"
-SCENE_PATH = ROOT / "testbed/rom/scene/scene_shadow_volume.json"
-MODEL_ROM = "rom/model/shadow_volume"
 
 TERRAIN_SIZE = 60.0     # metres, square, centred on the origin
 TERRAIN_CELLS = 48      # quads per side on the top surface
@@ -133,91 +120,8 @@ def generate_meshes():
                   [{"name": "Sandstone", "rgb": (0.86, 0.78, 0.6), "map": "box"}], smooth=False)
 
 
-def transform(x, y, z, rot=(0.0, 0.0, 0.0), scale=1.0):
-    return {"posX": round(x, 4), "posY": round(y, 4), "posZ": round(z, 4),
-            "rotX": rot[0], "rotY": rot[1], "rotZ": rot[2],
-            "scaleX": scale, "scaleY": scale, "scaleZ": scale}
-
-
-def node(name, components, tag=0):
-    return {"name": name, "tag": tag, "children": [], "components": components}
-
-
-def prop(name, model, x, z, sink=0.05, lift=0.0, rot=(0.0, 0.0, 0.0), scale=1.0, cast=True,
-         spin=0.0):
-    y = terrain_height(x, z) - sink + lift
-    visual = {"model": model, "shader": "standard"}
-    if cast:
-        visual["shadowVolume"] = True
-    components = {"SceneTransform": transform(x, y, z, rot, scale), "visual": visual}
-    if spin:
-        # SampleSpinScript (samples/scripts) turns the object about world Y in Play.
-        components["Script"] = {"scriptClass": "SampleSpinScript",
-                                "properties": {"degreesPerSecond": spin, "busyMillis": 0.0}}
-    return node(name, components)
-
-
-def build_scene():
-    light = node("Directional Light", {
-        "SceneTransform": transform(0.0, 12.0, 0.0, (34.0, -40.0, 0.0)),
-        "DirectionalLight": {
-            "enabled": True, "castShadows": True, "color": [1.0, 0.96, 0.9],
-            "intensity": 1.15, "specColor": [1.0, 1.0, 1.0], "specPower": 32.0,
-        },
-    })
-    terrain = node("Terrain", {
-        "SceneTransform": transform(0.0, 0.0, 0.0),
-        "visual": {"model": f"{MODEL_ROM}/Terrain.fbx", "shader": "standard"},
-    }, tag=2)  # GROUND
-    boulder = "rom/model/lod/Boulder_LOD1.fbx"
-    pine = "rom/model/lod/PineTree_LOD1.fbx"
-    nodes = [
-        light,
-        terrain,
-        # Torus stands upright on the slope and spins like a coin on edge: its shadow
-        # keeps the hole and morphs from a ring to a thin bar and back.
-        prop("Caster_Torus", f"{MODEL_ROM}/Torus.fbx", 0.0, 4.0, sink=0.1, lift=1.32,
-             rot=(90.0, 25.0, 0.0), scale=1.0, spin=35.0),
-        prop("Caster_Obelisk_A", f"{MODEL_ROM}/Obelisk.fbx", -4.5, 6.5, rot=(0.0, 20.0, 0.0)),
-        prop("Caster_Obelisk_B", f"{MODEL_ROM}/Obelisk.fbx", 4.5, 9.0, rot=(0.0, -15.0, 0.0),
-             scale=1.3),
-        prop("Caster_Boulder_A", boulder, -2.0, 1.5, rot=(0.0, 40.0, 0.0), scale=2.2),
-        prop("Caster_Boulder_B", boulder, 6.5, 3.0, rot=(0.0, 130.0, 0.0), scale=3.0,
-             spin=-20.0),
-        prop("Caster_Pine_A", pine, -7.5, 11.0, scale=1.2),
-        prop("Caster_Pine_B", pine, -1.5, 13.0, rot=(0.0, 50.0, 0.0), scale=1.0),
-        prop("Caster_Pine_C", pine, 8.5, 13.5, rot=(0.0, 110.0, 0.0), scale=1.4),
-        # Opt-out example: same scene, no shadow volume (receives, does not cast).
-        prop("NoVolume_Box", "rom/model/object/Box_Blue.fbx", 2.5, -1.0, sink=0.0, lift=0.5,
-             cast=False),
-    ]
-    settings = {
-        "render": {
-            "clearColor": [0.69, 0.77, 0.87, 1.0],
-            "defaultShader": "standard",
-            "fogEnabled": False,
-            "shadowQuality": "medium",
-            "shadowMode": "volume",
-            "shadowVolumeStrength": 0.55,
-            "skyboxCubemap": "rom/skybox/MySkybox.dds",
-            "skyboxEnabled": True,
-        },
-        "debugCamera": {
-            "mode": "fly",
-            "enabledOnPlay": True,
-            "yawDeg": 0.0,
-            "pitchDeg": -18.0,
-            "position": {"x": 0.0, "y": 6.5, "z": -9.0},
-        },
-    }
-    return {"version": 4, "settings": settings, "nodes": nodes, "canvas": {}}
-
-
 def main():
     generate_meshes()
-    scene = build_scene()
-    SCENE_PATH.write_text(json.dumps(scene, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print("wrote %s: %d top-level nodes" % (SCENE_PATH.relative_to(ROOT), len(scene["nodes"])))
     return 0
 
 
