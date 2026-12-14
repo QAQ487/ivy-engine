@@ -7,9 +7,7 @@
 #include "engine/core/utf8_path.h"
 
 #include <algorithm>
-#include <cctype>
 #include <filesystem>
-#include <locale>
 #include <sstream>
 #include <Windows.h>
 #include <stdexcept>
@@ -21,10 +19,11 @@ namespace {
     const fs::path kModelAssetRoot = L"rom/model";
 
     std::string ToLowerString(const std::string& value) {
+        // ASCII only, same as the classic locale. No locale calls: GetModel runs
+        // this per object per draw pass.
         std::string result = value;
-        const std::locale loc = std::locale::classic();
-        std::transform(result.begin(), result.end(), result.begin(),
-            [loc](unsigned char c) { return static_cast<char>(std::tolower(c, loc)); });
+        for (char& c : result)
+            if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
         return result;
     }
 
@@ -257,6 +256,11 @@ bool ModelAssetCache::IsModelLoaded(const std::string& modelNameOrPath) const {
 
 Model3D* ModelAssetCache::GetModel(const std::string& modelName) {
     if (m_finalized) return nullptr;
+
+    // Called per object per draw pass: a loaded model must not pay for the
+    // object-list scan below.
+    const auto loaded = m_modelCache.find(NormalizeAssetKey(modelName));
+    if (loaded != m_modelCache.end() && loaded->second) return loaded->second.get();
 
     const ModelAssetCache::ObjectDef* def = FindObjectDef(m_objectDefs, modelName);
     const std::string cacheKey = def
