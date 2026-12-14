@@ -21,7 +21,8 @@ public:
     X(float, fallMultiplier, 5.5f) \
     X(std::string, idleClip, "idle") \
     X(std::string, runClip, "run") \
-    X(std::string, jumpClip, "jump")
+    X(std::string, jumpClip, "jump") \
+    X(float, blendSeconds, 0.2f) /* clip crossfade; 0 = hard cut */
 
     SAMPLE_PLAYER_FIELDS(SCRIPT_DECLARE_FIELD)
     SCRIPT_SERIALIZE_METHODS(SAMPLE_PLAYER_FIELDS)

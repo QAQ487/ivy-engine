@@ -146,7 +146,7 @@ void SamplePlayerScript::TryJump(engine::GameObject& self) {
     if (!vc || !vc->playAnimation || jumpClip.empty())
         return;
 
-    ScriptApi_Visual_PlayClipLoop(vc, jumpClip.c_str(), false);
+    ScriptApi_Visual_CrossFadeClip(vc, jumpClip.c_str(), false, blendSeconds);
     float duration = ScriptApi_Visual_GetClipDuration(vc);
     if (duration <= 0.01f)
         duration = 0.45f;
@@ -200,7 +200,7 @@ void SamplePlayerScript::SyncPlayerAnimation(engine::GameObject& self, float dt)
         return;
 
     m_locomotionClip = targetClip;
-    ScriptApi_Visual_PlayClipLoop(vc, targetClip.c_str(), true);
+    ScriptApi_Visual_CrossFadeClip(vc, targetClip.c_str(), true, blendSeconds);
     ScriptApi_Visual_SetAnimSpeed(vc, 1.0f);
 }
 
