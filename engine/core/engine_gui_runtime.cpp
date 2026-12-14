@@ -28,20 +28,24 @@ static CameraMode g_cameraMode = CameraMode::SceneCamera;
 static std::string g_activeCameraNode;
 static bool g_letterbox = false;
 
-// project.json display.lockAspect16x9: keep the picture 16:9 with black bars instead of
-// filling other window shapes. The working directory is the executable's folder.
-static bool LoadLockAspectSetting() {
+// A true / false key under project.json "display"; missing or wrong type = fallback.
+// The working directory is the executable's folder.
+static bool LoadDisplayFlag(const char* key, bool fallback) {
     std::ifstream file("project.json");
     if (!file)
-        return false;
+        return fallback;
     const nlohmann::json root = nlohmann::json::parse(file, nullptr, false);
     if (!root.is_object())
-        return false;
+        return fallback;
     const auto display = root.find("display");
     if (display == root.end() || !display->is_object())
-        return false;
-    const auto lock = display->find("lockAspect16x9");
-    return lock != display->end() && lock->is_boolean() && lock->get<bool>();
+        return fallback;
+    const auto flag = display->find(key);
+    return flag != display->end() && flag->is_boolean() ? flag->get<bool>() : fallback;
+}
+
+bool EngineGUI_StartsFullscreen() {
+    return LoadDisplayFlag("startFullscreen", true);
 }
 
 static bool HasThirdPersonPlayerNode(GameObject* node) {
@@ -83,7 +87,8 @@ void EngineGUI_Initialize(HWND hwnd, ID3D11Device* /*device*/,
 {
     g_runtimeWindow = hwnd;
     g_exitGameRequested.store(false);
-    g_letterbox = LoadLockAspectSetting();
+    // display.lockAspect16x9: black bars instead of filling other window shapes.
+    g_letterbox = LoadDisplayFlag("lockAspect16x9", false);
     PlayFpsOverlay::LoadFromFile();
     ModelAssetCache::Instance().RefreshAssetDirectory();
     SceneLoader_Initialize(false);

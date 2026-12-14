@@ -10,6 +10,7 @@
 #include "visual_component.h"
 
 #include "model_asset_cache.h"
+#include "engine/debug_draw/debug_ofstream.h"
 #include "engine/rendering/culling/anim_cull_math.h"
 #include "engine/rendering/culling/lod_state.h"
 #include "engine/scene/render_settings.h"
@@ -22,6 +23,13 @@
 #include <cmath>
 
 namespace {
+
+// Same file written with other slashes or letter case.
+bool SameAssetPath(std::string a, std::string b) {
+    std::replace(a.begin(), a.end(), '\\', '/');
+    std::replace(b.begin(), b.end(), '\\', '/');
+    return _stricmp(a.c_str(), b.c_str()) == 0;
+}
 
 DirectX::XMFLOAT4 ReadFloat4(const nlohmann::json& j, const DirectX::XMFLOAT4& fallback) {
     if (!j.is_array() || j.size() < 3)
@@ -147,8 +155,17 @@ void VisualComponent::EnsureAnimationsLoaded() {
     for (const auto& [name, path] : animationPaths) {
         if (name.empty() || path.empty())
             continue;
-        if (shared->HasAnimation(name))
+        if (shared->HasAnimation(name)) {
+            // Clip names are shared per model, so this object plays the other file.
+            const std::string* loaded = shared->AnimationSource(name);
+            if (loaded && !SameAssetPath(*loaded, path) && m_triedAnimClips.insert(name).second) {
+                const std::string msg = "[Visual] clip '" + name + "' of " + modelPath
+                    + " is already " + *loaded + "; " + path
+                    + " is ignored. Give it another clip name.\n";
+                hal::DebugWriteA(msg.c_str());
+            }
             continue;
+        }
         // A missing FBX used to retry Import every frame and rebuild the
         // skinned instance ? that cut FPS in half after adding pickup.
         if (!m_triedAnimClips.insert(name).second)

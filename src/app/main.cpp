@@ -813,6 +813,17 @@ HRESULT	Initialize(HINSTANCE hInstance, HWND hWnd, BOOL bWindow) {
 		JobSystem_Init(workers);
 	}
 
+#ifdef GAME_RUNTIME
+	// project.json display.startFullscreen: the same borderless mode as Alt+Enter,
+	// set before the boot screen. Test and capture runs keep their window size.
+	bool automatedRun = GetEnv("IVY_FRAME_CAPTURE").has_value();
+#if defined(IVY_RUNTIME_TEST_BRIDGE_AVAILABLE)
+	automatedRun = automatedRun || g_pRuntimeTestBridge != nullptr;
+#endif
+	if (!automatedRun && EngineGUI_StartsFullscreen())
+		Renderer_SetWindowMode(FALSE);
+#endif
+
 	// Start the initial scene (Editor-first: start directly in GameScene)
 	SceneManager::Instance().ChangeScene(new GameScene());
 	Fade_Initialize(); // initialize fade system

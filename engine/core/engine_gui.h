@@ -27,6 +27,8 @@ bool EngineGUI_IsPlaying();
 PlayMode EngineGUI_GetPlayMode();
 bool EngineGUI_IsDebugCameraPlayInputActive();
 bool EngineGUI_IsOnStart();
+// Runtime host only: project.json display.startFullscreen (default true).
+bool EngineGUI_StartsFullscreen();
 // True while playing, or during a play→play scene switch before StartPlay resumes.
 // Use for draw presentation only (not simulation).
 bool EngineGUI_PreferPlayVisuals();
