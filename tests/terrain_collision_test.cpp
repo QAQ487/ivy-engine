@@ -231,6 +231,9 @@ static void TestCapsuleContact() {
     Expect(!CapsuleContact(l, flat, {8.0f, 10.6f, 8.0f}, {8.0f, 12.6f, 8.0f}, 0.5f, c), "lifted capsule");
     Expect(CapsuleContact(l, flat, {4.0f, 10.3f, 8.0f}, {12.0f, 10.3f, 8.0f}, 0.5f, c), "lying capsule");
     Expect(Near(c.depth, 0.2f), "lying capsule depth");
+    Expect(Near(c.point.x, 8.0f), "lying capsule is supported under its middle");
+    Expect(CapsuleContact(l, flat, {4.0f, 10.3f, 8.0f}, {12.0f, 10.4f, 8.0f}, 0.5f, c), "tilted capsule");
+    Expect(Near(c.depth, 0.2f) && c.point.x > 4.0f && c.point.x < 8.0f, "tilted capsule leans to the deep end");
     Expect(!CapsuleContact(l, flat, {4.0f, 10.3f, 8.0f}, {12.0f, 10.3f, 8.0f}, 0.0f, c), "zero radius rejected");
 }
 

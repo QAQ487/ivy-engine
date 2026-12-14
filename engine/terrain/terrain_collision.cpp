@@ -288,16 +288,27 @@ bool CapsuleContact(const Layout& layout, const Heightmap& map, const Float3& a,
         return false;
     const float len = Length(Sub(b, a));
     const int spheres = std::min(64, std::max(2, static_cast<int>(std::ceil(len / radius)) + 1));
-    bool hit = false;
+    // One contact for the solver: depth-weighted, so a lying capsule is supported under
+    // its middle. Taking only the deepest sphere flips between the two ends every step.
+    Float3 point{0, 0, 0}, normal{0, 0, 0};
+    float weight = 0.0f, deepest = 0.0f;
     for (int i = 0; i < spheres; ++i) {
         const float t = static_cast<float>(i) / static_cast<float>(spheres - 1);
         SurfaceContact c;
-        if (SphereContact(layout, map, Add(a, Scale(Sub(b, a), t)), radius, c) && (!hit || c.depth > out.depth)) {
-            out = c;
-            hit = true;
-        }
+        if (!SphereContact(layout, map, Add(a, Scale(Sub(b, a), t)), radius, c) || !(c.depth > 0.0f))
+            continue;
+        point = Add(point, Scale(c.point, c.depth));
+        normal = Add(normal, Scale(c.normal, c.depth));
+        weight += c.depth;
+        deepest = std::max(deepest, c.depth);
     }
-    return hit;
+    const float n = Length(normal);
+    if (!(weight > 0.0f) || !(n > 1e-6f))
+        return false;
+    out.point = Scale(point, 1.0f / weight);
+    out.normal = Scale(normal, 1.0f / n);
+    out.depth = deepest;
+    return true;
 }
 
 } // namespace terrain

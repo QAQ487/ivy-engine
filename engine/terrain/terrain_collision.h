@@ -47,7 +47,7 @@ bool SphereContact(const Layout& layout, const Heightmap& map, const Float3& cen
                    SurfaceContact& out);
 
 // Capsule (segment a-b plus radius) as spheres along the segment, at most one radius
-// apart; the deepest sphere contact wins.
+// apart. One contact: depth-weighted point and normal of the touching spheres, deepest depth.
 bool CapsuleContact(const Layout& layout, const Heightmap& map, const Float3& a, const Float3& b,
                     float radius, SurfaceContact& out);
 

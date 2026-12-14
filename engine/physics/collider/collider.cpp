@@ -915,9 +915,36 @@ static void ResolveContact(GameObject* self, GameObject* other,
         }
         rb.SetAngularVelocity(w);
     };
+    // A sphere always has its contact under the centre: that is not a seated
+    // face, and damping it would stop it rolling.
+    auto isSphereOwner = [](GameObject* go) {
+        Collider* c = go ? go->GetCollider() : nullptr;
+        return c && c->GetType() == ColliderType::SPHERE;
+    };
+    // A capsule also rolls about its own long axis: damp the rest, keep that.
+    auto dampTwistKeepingRoll = [&](GameObject* go, Rigidbody& rb, bool kin, bool face,
+                                    const XMFLOAT3& r, XMFLOAT3& w) {
+        const Collider* c = go ? go->GetCollider() : nullptr;
+        if (kin || !c || c->GetType() != ColliderType::CAPSULE) {
+            dampTwist(rb, kin, face, r, w);
+            return;
+        }
+        const XMFLOAT3 rot = go->GetRotation();
+        XMFLOAT3 axis;
+        XMStoreFloat3(&axis, XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0),
+            XMMatrixRotationRollPitchYaw(XMConvertToRadians(rot.x), XMConvertToRadians(rot.y),
+                                         XMConvertToRadians(rot.z))));
+        const float roll = w.x * axis.x + w.y * axis.y + w.z * axis.z;
+        dampTwist(rb, kin, face, r, w);
+        const float lost = roll - (w.x * axis.x + w.y * axis.y + w.z * axis.z);
+        w.x += axis.x * lost;
+        w.y += axis.y * lost;
+        w.z += axis.z * lost;
+        rb.SetAngularVelocity(w);
+    };
     if (hasPoint) {
-        dampTwist(rbA, kinA, faceA, rA, wA);
-        dampTwist(rbB, kinB, faceB, rB, wB);
+        dampTwistKeepingRoll(self, rbA, kinA || isSphereOwner(self), faceA, rA, wA);
+        dampTwistKeepingRoll(other, rbB, kinB || isSphereOwner(other), faceB, rB, wB);
     }
 
     auto killTangentialVelocity = [&]() {

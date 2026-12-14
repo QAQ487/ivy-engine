@@ -9,6 +9,8 @@
  ===========================================================================**/
 #include "rigidbody.h"
 
+#include "engine/ecs/euler_math.h"
+
 #include "libraries/nlohmann/json.hpp"
 
 #include <Windows.h>
@@ -38,42 +40,19 @@ namespace {
 		}
 	}
 
-	DirectX::XMFLOAT3 EulerZyxDegreesFromRotationMatrix(DirectX::XMMATRIX rot) {
-		// DirectX XMMATRIX is row-major. R = Rz*Ry*Rx so this must be the
-		// inverse of RotationZyxFromEulerDeg (r01/r12, not column-major r10/r21).
-		const float r00 = rot.r[0].m128_f32[0];
-		const float r01 = rot.r[0].m128_f32[1];
-		const float r02 = rot.r[0].m128_f32[2];
-		const float r12 = rot.r[1].m128_f32[2];
-		const float r22 = rot.r[2].m128_f32[2];
-		const float r11 = rot.r[1].m128_f32[1];
-		const float r21 = rot.r[2].m128_f32[1];
-
-		const float sy = sqrtf(r00 * r00 + r01 * r01);
-		float rotX, rotY, rotZ;
-		if (sy > 1e-6f) {
-			rotX = atan2f(r12, r22);
-			rotY = atan2f(-r02, sy);
-			rotZ = atan2f(r01, r00);
-		} else {
-			rotX = atan2f(-r21, r11);
-			rotY = atan2f(-r02, sy);
-			rotZ = 0.0f;
-		}
-
-		return {
-			DirectX::XMConvertToDegrees(rotX),
-			DirectX::XMConvertToDegrees(rotY),
-			DirectX::XMConvertToDegrees(rotZ)
-		};
+	// Same convention as rendering and the colliders (XMMatrixRotationRollPitchYaw).
+	DirectX::XMMATRIX RotationFromEulerDeg(const DirectX::XMFLOAT3& rotationDeg) {
+		using namespace DirectX;
+		return XMMatrixRotationRollPitchYaw(XMConvertToRadians(rotationDeg.x),
+			XMConvertToRadians(rotationDeg.y), XMConvertToRadians(rotationDeg.z));
 	}
 
-	DirectX::XMMATRIX RotationZyxFromEulerDeg(const DirectX::XMFLOAT3& rotationDeg) {
-		using namespace DirectX;
-		XMMATRIX Rx = XMMatrixRotationX(XMConvertToRadians(rotationDeg.x));
-		XMMATRIX Ry = XMMatrixRotationY(XMConvertToRadians(rotationDeg.y));
-		XMMATRIX Rz = XMMatrixRotationZ(XMConvertToRadians(rotationDeg.z));
-		return Rz * Ry * Rx;
+	DirectX::XMFLOAT3 EulerDegreesFromRotationMatrix(DirectX::XMMATRIX rot) {
+		DirectX::XMFLOAT3X3 f;
+		DirectX::XMStoreFloat3x3(&f, rot);
+		const float m[3][3] = { { f._11, f._12, f._13 }, { f._21, f._22, f._23 }, { f._31, f._32, f._33 } };
+		const euler_math::EulerDeg e = euler_math::RollPitchYawDegFromMatrix(m);
+		return { e.x, e.y, e.z };
 	}
 
 	DirectX::XMFLOAT3 InvInertiaFromMoments(float ix, float iy, float iz) {
@@ -145,7 +124,7 @@ DirectX::XMFLOAT3 Rigidbody_ApplyInvInertiaWorld(
 	if (localInvInertia.x == 0.0f && localInvInertia.y == 0.0f && localInvInertia.z == 0.0f)
 		return {0, 0, 0};
 
-	const XMMATRIX R = RotationZyxFromEulerDeg(rotationDeg);
+	const XMMATRIX R = RotationFromEulerDeg(rotationDeg);
 	const XMMATRIX Rt = XMMatrixTranspose(R);
 	XMVECTOR local = XMVector3TransformNormal(XMLoadFloat3(&worldVec), Rt);
 	XMFLOAT3 l;
@@ -330,13 +309,14 @@ void Rigidbody::Integrate(DirectX::XMFLOAT3& position, DirectX::XMFLOAT3& rotati
 	position.z += m_velocity.z * dt;
 
 	using namespace DirectX;
-	const XMMATRIX R0 = RotationZyxFromEulerDeg(rotation);
+	const XMMATRIX R0 = RotationFromEulerDeg(rotation);
 	XMVECTOR q = XMQuaternionRotationMatrix(R0);
 	XMVECTOR omegaQ = XMVectorSet(
 		m_angularVelocity.x, m_angularVelocity.y, m_angularVelocity.z, 0.0f);
-	XMVECTOR dq = XMVectorScale(XMQuaternionMultiply(omegaQ, q), 0.5f * dt);
+	// XMQuaternionMultiply(a, b) is b*a, so this is omega*q: omega is a world axis.
+	XMVECTOR dq = XMVectorScale(XMQuaternionMultiply(q, omegaQ), 0.5f * dt);
 	q = XMQuaternionNormalize(XMVectorAdd(q, dq));
-	rotation = EulerZyxDegreesFromRotationMatrix(XMMatrixRotationQuaternion(q));
+	rotation = EulerDegreesFromRotationMatrix(XMMatrixRotationQuaternion(q));
 	m_lastRotation = rotation;
 
 	ClearAllForces();
@@ -350,10 +330,10 @@ void Rigidbody_ApplyWorldDeltaRotation(
 	const float mag2 = dThetaRad.x * dThetaRad.x + dThetaRad.y * dThetaRad.y + dThetaRad.z * dThetaRad.z;
 	if (mag2 < 1e-16f)
 		return;
-	const XMMATRIX R0 = RotationZyxFromEulerDeg(rotationDeg);
+	const XMMATRIX R0 = RotationFromEulerDeg(rotationDeg);
 	XMVECTOR q = XMQuaternionRotationMatrix(R0);
 	XMVECTOR omegaQ = XMVectorSet(dThetaRad.x, dThetaRad.y, dThetaRad.z, 0.0f);
-	XMVECTOR dq = XMVectorScale(XMQuaternionMultiply(omegaQ, q), 0.5f);
+	XMVECTOR dq = XMVectorScale(XMQuaternionMultiply(q, omegaQ), 0.5f);
 	q = XMQuaternionNormalize(XMVectorAdd(q, dq));
-	rotationDeg = EulerZyxDegreesFromRotationMatrix(XMMatrixRotationQuaternion(q));
+	rotationDeg = EulerDegreesFromRotationMatrix(XMMatrixRotationQuaternion(q));
 }
