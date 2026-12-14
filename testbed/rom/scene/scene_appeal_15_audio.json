@@ -1,0 +1,451 @@
+{
+  "version": 4,
+  "settings": {
+    "renderPath": "3d",
+    "physicsMode": "none",
+    "render": {
+      "clearColor": [
+        0.12,
+        0.14,
+        0.22,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "skyboxEnabled": false,
+      "fogEnabled": false,
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 60.0,
+      "shadowAmbientStrength": 0.35
+    },
+    "camera": {
+      "mode": "scene",
+      "node": "Camera"
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Sun",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 45,
+          "rotY": -35,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": true,
+          "color": [
+            1.0,
+            0.95,
+            0.86
+          ],
+          "intensity": 1.15,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 32.0
+        }
+      }
+    },
+    {
+      "name": "Sky Fill",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 60,
+          "rotY": 160,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": false,
+          "color": [
+            0.5,
+            0.62,
+            1.0
+          ],
+          "intensity": 0.3,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 16.0
+        }
+      }
+    },
+    {
+      "name": "Camera",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 3.6,
+          "posZ": -9,
+          "rotX": 12,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Camera": {
+          "enabled": true,
+          "fov": 50.0,
+          "nearClip": 0.1,
+          "farClip": 300.0
+        },
+        "AudioListener": {}
+      }
+    },
+    {
+      "name": "Floor",
+      "tag": 2,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -0.25,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 40,
+          "scaleY": 0.5,
+          "scaleZ": 40
+        },
+        "visual": {
+          "model": "rom/model/primitives/Cube.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.35,
+            0.37,
+            0.43
+          ],
+          "metallic": 0.0,
+          "roughness": 0.95
+        },
+        "BoxCollider": {
+          "colliderCenter": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "showDebugCollider": false,
+          "isTrigger": false
+        }
+      }
+    },
+    {
+      "name": "Speaker",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 1.2,
+          "posZ": 1.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.2,
+          "scaleY": 1.2,
+          "scaleZ": 1.2
+        },
+        "visual": {
+          "model": "rom/model/primitives/Sphere.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1.0,
+            0.35,
+            0.3
+          ],
+          "metallic": 0.0,
+          "roughness": 0.25
+        },
+        "Audio": {
+          "clipPath": "rom/sound/demo/orbit_loop.wav",
+          "bus": "SFX",
+          "volume": 1.0,
+          "loop": true,
+          "autoPlay": true,
+          "spatial": true,
+          "distanceScale": 4.0
+        },
+        "Script": {
+          "scriptClass": "SampleOscillateScript",
+          "properties": {
+            "period": 6.0,
+            "moveX": 7.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Ring 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7,
+          "posY": 0.1,
+          "posZ": 1.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 2.0,
+          "scaleY": 2.0,
+          "scaleZ": 2.0
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.3,
+            0.5,
+            0.9
+          ],
+          "metallic": 0.0,
+          "roughness": 0.6
+        }
+      }
+    },
+    {
+      "name": "Ring 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0.1,
+          "posZ": 1.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 2.0,
+          "scaleY": 2.0,
+          "scaleZ": 2.0
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.3,
+            0.5,
+            0.9
+          ],
+          "metallic": 0.0,
+          "roughness": 0.6
+        }
+      }
+    },
+    {
+      "name": "Ring 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7,
+          "posY": 0.1,
+          "posZ": 1.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 2.0,
+          "scaleY": 2.0,
+          "scaleZ": 2.0
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.3,
+            0.5,
+            0.9
+          ],
+          "metallic": 0.0,
+          "roughness": 0.6
+        }
+      }
+    }
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "15  3D AUDIO  (USE HEADPHONES)",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "L",
+        "anchor": "CENTER",
+        "position": {
+          "x": -600,
+          "y": 380
+        },
+        "text": "LEFT",
+        "fontSize": 2.0,
+        "characterSpacing": 34.0,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "R",
+        "anchor": "CENTER",
+        "position": {
+          "x": 600,
+          "y": 380
+        },
+        "text": "RIGHT",
+        "fontSize": 2.0,
+        "characterSpacing": 34.0,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
+}

@@ -81,8 +81,24 @@ FBX 角色的骨骼動畫播放。
 py -3 tools\runtime_bridge_scenario_runner.py --exe x64\Debug\IvyEngineRuntime.exe --scenario testbed\scenarios\appeal_demo.json --out-dir x64\scenario-keyboard
 ```
 
+## 其他功能示範場景（不在上面分鏡內，可作快速拼接或備用）
+
+全部由 `scene_sample_menu` 開啟，需要 Debug 版（示範腳本只編入 Debug）。
+
+| 場景 | 畫面 | 備註 |
+|---|---|---|
+| `scene_appeal_08_shaders` | 同一角色和圓環套用 6 種 shader | 逐物件指定 |
+| `scene_appeal_09_materials` | PBR 球陣（粗糙度×金屬度）、IBL、兩盞移動中的點光源 | |
+| `scene_appeal_10_particles` | 三組粒子與飄浮 billboard | 沒有 Effekseer 示範（repo 沒有特效檔） |
+| `scene_appeal_11_postfx` | 每 2.5 秒切換一種後製效果 | |
+| `scene_appeal_12_physics` | 球、方塊、膠囊、圓柱沿斜板滾落，經過觸發區時變色 | |
+| `scene_appeal_13_2d` | Box2D 剛體、kinematic 推桿、精靈動畫 | |
+| `scene_appeal_14_ui` | UI 血條、存檔（K／L）、按鍵重新綁定（R／Enter） | 按鍵部分要手動操作 |
+| `scene_appeal_15_audio` | 音源左右移動的 3D 音效 | 錄影要錄系統聲音 |
+
 ## 錄影前檢查
 
 - [ ] 每段先試跑一次（本草稿依文件與原始碼寫成，未實際開引擎驗證流程）。
 - [ ] 第 4 段的效能數字用 Release 重量。
+- [ ] 用 Release 錄影（Debug 很卡）：build 時加 `/p:IvySampleScripts=true`，否則示範腳本不會編入，畫面不會動。
 - [ ] 確認學校對 AI 輔助開發的規定；上面的「工夫」要能自己解釋原理。

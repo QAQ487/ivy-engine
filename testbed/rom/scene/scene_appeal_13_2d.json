@@ -1,0 +1,2641 @@
+{
+  "version": 4,
+  "settings": {
+    "renderPath": "2d",
+    "physicsMode": "2d",
+    "render": {
+      "clearColor": [
+        0.08,
+        0.1,
+        0.15,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "skyboxEnabled": false,
+      "fogEnabled": false,
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 60.0,
+      "shadowAmbientStrength": 0.35
+    },
+    "camera": {
+      "mode": "scene",
+      "node": "Camera"
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Camera",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": -10,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Camera": {
+          "enabled": true,
+          "orthographic": true,
+          "orthographicHeight": 10.0,
+          "nearClip": 0.1,
+          "farClip": 100.0
+        }
+      }
+    },
+    {
+      "name": "Floor",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -4.2,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 15,
+          "scaleY": 0.4,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.35,
+            0.45,
+            0.65,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 0
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.0
+        }
+      }
+    },
+    {
+      "name": "Wall L",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.5,
+          "posY": -0.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.4,
+          "scaleY": 7.4,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.35,
+            0.45,
+            0.65,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 0
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.0
+        }
+      }
+    },
+    {
+      "name": "Wall R",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7.5,
+          "posY": -0.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.4,
+          "scaleY": 7.4,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.35,
+            0.45,
+            0.65,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 0
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.0
+        }
+      }
+    },
+    {
+      "name": "Sweeper",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": -3.4,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.1,
+          "scaleY": 1.1,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.95,
+            0.85,
+            0.2,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 0
+        },
+        "Rigidbody2D": {
+          "bodyType": "kinematic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.0
+        },
+        "Script": {
+          "scriptClass": "SampleSweep2DScript",
+          "properties": {
+            "period": 6.0,
+            "moveX": 5.2
+          }
+        }
+      }
+    },
+    {
+      "name": "Body 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.6,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.7360311864227913,
+            0.8192508924825106,
+            0.8566354958959876,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.2,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9597151986439352,
+            0.8179290023179515,
+            0.9456274976657919,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.8,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.3203036597985303,
+            0.6259358580646737,
+            0.9603497018988196,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.4,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.7542821871958469,
+            0.9306303442254358,
+            0.37924417525720105,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 5",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.6283483334475146,
+            0.4726009828338812,
+            0.6806326014651513,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 6",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.4,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.7017588315496706,
+            0.30917993271223154,
+            0.45171086032469365,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 7",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.8,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.4956376562077772,
+            0.9414417602659864,
+            0.8360078161403992,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 8",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.2,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.41172294865062675,
+            0.8580028940018432,
+            0.3971371928792322,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 9",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.6,
+          "posY": -1.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.7322167643262816,
+            0.3886894627851888,
+            0.30124240354177423,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 10",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.6,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9099833213069974,
+            0.4466194677465825,
+            0.45083681845731255,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 11",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.2,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9876947761781476,
+            0.9106854358057612,
+            0.5025136174228485,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 12",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.8,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9730345922650585,
+            0.6774564282095674,
+            0.7744813340754146,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 13",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.4,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.44334566017365495,
+            0.9586832007615993,
+            0.7834493587748357,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 14",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9765950186220367,
+            0.9256191743035349,
+            0.5091522284977075,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 15",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.4,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.5528329543056689,
+            0.4161692399908219,
+            0.40199133667847775,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 16",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.8,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.34559779936297336,
+            0.5109513705386237,
+            0.7221769981853581,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 17",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.2,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.3023681835620497,
+            0.7745539746833838,
+            0.5365278031395055,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 18",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.6,
+          "posY": -0.5,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.5169705521221901,
+            0.8729626522529494,
+            0.6365216306410273,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 19",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.6,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.5210551740925108,
+            0.6368528703658047,
+            0.7932683938986365,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 20",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.2,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.33990065067505293,
+            0.9825696942009647,
+            0.3160058942769045,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 21",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.8,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.8248565156038912,
+            0.8914166225716906,
+            0.31264727476497106,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 22",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.4,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.851416812786304,
+            0.5563291330893023,
+            0.7049631803398122,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 23",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.3063548707736699,
+            0.33270898308925906,
+            0.4266436415657335,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 24",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.4,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9686259297138164,
+            0.4375651693591057,
+            0.8290154887159225,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 25",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.8,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9507587237182646,
+            0.9594306805993895,
+            0.5410672691371083,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 26",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.2,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.5483552435405386,
+            0.667291274485184,
+            0.8429221102892968,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 27",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.6,
+          "posY": 0.6,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.37563700834538305,
+            0.8238786395392641,
+            0.8580586743139329,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 28",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.6,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.901786023431306,
+            0.3256421059599792,
+            0.9620601295295286,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 29",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.2,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.36382590492023803,
+            0.5385183748529555,
+            0.727579276664837,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 30",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -2.8,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.9426610298733185,
+            0.5379716686380912,
+            0.9469383335994535,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 31",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.4,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.6816008259687671,
+            0.5187152585400349,
+            0.521759989964364,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 32",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.424234442853492,
+            0.3547373625544014,
+            0.40420763123627396,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 33",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.4,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.7824222111442125,
+            0.9977087701756926,
+            0.41307062509723136,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 34",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 2.8,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.33398651448391936,
+            0.990689376148987,
+            0.673471518952584,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Body 35",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.2,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/disc.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.5841216148605833,
+            0.46613562269800113,
+            0.7157721544853077,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "circle",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.45
+        }
+      }
+    },
+    {
+      "name": "Body 36",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.6,
+          "posY": 1.7,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 0.62,
+          "scaleY": 0.62,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/square.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            0.8784068582590385,
+            0.6189655710434653,
+            0.5952300973381125,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 1
+        },
+        "Rigidbody2D": {
+          "bodyType": "dynamic",
+          "gravityScale": 1.0,
+          "fixedRotation": false
+        },
+        "Collider2D": {
+          "shape": "box",
+          "size": [
+            1,
+            1
+          ],
+          "radius": 0.5,
+          "friction": 0.3,
+          "restitution": 0.1
+        }
+      }
+    },
+    {
+      "name": "Walker 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.5,
+          "posY": 2.4,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.8,
+          "scaleY": 1.8,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/walker.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            1,
+            1,
+            1,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 2
+        },
+        "SpriteAnimator": {
+          "autoPlay": true,
+          "defaultClip": "walk",
+          "clips": {
+            "walk": {
+              "fps": 5.0,
+              "loop": true,
+              "texture": "rom/texture/demo/walker.png",
+              "frames": [
+                [
+                  0.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  128.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  192.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  0.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  128.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  192.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Walker 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 2.4,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.8,
+          "scaleY": 1.8,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/walker.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            1,
+            1,
+            1,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 2
+        },
+        "SpriteAnimator": {
+          "autoPlay": true,
+          "defaultClip": "walk",
+          "clips": {
+            "walk": {
+              "fps": 10.0,
+              "loop": true,
+              "texture": "rom/texture/demo/walker.png",
+              "frames": [
+                [
+                  0.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  128.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  192.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  0.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  128.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  192.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ]
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Walker 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 4.5,
+          "posY": 2.4,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.8,
+          "scaleY": 1.8,
+          "scaleZ": 1.0
+        },
+        "SpriteRenderer": {
+          "texture": "rom/texture/demo/walker.png",
+          "pixelsPerUnit": 64.0,
+          "tint": [
+            1,
+            1,
+            1,
+            1.0
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "sourceRect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "sortingLayer": 0,
+          "orderInLayer": 2
+        },
+        "SpriteAnimator": {
+          "autoPlay": true,
+          "defaultClip": "walk",
+          "clips": {
+            "walk": {
+              "fps": 15.0,
+              "loop": true,
+              "texture": "rom/texture/demo/walker.png",
+              "frames": [
+                [
+                  0.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  128.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  192.0,
+                  0.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  0.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  64.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  128.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ],
+                [
+                  192.0,
+                  64.0,
+                  64.0,
+                  64.0
+                ]
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "13  2D : BOX2D + SPRITE ANIMATION",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
+}

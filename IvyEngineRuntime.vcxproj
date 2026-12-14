@@ -765,26 +765,34 @@ exit /b 0</Command>
     <ClCompile Include="engine\testing\runtime_test_bridge.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="samples\scripts\SamplePlayerScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SamplePlayerScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleParticleEmitterScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleParticleEmitterScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleSpinScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleDropperScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleOscillateScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleDropperScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleSaveScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleSaveScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleRebindScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleRebindScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleCheckpointState.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClInclude Include="samples\scripts\SampleCheckpointScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-    <ClCompile Include="samples\scripts\SampleCheckpointScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <ClInclude Include="samples\scripts\SamplePlayerScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SamplePlayerScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleParticleEmitterScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleParticleEmitterScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleSpinScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleDropperScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SamplePostFxScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleSweep2DScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleHudScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleTriggerLogScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleOscillateScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleDropperScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SamplePostFxScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleSweep2DScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleHudScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleTriggerLogScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleSaveScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleSaveScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleRebindScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleRebindScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleCheckpointState.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleCheckpointScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleCheckpointScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
   </ItemGroup>
 </Project>

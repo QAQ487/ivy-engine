@@ -1,0 +1,506 @@
+{
+  "version": 4,
+  "settings": {
+    "renderPath": "3d",
+    "physicsMode": "none",
+    "render": {
+      "clearColor": [
+        0.1,
+        0.12,
+        0.2,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "skyboxEnabled": false,
+      "fogEnabled": false,
+      "shadowMode": "csm",
+      "shadowQuality": "high",
+      "shadowDistance": 60.0,
+      "shadowAmbientStrength": 0.35
+    },
+    "camera": {
+      "mode": "scene",
+      "node": "Camera"
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 0.0,
+      "pitchDeg": -12.0,
+      "position": {
+        "x": 0.0,
+        "y": 5.0,
+        "z": -12.0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Sun",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 45,
+          "rotY": -35,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": true,
+          "color": [
+            1.0,
+            0.95,
+            0.86
+          ],
+          "intensity": 1.15,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 32.0
+        }
+      }
+    },
+    {
+      "name": "Sky Fill",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 60,
+          "rotY": 160,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": false,
+          "color": [
+            0.5,
+            0.62,
+            1.0
+          ],
+          "intensity": 0.3,
+          "specColor": [
+            1,
+            1,
+            1
+          ],
+          "specPower": 16.0
+        }
+      }
+    },
+    {
+      "name": "Camera",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 2.4,
+          "posZ": -9,
+          "rotX": 4,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Camera": {
+          "enabled": true,
+          "fov": 50.0,
+          "nearClip": 0.1,
+          "farClip": 300.0
+        }
+      }
+    },
+    {
+      "name": "Spinner",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.2,
+          "posY": 2.0,
+          "posZ": 2.0,
+          "rotX": 60,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 2.6,
+          "scaleY": 2.6,
+          "scaleZ": 2.6
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1.0,
+            0.7,
+            0.15
+          ],
+          "roughness": 0.35,
+          "metallic": 0.0
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 30.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Hud Driver",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleHudScript",
+          "properties": {
+            "healthBar": "Health",
+            "energyBar": "Energy",
+            "period": 6.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Save Demo",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleSaveScript",
+          "properties": {
+            "slot": "showcase",
+            "textElement": "SaveText"
+          }
+        }
+      }
+    },
+    {
+      "name": "Rebind Demo",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleRebindScript",
+          "properties": {
+            "action": "Jump",
+            "textElement": "RebindText"
+          }
+        }
+      }
+    }
+  ],
+  "canvas": {
+    "name": "labels",
+    "elements": [
+      {
+        "type": "text",
+        "name": "Title",
+        "anchor": "CENTER",
+        "position": {
+          "x": 0,
+          "y": -470
+        },
+        "text": "14  UI / SAVE DATA / INPUT",
+        "fontSize": 2.4,
+        "characterSpacing": 40.8,
+        "alignment": "CENTER",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "bar",
+        "name": "Health",
+        "anchor": "CENTER",
+        "position": {
+          "x": -760.0,
+          "y": -300.0
+        },
+        "visible": true,
+        "label": "HP",
+        "maxValue": 100.0,
+        "currentValue": 60.0,
+        "size": {
+          "width": 520.0,
+          "height": 42.0
+        },
+        "showText": true,
+        "showValue": true,
+        "textColor": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "barColor": {
+          "r": 0.9,
+          "g": 0.25,
+          "b": 0.25,
+          "a": 1.0
+        },
+        "backgroundColor": {
+          "r": 0.15,
+          "g": 0.16,
+          "b": 0.2,
+          "a": 1.0
+        },
+        "characterSpacing": 17.0
+      },
+      {
+        "type": "bar",
+        "name": "Energy",
+        "anchor": "CENTER",
+        "position": {
+          "x": -760.0,
+          "y": -220.0
+        },
+        "visible": true,
+        "label": "MP",
+        "maxValue": 100.0,
+        "currentValue": 60.0,
+        "size": {
+          "width": 520.0,
+          "height": 42.0
+        },
+        "showText": true,
+        "showValue": true,
+        "textColor": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "barColor": {
+          "r": 0.25,
+          "g": 0.55,
+          "b": 0.95,
+          "a": 1.0
+        },
+        "backgroundColor": {
+          "r": 0.15,
+          "g": 0.16,
+          "b": 0.2,
+          "a": 1.0
+        },
+        "characterSpacing": 17.0
+      },
+      {
+        "type": "text",
+        "name": "SaveHint",
+        "anchor": "CENTER",
+        "position": {
+          "x": -760,
+          "y": 40
+        },
+        "text": "SAVE :  K = ADD AND SAVE    L = DELETE",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "LEFT",
+        "color": {
+          "r": 1.0,
+          "g": 0.85,
+          "b": 0.2,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "SaveText",
+        "anchor": "CENTER",
+        "position": {
+          "x": -760,
+          "y": 100
+        },
+        "text": "-",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "LEFT",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "KeyHint",
+        "anchor": "CENTER",
+        "position": {
+          "x": -760,
+          "y": 230
+        },
+        "text": "INPUT :  R = REBIND JUMP    ENTER = SAVE",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "LEFT",
+        "color": {
+          "r": 1.0,
+          "g": 0.85,
+          "b": 0.2,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "RebindText",
+        "anchor": "CENTER",
+        "position": {
+          "x": -760,
+          "y": 290
+        },
+        "text": "-",
+        "fontSize": 1.3,
+        "characterSpacing": 22.1,
+        "alignment": "LEFT",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1.0
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32.0,
+          "charHeight": 32.0,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "button",
+        "name": "MenuButton",
+        "anchor": "CENTER",
+        "position": {
+          "x": 750.0,
+          "y": -510.0
+        },
+        "size": {
+          "width": 170.0,
+          "height": 52.0
+        },
+        "text": "< MENU",
+        "textScale": 0.9,
+        "color": {
+          "r": 0.2,
+          "g": 0.42,
+          "b": 0.75,
+          "a": 1.0
+        },
+        "hoverColor": {
+          "r": 0.35,
+          "g": 0.57,
+          "b": 0.9,
+          "a": 1.0
+        },
+        "pressedColor": {
+          "r": 0.15,
+          "g": 0.35,
+          "b": 0.7,
+          "a": 1.0
+        },
+        "textColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "textHoverColor": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "onClick": {
+          "script": "LoadScene",
+          "scene": "scene_sample_menu.json",
+          "play": true
+        },
+        "visible": true
+      }
+    ]
+  }
+}

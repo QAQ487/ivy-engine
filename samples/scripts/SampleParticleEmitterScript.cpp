@@ -35,6 +35,7 @@ void SampleParticleEmitterScript::OnCreate(engine::GameObject& self) {
     cfg.simulationSpace = engine::ParticleSimulationSpace::World;
     cfg.maxParticles = std::clamp(maxParticles, 1, engine::ParticlePool::kMaxParticles);
     cfg.looping = true;
+    cfg.texturePath = texture;
     cfg.billboardBlendMode = engine::ParticleBillboardBlendMode::Additive;
 
     m_emitterId = ScriptApi_ParticleCreateEmitter(cfg, position);
