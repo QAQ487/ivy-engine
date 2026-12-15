@@ -195,7 +195,7 @@
         "Script": {
           "scriptClass": "SamplePlayerScript",
           "properties": {
-            "cameraLookHeight": 2.6
+            "cameraLookHeight": 5.0
           }
         }
       },

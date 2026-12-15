@@ -69,8 +69,17 @@ void Lod_SetShowRanges(bool show) { g_showRanges = show; }
 bool Lod_GetShowRanges() { return g_showRanges; }
 
 void Lod_AddDebugLabel(const LodDebugLabel& label) {
-    if (g_labelCount < kLodMaxDebugLabels)
+    if (g_labelCount < kLodMaxDebugLabels) {
         g_labels[g_labelCount++] = label;
+        return;
+    }
+    // Full: keep the nearest labels (the overlay draws nearest first), not the first recorded.
+    int farthest = 0;
+    for (int i = 1; i < g_labelCount; ++i)
+        if (g_labels[i].distance > g_labels[farthest].distance)
+            farthest = i;
+    if (label.distance < g_labels[farthest].distance)
+        g_labels[farthest] = label;
 }
 
 const LodDebugLabel* Lod_GetDebugLabels(int& count) {

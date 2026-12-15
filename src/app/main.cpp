@@ -1096,12 +1096,16 @@ static void DrawWorld(void) {
 			for (int i = 0; i < labelCount; ++i) order[static_cast<size_t>(i)] = i;
 			std::sort(order.begin(), order.end(), [labels](int a, int b) {
 				return labels[a].distance < labels[b].distance; });
-			constexpr int kMaxDrawnLabels = 96;
+			// Fewer, larger labels: the far ones are unreadable at video resolution.
+			constexpr int kMaxDrawnLabels = 60;
+			const float labelScale = (std::max)(1.0f, viewportHeight / 600.0f);
 
 			hal::DebugText dt(GetDevice(), GetDeviceContext(),
 				static_cast<UINT>(GetBackBufferWidth()), static_cast<UINT>(GetBackBufferHeight()),
-				0.0f, 0.0f, 0, 0, 13.0f, 9.0f);
+				0.0f, 0.0f, 0, 0, 13.0f * labelScale, 9.0f * labelScale);
 			int drawn = 0;
+			struct LabelRect { float x0, y0, x1, y1; };
+			std::vector<LabelRect> placed;  // skip labels that would overprint a nearer one
 			for (int idx : order) {
 				if (drawn >= kMaxDrawnLabels) break;
 				const LodDebugLabel& label = labels[idx];
@@ -1132,9 +1136,18 @@ static void DrawWorld(void) {
 
 				float textW = 0.0f, textH = 0.0f;
 				dt.MeasureText(text, textW, textH);
-				dt.SetOffset(
-					viewportX + (ndcX * 0.5f + 0.5f) * viewportWidth - textW * 0.5f,
-					viewportY + (0.5f - ndcY * 0.5f) * viewportHeight - textH);
+				const float labelX = viewportX + (ndcX * 0.5f + 0.5f) * viewportWidth - textW * 0.5f;
+				const float labelY = viewportY + (0.5f - ndcY * 0.5f) * viewportHeight - textH;
+				bool overlaps = false;
+				for (const LabelRect& r : placed) {
+					if (labelX < r.x1 && labelX + textW > r.x0 && labelY < r.y1 && labelY + textH > r.y0) {
+						overlaps = true;
+						break;
+					}
+				}
+				if (overlaps) continue;
+				placed.push_back({ labelX, labelY, labelX + textW, labelY + textH });
+				dt.SetOffset(labelX, labelY);
 				dt.SetText(text, color);
 				dt.Draw();
 				dt.Clear();
