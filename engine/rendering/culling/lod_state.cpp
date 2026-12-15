@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_set>
 
 namespace {
 bool g_active = false;
@@ -20,11 +21,13 @@ bool g_showRanges = true;
 AnimCullStats g_animStats{};
 AnimCullStats g_lastAnimStats{};
 bool g_observerPass = false;
+std::unordered_set<const void*> g_cameraDrawn;
 }
 
 void Lod_BeginFrame(const DirectX::XMFLOAT3& cameraPosition, float verticalFovDeg) {
     g_stats = {};
     g_labelCount = 0;
+    g_cameraDrawn.clear();
     ++g_serial;
     g_lastAnimStats = g_animStats;
     g_animStats = {};
@@ -82,3 +85,5 @@ AnimCullStats Lod_GetLastAnimStats() { return g_lastAnimStats; }
 
 void Lod_SetObserverPass(bool active) { g_observerPass = active; }
 bool Lod_IsObserverPass() { return g_observerPass; }
+void Lod_MarkCameraDrawn(const void* object) { g_cameraDrawn.insert(object); }
+bool Lod_WasCameraDrawn(const void* object) { return g_cameraDrawn.count(object) != 0; }

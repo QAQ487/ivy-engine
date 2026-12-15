@@ -1775,6 +1775,8 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `AnimCullStats Lod_GetLastAnimStats();`
 - `void Lod_SetObserverPass(bool active);`
 - `bool Lod_IsObserverPass();`
+- `void Lod_MarkCameraDrawn(const void* object);`
+- `bool Lod_WasCameraDrawn(const void* object);`
 
 ### `engine/rendering/culling/shadow_cascade_cull.h`
 **Types:** ShadowCascadeCullStats
