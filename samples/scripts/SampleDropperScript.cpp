@@ -26,17 +26,21 @@ void SampleDropperScript::OnUpdate(engine::GameObject& self, float dt) {
     if (m_released)
         return;
 
-    Place(self);
-    if (m_timer >= 0.0f) {
+    const bool drop = m_timer >= 0.0f;
+    // Only the first wait has a negative timer; later drops release at once.
+    Place(self, !drop && hideUntilDrop >= 0.5f);
+    if (drop) {
         m_released = true;
         ScriptApi_RigidbodySetVelocity(self, { vx, vy, vz });
     }
 }
 
 // Back to the start without a swept path (physics sweeps from m_previousPosition).
-void SampleDropperScript::Place(engine::GameObject& self) {
-    self.SetPosition(m_spot);
-    self.m_previousPosition = m_spot;
+void SampleDropperScript::Place(engine::GameObject& self, bool parked) {
+    // Parked far below the floor: unseen by the camera and clear of the bodies in play.
+    const DirectX::XMFLOAT3 at{ m_spot.x, parked ? m_spot.y - 100.0f : m_spot.y, m_spot.z };
+    self.SetPosition(at);
+    self.m_previousPosition = at;
     self.SetRotation(m_rotation);
     ScriptApi_RigidbodySetAngularVelocity(self, { 0.0f, 0.0f, 0.0f });
     ScriptApi_RigidbodySetVelocity(self, { 0.0f, 0.0f, 0.0f });

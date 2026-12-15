@@ -242,6 +242,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\rendering\billboard\billboard.h" />
     <ClInclude Include="engine\rendering\particle\particle_system.h" />
     <ClInclude Include="engine\physics\collider\collider.h" />
+    <ClInclude Include="engine\physics\collider\box_segment.h" />
     <ClInclude Include="engine\physics\collider\cylinder_pair.h" />
     <ClInclude Include="engine\physics\physics_material.h" />
     <ClInclude Include="engine\core\easing.h" />
@@ -770,31 +771,31 @@ exit /b 0</Command>
   <ItemGroup><ClCompile Include="engine\ecs\collider_component_serialization.cpp" /></ItemGroup>
   <ItemGroup><ClCompile Include="engine\core\frame_capture.cpp" /></ItemGroup>
   <ItemGroup>
-    <ClInclude Include="samples\scripts\SamplePlayerScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SamplePlayerScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleParticleEmitterScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleParticleEmitterScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleSpinScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleDropperScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SamplePostFxScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleSweep2DScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleHudScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleTriggerLogScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleOscillateScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleDropperScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SamplePostFxScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleSweep2DScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleHudScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleTriggerLogScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleSaveScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleSaveScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClInclude Include="samples\scripts\SampleRebindScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
-    <ClCompile Include="samples\scripts\SampleRebindScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SamplePlayerScript.h" />
+    <ClCompile Include="samples\scripts\SamplePlayerScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleParticleEmitterScript.h" />
+    <ClCompile Include="samples\scripts\SampleParticleEmitterScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleSpinScript.h" />
+    <ClInclude Include="samples\scripts\SampleDropperScript.h" />
+    <ClInclude Include="samples\scripts\SamplePostFxScript.h" />
+    <ClInclude Include="samples\scripts\SampleSweep2DScript.h" />
+    <ClInclude Include="samples\scripts\SampleHudScript.h" />
+    <ClInclude Include="samples\scripts\SampleTriggerLogScript.h" />
+    <ClInclude Include="samples\scripts\SampleOscillateScript.h" />
+    <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" />
+    <ClCompile Include="samples\scripts\SampleSpinScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleDropperScript.cpp" />
+    <ClCompile Include="samples\scripts\SamplePostFxScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleSweep2DScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleHudScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleTriggerLogScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleShootBallScript.h" />
+    <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleSaveScript.h" />
+    <ClCompile Include="samples\scripts\SampleSaveScript.cpp" />
+    <ClInclude Include="samples\scripts\SampleRebindScript.h" />
+    <ClCompile Include="samples\scripts\SampleRebindScript.cpp" />
   </ItemGroup>
 </Project>

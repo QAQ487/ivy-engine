@@ -234,6 +234,9 @@
     <ClInclude Include="engine\physics\collider\collider.h">
       <Filter>engine\physics\collider</Filter>
     </ClInclude>
+    <ClInclude Include="engine\physics\collider\box_segment.h">
+      <Filter>engine\physics\collider</Filter>
+    </ClInclude>
     <ClInclude Include="engine\physics\collider\cylinder_pair.h">
       <Filter>engine\physics\collider</Filter>
     </ClInclude>

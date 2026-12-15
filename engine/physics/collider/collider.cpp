@@ -11,6 +11,7 @@
 ===========================================================================**/
 
 #include "collider.h"
+#include "engine/physics/collider/box_segment.h"
 #include "cylinder_pair.h"
 #include "engine/ecs/game_object.h"
 #include "engine/ecs/transform.h"
@@ -319,13 +320,23 @@ static bool SphereOBB_Contact(const XMFLOAT3& sphereCenter,
             outPenetration = r - dist;
         }
         else {
-            // Centers match case
-            outNormal = { sphereCenter.x - boxCenter.x,
-                sphereCenter.y - boxCenter.y,
-                sphereCenter.z - boxCenter.z };
-            float nlen = std::sqrt(std::max(outNormal.x * outNormal.x + outNormal.y * outNormal.y + outNormal.z * outNormal.z, 1e-12f));
-            outNormal.x /= nlen; outNormal.y /= nlen; outNormal.z /= nlen;
-            outPenetration = r;
+            // Centre inside the box: leave through the nearest face. The line
+            // to the box centre is almost horizontal on a wide floor.
+            const XMMATRIX R = XMMatrixRotationRollPitchYaw(
+                XMConvertToRadians(boxRotDeg.x),
+                XMConvertToRadians(boxRotDeg.y),
+                XMConvertToRadians(boxRotDeg.z));
+            XMFLOAT3 l;
+            XMStoreFloat3(&l, XMVector3TransformNormal(
+                XMLoadFloat3(&sphereCenter) - XMLoadFloat3(&boxCenter), XMMatrixTranspose(R)));
+            const float local[3] = { l.x, l.y, l.z };
+            const float half[3] = { boxSize.x * 0.5f, boxSize.y * 0.5f, boxSize.z * 0.5f };
+            int face = 0;
+            for (int i = 1; i < 3; ++i)
+                if (half[i] - std::fabs(local[i]) < half[face] - std::fabs(local[face])) face = i;
+            XMStoreFloat3(&outNormal, XMVectorScale(XMVector3Normalize(R.r[face]),
+                local[face] < 0.0f ? -1.0f : 1.0f));
+            outPenetration = r + half[face] - std::fabs(local[face]);
         }
         if (outContact) {
             *outContact = {
@@ -337,6 +348,78 @@ static bool SphereOBB_Contact(const XMFLOAT3& sphereCenter,
         return true;
     }
     return false;
+}
+
+// The point on a capsule's axis that is closest to, or deepest inside, a box.
+static XMFLOAT3 CapsuleAxisPointNearBox(const CapsuleCollider* cap,
+    const XMFLOAT3& boxCenter,
+    const XMFLOAT3& boxSize,
+    const XMFLOAT3& boxRotDeg) {
+    const XMFLOAT3 rot = cap->GetOwner()->GetRotation();
+    const XMVECTOR axis = XMVector3Normalize(XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0),
+        XMMatrixRotationRollPitchYaw(XMConvertToRadians(rot.x), XMConvertToRadians(rot.y),
+                                     XMConvertToRadians(rot.z))));
+    const XMFLOAT3 center = cap->GetWorldCenter();
+    const XMVECTOR half = XMVectorScale(axis, cap->GetHeight() * 0.5f);
+    const XMVECTOR p1 = XMLoadFloat3(&center) - half;
+    const XMVECTOR p2 = XMLoadFloat3(&center) + half;
+
+    const XMMATRIX toBox = XMMatrixTranspose(XMMatrixRotationRollPitchYaw(
+        XMConvertToRadians(boxRotDeg.x), XMConvertToRadians(boxRotDeg.y),
+        XMConvertToRadians(boxRotDeg.z)));
+    XMFLOAT3 a, b;
+    XMStoreFloat3(&a, XMVector3TransformNormal(p1 - XMLoadFloat3(&boxCenter), toBox));
+    XMStoreFloat3(&b, XMVector3TransformNormal(p2 - XMLoadFloat3(&boxCenter), toBox));
+    const float boxHalf[3] = { boxSize.x * 0.5f, boxSize.y * 0.5f, boxSize.z * 0.5f };
+    const float t = Box_DeepestSegmentT(&a.x, &b.x, boxHalf);
+
+    XMFLOAT3 out;
+    XMStoreFloat3(&out, XMVectorLerp(p1, p2, t));
+    return out;
+}
+
+// Where to apply a capsule-box contact, so that a tilted capsule tips over.
+// Lying flat, every point of the axis is equally deep: use the one under the
+// centre, clamped to the box so that an overhang can still tip.
+static XMFLOAT3 CapsuleBoxContactPoint(const CapsuleCollider* cap,
+    const XMFLOAT3& axisPoint,
+    const XMFLOAT3& boxCenter,
+    const XMFLOAT3& boxSize,
+    const XMFLOAT3& boxRotDeg,
+    const XMFLOAT3& boxToCapsule) {
+    const XMFLOAT3 rot = cap->GetOwner()->GetRotation();
+    XMFLOAT3 axis;
+    XMStoreFloat3(&axis, XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0),
+        XMMatrixRotationRollPitchYaw(XMConvertToRadians(rot.x), XMConvertToRadians(rot.y),
+                                     XMConvertToRadians(rot.z))));
+    const bool lying = std::fabs(boxToCapsule.x * axis.x + boxToCapsule.y * axis.y
+        + boxToCapsule.z * axis.z) < 0.02f;
+    const XMFLOAT3 from = lying ? cap->GetWorldCenter() : axisPoint;
+    const float r = cap->GetRadius();
+    return ClosestPointOnOBB_World({ from.x - boxToCapsule.x * r, from.y - boxToCapsule.y * r,
+        from.z - boxToCapsule.z * r }, boxCenter, boxSize, boxRotDeg);
+}
+
+// EPA may return any point of a flat face or line contact (e.g. a disc's rim),
+// which spins a cylinder that landed flat. Put the point under its centre,
+// clamped to the box so that an overhang can still tip. Rim contacts keep the
+// EPA point. boxToCylinder is the contact normal.
+static void SteadyCylinderBoxPoint(const CylinderWorldFrame& frame,
+    const XMFLOAT3& boxCenter,
+    const XMFLOAT3& boxSize,
+    const XMFLOAT3& boxRotDeg,
+    const XMFLOAT3& boxToCylinder,
+    XMFLOAT3& point) {
+    const float along = std::fabs(boxToCylinder.x * frame.axis.x
+        + boxToCylinder.y * frame.axis.y + boxToCylinder.z * frame.axis.z);
+    const bool onCap = along > 0.995f;
+    if (!onCap && along > 0.1f)
+        return;
+    const float reach = onCap ? frame.halfHeight : frame.radius;
+    point = ClosestPointOnOBB_World({
+        frame.center.x - boxToCylinder.x * reach,
+        frame.center.y - boxToCylinder.y * reach,
+        frame.center.z - boxToCylinder.z * reach }, boxCenter, boxSize, boxRotDeg);
 }
 
 XMFLOAT3 Collider_ComputeLocalInverseInertia(const Collider* collider, float mass, bool kinematic) {
@@ -885,8 +968,34 @@ static void ResolveContact(GameObject* self, GameObject* other,
     // Flush face contact is r_perp ~ 0. Keep this tight so a downhill edge
     // can still produce seating torque.
     constexpr float kFaceSupport = 0.02f;
-    const bool faceA = hasPoint && rPerp2A < kFaceSupport;
-    const bool faceB = hasPoint && rPerp2B < kFaceSupport;
+    // A small lever alone is also true of a cube balanced on an edge, and damping
+    // that spin holds it there. Require a face (or side) flat on the surface.
+    auto liesFlat = [&](GameObject* go) {
+        const Collider* c = go ? go->GetCollider() : nullptr;
+        if (!c) return true;
+        const XMFLOAT3 rot = go->GetRotation();
+        const XMMATRIX m = XMMatrixRotationRollPitchYaw(XMConvertToRadians(rot.x),
+            XMConvertToRadians(rot.y), XMConvertToRadians(rot.z));
+        const auto along = [&](int axis) {
+            XMFLOAT3 a;
+            XMStoreFloat3(&a, m.r[axis]);
+            return std::fabs(a.x * normal.x + a.y * normal.y + a.z * normal.z);
+        };
+        constexpr float kParallel = 0.9994f;     // within 2 degrees
+        constexpr float kPerpendicular = 0.035f; // within 2 degrees
+        switch (c->GetType()) {
+        case ColliderType::BOX:
+            return along(0) > kParallel || along(1) > kParallel || along(2) > kParallel;
+        case ColliderType::CYLINDER:
+            return along(1) > kParallel || along(1) < kPerpendicular;
+        case ColliderType::CAPSULE:
+            return along(1) < kPerpendicular;
+        default:
+            return true;
+        }
+    };
+    const bool faceA = hasPoint && rPerp2A < kFaceSupport && liesFlat(self);
+    const bool faceB = hasPoint && rPerp2B < kFaceSupport && liesFlat(other);
     // Overhang (large tangent lever): keep tip spin, bleed corkscrew.
     // Face support: bleed all spin so a seated box does not rock or roll.
     auto dampTwist = [&](Rigidbody& rb, bool kin, bool face, const XMFLOAT3& r, XMFLOAT3& w) {
@@ -1220,41 +1329,9 @@ bool BoxCollider::CheckCollision(const Collider* other) const {
     case ColliderType::CAPSULE:
     {
         const CapsuleCollider* cap = static_cast<const CapsuleCollider*>(other);
-        XMFLOAT3 capCenter = cap->GetWorldCenter();
-        float r = cap->GetRadius();
-        float hh = cap->GetHeight() * 0.5f;
-
-        XMFLOAT3 rotCap = cap->GetOwner()->GetRotation();
-        XMMATRIX rm = XMMatrixRotationRollPitchYaw(
-            XMConvertToRadians(rotCap.x),
-            XMConvertToRadians(rotCap.y),
-            XMConvertToRadians(rotCap.z));
-        XMVECTOR axis = XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0), rm);
-        XMFLOAT3 af; XMStoreFloat3(&af, axis);
-
-        XMFLOAT3 p1{ capCenter.x - af.x * hh, capCenter.y - af.y * hh, capCenter.z - af.z * hh };
-        XMFLOAT3 p2{ capCenter.x + af.x * hh, capCenter.y + af.y * hh, capCenter.z + af.z * hh };
-
-        XMFLOAT3 centerA2 = GetWorldCenter();
-        XMVECTOR vP1 = Load(p1);
-        XMVECTOR vP2 = Load(p2);
-        XMVECTOR vDir = vP2 - vP1;
-        float len = XMVectorGetX(XMVector3Length(vDir));
-        XMFLOAT3 closest = p1;
-        if (len >= 1e-4f) {
-            XMVECTOR vT = XMVectorClamp(
-                XMVectorDivide(
-                    XMVector3Dot(Load(centerA2) - vP1, vDir),
-                    XMVectorReplicate(len * len)),
-                XMVectorZero(), XMVectorReplicate(1.0f));
-            XMStoreFloat3(&closest, vP1 + XMVectorMultiply(vDir, vT));
-        }
-        XMFLOAT3 rotA2 = m_owner->GetRotation();
-        XMFLOAT3 boxClosest = ClosestPointOnOBB_World(closest, centerA2, sizeA, rotA2);
-        float dx = boxClosest.x - closest.x;
-        float dy = boxClosest.y - closest.y;
-        float dz = boxClosest.z - closest.z;
-        return dx * dx + dy * dy + dz * dz <= r * r;
+        XMFLOAT3 n; float pen = 0.0f;
+        return SphereOBB_Contact(CapsuleAxisPointNearBox(cap, centerA, sizeA, rotA),
+            cap->GetRadius(), centerA, sizeA, rotA, n, pen);
     }
     case ColliderType::MESH:
         return other->CheckCollision(this);
@@ -1431,39 +1508,16 @@ void BoxCollider::ResolveCollision(Collider* other) {
     }
     case ColliderType::CAPSULE:
     {
-        // 3 point test + sphere collision
         const CapsuleCollider* cap = static_cast<const CapsuleCollider*>(other);
-        XMFLOAT3 cC = cap->GetWorldCenter();
-        float r = cap->GetRadius();
-        float hh = cap->GetHeight() * 0.5f;
-        XMFLOAT3 rotCap = cap->GetOwner()->GetRotation();
-        XMMATRIX rm = XMMatrixRotationRollPitchYaw(
-            XMConvertToRadians(rotCap.x),
-            XMConvertToRadians(rotCap.y),
-            XMConvertToRadians(rotCap.z));
-        XMVECTOR axis = XMVector3Normalize(XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0), rm));
-        XMFLOAT3 af; XMStoreFloat3(&af, axis);
+        const XMFLOAT3 cB = GetWorldCenter();
+        const XMFLOAT3 rotB = m_owner->GetRotation();
 
-        XMFLOAT3 top{ cC.x + af.x * hh, cC.y + af.y * hh, cC.z + af.z * hh };
-        XMFLOAT3 bottom{ cC.x - af.x * hh, cC.y - af.y * hh, cC.z - af.z * hh };
-        XMFLOAT3 mid{ cC.x, cC.y, cC.z };
-
-        XMFLOAT3 cB = GetWorldCenter();
-        XMFLOAT3 rotB = m_owner->GetRotation();
-
-        XMFLOAT3 bestN{ 0, 0, 0 };
-        float bestPen = -FLT_MAX;
-        auto testOne = [&](const XMFLOAT3& sc) {
-            XMFLOAT3 n; float pen = 0.0f;
-            if (SphereOBB_Contact(sc, r, cB, sizeA, rotB, n, pen)) {
-                if (pen > bestPen) { bestPen = pen; bestN = n; }
-            }
-            };
-        testOne(top); testOne(bottom); testOne(mid);
-
-        if (bestPen > 0.0f) {
-            XMFLOAT3 nInv{ -bestN.x, -bestN.y, -bestN.z }; // capsule->box
-            ResolveContact(m_owner, other->GetOwner(), nInv, bestPen);
+        const XMFLOAT3 axisPoint = CapsuleAxisPointNearBox(cap, cB, sizeA, rotB);
+        XMFLOAT3 n; float pen = 0.0f;
+        if (SphereOBB_Contact(axisPoint, cap->GetRadius(), cB, sizeA, rotB, n, pen) && pen > 0.0f) {
+            const XMFLOAT3 pt = CapsuleBoxContactPoint(cap, axisPoint, cB, sizeA, rotB, n);
+            XMFLOAT3 nInv{ -n.x, -n.y, -n.z }; // capsule->box
+            ResolveContact(m_owner, other->GetOwner(), nInv, pen, 0.0005f, &pt);
         }
         break;
     }
@@ -1591,6 +1645,8 @@ void BoxCollider::ResolveCollision(Collider* other) {
             ShapeFromCylinder(BuildCylinderWorldFrame(cyl)),
             n, pen, pt)) {
             // Normal is cylinder -> box, so the box is pushed out of the cylinder.
+            SteadyCylinderBoxPoint(BuildCylinderWorldFrame(cyl), centerBox, sizeA, rotBox,
+                { -n.x, -n.y, -n.z }, pt);
             ResolveContact(m_owner, other->GetOwner(), n, pen, 0.0005f, &pt);
         }
         break;
@@ -1912,36 +1968,12 @@ void CapsuleCollider::ResolveCollision(Collider* other) {
         XMFLOAT3 rotB = b->GetOwner()->GetRotation();
         XMFLOAT3 sizeB = b->GetSize();
 
-        XMFLOAT3 cA = GetWorldCenter();
-        float r = GetRadius();
-        float hh = GetHeight() * 0.5f;
-
-        XMFLOAT3 rotA = m_owner->GetRotation();
-        XMMATRIX rm = XMMatrixRotationRollPitchYaw(
-            XMConvertToRadians(rotA.x),
-            XMConvertToRadians(rotA.y),
-            XMConvertToRadians(rotA.z));
-        XMVECTOR axis = XMVector3Normalize(XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0), rm));
-        XMFLOAT3 af; XMStoreFloat3(&af, axis);
-
-        XMFLOAT3 top{ cA.x + af.x * hh, cA.y + af.y * hh, cA.z + af.z * hh };
-        XMFLOAT3 bottom{ cA.x - af.x * hh, cA.y - af.y * hh, cA.z - af.z * hh };
-        XMFLOAT3 mid{ cA.x, cA.y, cA.z };
-
-        XMFLOAT3 bestN{ 0, 0, 0 };
-        float bestPen = -FLT_MAX;
-
-        auto testOne = [&](const XMFLOAT3& sc) {
-            XMFLOAT3 n; float pen = 0.0f;
-            if (SphereOBB_Contact(sc, r, cB, sizeB, rotB, n, pen)) {
-                if (pen > bestPen) { bestPen = pen; bestN = n; }
-            }
-            };
-        testOne(top); testOne(bottom); testOne(mid);
-
-        if (bestPen > 0.0f) {
-            // bestN is BOX -> CAPSULE (other -> self) so invert for collision response
-            ResolveContact(m_owner, other->GetOwner(), bestN, bestPen);
+        // n is BOX -> CAPSULE (other -> self).
+        const XMFLOAT3 axisPoint = CapsuleAxisPointNearBox(this, cB, sizeB, rotB);
+        XMFLOAT3 n; float pen = 0.0f;
+        if (SphereOBB_Contact(axisPoint, GetRadius(), cB, sizeB, rotB, n, pen) && pen > 0.0f) {
+            const XMFLOAT3 pt = CapsuleBoxContactPoint(this, axisPoint, cB, sizeB, rotB, n);
+            ResolveContact(m_owner, other->GetOwner(), n, pen, 0.0005f, &pt);
         }
         break;
     }
@@ -2145,6 +2177,8 @@ void CylinderCollider::ResolveCollision(Collider* other) {
             ShapeFromCylinder(frame),
             ShapeFromBox(box->GetWorldCenter(), box->GetSize(), box->GetOwner()->GetRotation()),
             n, pen, pt)) {
+            SteadyCylinderBoxPoint(frame, box->GetWorldCenter(), box->GetSize(),
+                box->GetOwner()->GetRotation(), n, pt);
             ResolveContact(m_owner, other->GetOwner(), n, pen, 0.0005f, &pt);
         }
         break;

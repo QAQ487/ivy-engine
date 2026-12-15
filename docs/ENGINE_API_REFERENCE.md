@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (212 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (215 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -265,7 +265,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void AudioListenerSync_EnsureOnCamera(GameObject* cameraNode);`
 
 ### `engine/audio/audio_manager.h`
-**Types:** Playback, GameObject, AudioManager
+**Types:** Playback, WavData, GameObject, AudioManager
 **Enums:** AudioType
 - `static AudioManager& Instance();`
 - `void Initialize();`
@@ -323,6 +323,11 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void SweepFinishedInstances();`
 - `void Setup3DEmitter(Playback* source, const DirectX::XMFLOAT3& position, float distanceScale);`
 - `bool SubmitAndStart(Playback* source, bool loop);`
+
+### `engine/audio/file_cache.h`
+**Types:** FileCache, Entry
+- `void DropUnused() { for (auto it = m_entries.begin();`
+- `std::size_t Size() const { return m_entries.size();`
 
 ### `engine/audio/wav_parse.h`
 **Types:** WavChunks, FormatCopy
@@ -467,6 +472,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `PlayMode EngineGUI_GetPlayMode();`
 - `bool EngineGUI_IsDebugCameraPlayInputActive();`
 - `bool EngineGUI_IsOnStart();`
+- `bool EngineGUI_StartsFullscreen();`
 - `bool EngineGUI_PreferPlayVisuals();`
 - `void EngineGUI_StartPlay(PlayMode mode = PlayMode::None);`
 - `void EngineGUI_StopPlay();`
@@ -619,6 +625,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `static void FlushSphereQueue();`
 - `static void QueueLine(const DirectX::XMFLOAT3& start, const DirectX::XMFLOAT3& end, const DirectX::XMFLOAT4& color);`
 - `static void FlushLineQueue();`
+- `static void ClearQueues();`
 - `void DrawCapsule(const DirectX::XMFLOAT3& position, const DirectX::XMFLOAT3& center, float radius, float height, const DirectX::XMFLOAT3& rotation, const DirectX::XMFLOAT4& color = { 0.0f, 1.0f, 0.0f, 1.0f });`
 - `void DrawCylinder(const DirectX::XMFLOAT3& position, const DirectX::XMFLOAT3& center, float radius, float height, const DirectX::XMFLOAT3& rotation, const DirectX::XMFLOAT4& color = { 0.0f, 1.0f, 0.0f, 1.0f });`
 - `void DrawLine(const DirectX::XMFLOAT3& start, const DirectX::XMFLOAT3& end, const DirectX::XMFLOAT4& color = { 0.0f, 1.0f, 0.0f, 1.0f });`
@@ -1438,6 +1445,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void Controller_Finalize();`
 - `void Controller_Update();`
 - `bool Controller_IsConnected(int padIndex = 0);`
+- `void Controller_ConsumeEdges();`
 - `bool Controller_IsPressed(ControllerButton button, int padIndex = 0);`
 - `bool Controller_IsTrigger(ControllerButton button, int padIndex = 0);`
 - `bool Controller_IsRelease(ControllerButton button, int padIndex = 0);`
@@ -1465,6 +1473,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `input_actions::ActionSet& InputActionSystem_Set();`
 - `const input_actions::Snapshot& InputActionSystem_LastSnapshot();`
 - `void InputActionSystem_Update();`
+- `void InputActionSystem_ConsumeEdges();`
 - `void InputActionSystem_ReloadDefaults();`
 - `bool InputActionSystem_SaveOverrides(std::string* error);`
 - `void InputActionSystem_WarnUnknown(const char* name);`
@@ -1495,6 +1504,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `nlohmann::json OverridesToJson() const;`
 - `int ApplyOverrides(const nlohmann::json& overrides, std::vector<Issue>* issues = nullptr);`
 - `void Update(const Snapshot& snapshot);`
+- `void ConsumeEdges();`
 - `bool IsPressed(std::string_view name) const;`
 - `bool IsTriggered(std::string_view name) const;`
 - `bool IsReleased(std::string_view name) const;`
@@ -1511,6 +1521,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void KeyLogger_Initialize();`
 - `void KeyLogger_Update(double now_time);`
 - `static void Keyboard_SetKeyDown(Keyboard_State* state, Keyboard_Keys key, bool down);`
+- `void KeyLogger_ConsumeEdges();`
 - `bool KeyLogger_IsPressed(Keyboard_Keys key);`
 - `bool KeyLogger_IsTrigger(Keyboard_Keys key);`
 - `bool KeyLogger_IsRelease(Keyboard_Keys key);`
@@ -1581,6 +1592,9 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `std::vector<PhysicsContact2D> TakeEvents();`
 - `void Begin(b2ShapeId a,b2ShapeId b,bool trigger,const b2Manifold* manifold=nullptr);`
 - `void End(b2ShapeId a,b2ShapeId b);`
+
+### `engine/physics/collider/box_segment.h`
+- `return Box_SignedDistance(p, half);`
 
 ### `engine/physics/collider/collider.h`
 **Types:** GameObject, Model3D, ContactInfo, Collider, BoxCollider, SphereCollider, CapsuleCollider, CylinderCollider, MeshCollider, TerrainCollider
@@ -1987,6 +2001,9 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `return IsEligibleCubemapPath(std::string_view{path});`
 - `return RomPathFromAssetPath(std::string_view{path});`
 
+### `engine/rendering/letterbox.h`
+**Types:** Rect
+
 ### `engine/rendering/lighting/csm_fit.h`
 **Types:** Vec3, SliceSphere, LightBasis, ReceiverParams
 - `inline float Length(Vec3 a) { return std::sqrt(Dot(a, a));`
@@ -2085,6 +2102,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void AddAnimation(const std::string& animName, const char* fileName);`
 - `void EnsureAnimation(const std::string& animName, const char* fileName);`
 - `bool HasAnimation(const std::string& animName) const;`
+- `const std::string* AnimationSource(const std::string& animName) const;`
 - `void MergeAnimScenesFrom(const Model3D& shared);`
 - `void PlayAnimation(const std::string& animName);`
 - `void CrossFadeAnimation(const std::string& animName, double fadeSec, bool alignRoot);`
