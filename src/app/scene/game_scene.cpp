@@ -21,6 +21,7 @@
 #include "engine/rendering/culling/frustum_cull.h"
 #include "engine/rendering/culling/fx_cull.h"
 #include "engine/rendering/culling/lod_state.h"
+#include "src/app/rendering/anim_cull_view.h"
 #include "engine/rendering/culling/shadow_cascade_cull.h"
 #include "engine/rendering/lighting/shadow.h"
 #include "engine/rendering/lighting/shadow_volume.h"
@@ -665,6 +666,12 @@ void GameScene::Draw() {
 	SetRenderViewport(vx, vy, vw, vh);
 	if (!preloadActive && !SceneLoader_Is2D())
 		EffectSystem::Draw3D();
+
+	// Debug view's top-down camera: after every depth-tested draw (it clears depth).
+	if (!preloadActive && AnimCullView_BeginCamera(vx, vy, vw, vh)) {
+		SetRenderObject(RENDER_MAIN);
+		AnimCullView_EndCamera();
+	}
 
 	if (!preloadActive && !SceneLoader_Is2D())
 		PostProcess_Draw();

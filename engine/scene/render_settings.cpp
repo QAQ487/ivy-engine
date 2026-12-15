@@ -243,6 +243,8 @@ RenderSettingsData RenderSettings_ParseJson(const nlohmann::json& renderJson, Re
         "lightSelectionEnabled", settings.lightSelectionEnabled);
     settings.animCullingEnabled = renderJson.value(
         "animCullingEnabled", settings.animCullingEnabled);
+    settings.animCullingDebugView = renderJson.value(
+        "animCullingDebugView", settings.animCullingDebugView);
     settings.lodBias = lod_select::ClampBias(
         renderJson.value("lodBias", settings.lodBias));
     settings.lodDebugLabels = renderJson.value("lodDebugLabels", settings.lodDebugLabels);
@@ -314,6 +316,7 @@ nlohmann::json RenderSettings_ToJson() {
     render["effectCullRadius"] = g_renderSettings.effectCullRadius;
     render["lightSelectionEnabled"] = g_renderSettings.lightSelectionEnabled;
     render["animCullingEnabled"] = g_renderSettings.animCullingEnabled;
+    render["animCullingDebugView"] = g_renderSettings.animCullingDebugView;
     render["lodBias"] = g_renderSettings.lodBias;
     render["shadowLodOffset"] = g_renderSettings.shadowLodOffset;
     render["lodDebugLabels"] = g_renderSettings.lodDebugLabels;

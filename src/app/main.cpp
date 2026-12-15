@@ -182,6 +182,7 @@ static MainStaticDestructionMarker s_mainStaticMarker;
 #include "engine/rendering/culling/shadow_cascade_cull.h"
 #include "engine/rendering/culling/sprite_cull.h"
 #include "engine/rendering/culling/lod_state.h"
+#include "src/app/rendering/anim_cull_view.h"
 #include "engine/scene/render_settings.h"
 #include "camera.h"
 #include <algorithm>
@@ -1075,6 +1076,8 @@ static void DrawWorld(void) {
 			dt.Clear();
 		}
 	}
+
+	AnimCullView_DrawOverlay();
 
 	// LOD debug labels (render.lodDebugLabels): world-anchored text above each LOD mesh.
 	if (RenderSettings_GetConst().lodDebugLabels) {

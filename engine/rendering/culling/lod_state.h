@@ -75,3 +75,9 @@ struct AnimCullStats {
 void Lod_RecordAnimUpdated();
 void Lod_RecordAnimSkipped();
 AnimCullStats Lod_GetLastAnimStats();
+
+// True while the debug view's second camera draws the scene: Visuals are tinted by
+// whether the main camera's frame left them posed. Draw it after Lod_EndFrame so it
+// stamps no serials and records no culling stats.
+void Lod_SetObserverPass(bool active);
+bool Lod_IsObserverPass();

@@ -13,11 +13,12 @@
       "defaultShader": "standard",
       "skyboxEnabled": false,
       "fogEnabled": false,
-      "shadowMode": "csm",
+      "shadowMode": "none",
       "shadowQuality": "high",
       "shadowDistance": 45.0,
       "shadowAmbientStrength": 0.35,
-      "animCullingEnabled": true
+      "animCullingEnabled": true,
+      "animCullingDebugView": true
     },
     "camera": {
       "mode": "scene",
@@ -200,7 +201,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -230,7 +231,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -260,7 +261,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -290,7 +291,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -320,7 +321,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -350,7 +351,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -380,7 +381,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -410,7 +411,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -440,7 +441,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -470,7 +471,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -500,7 +501,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -530,7 +531,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -560,7 +561,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -590,7 +591,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -620,7 +621,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -650,7 +651,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -680,7 +681,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -710,7 +711,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -740,7 +741,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -770,7 +771,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -800,7 +801,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -830,7 +831,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -860,7 +861,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -890,7 +891,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -920,7 +921,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -950,7 +951,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -980,7 +981,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1010,7 +1011,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1040,7 +1041,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1070,7 +1071,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1100,7 +1101,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1130,7 +1131,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1160,7 +1161,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1190,7 +1191,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1220,7 +1221,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1250,7 +1251,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1280,7 +1281,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1310,7 +1311,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1340,7 +1341,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1370,7 +1371,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1400,7 +1401,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1430,7 +1431,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1460,7 +1461,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1490,7 +1491,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1520,7 +1521,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1550,7 +1551,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1580,7 +1581,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1610,7 +1611,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1640,7 +1641,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1670,7 +1671,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1700,7 +1701,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1730,7 +1731,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1760,7 +1761,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "run",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",
@@ -1790,7 +1791,7 @@
           "model": "rom/model/player/Y Bot_white.fbx",
           "shader": "standard",
           "animate": true,
-          "active_clip": "idle",
+          "active_clip": "jump",
           "animations": {
             "idle": "rom/model/player/Idle.fbx",
             "run": "rom/model/player/Running.fbx",

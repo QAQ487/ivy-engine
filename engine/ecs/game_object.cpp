@@ -455,6 +455,14 @@ void GameObject::DrawVisual(bool useRealModel) {
                         }
                     }
 
+                    if (Lod_IsObserverPass() && vc->playAnimation) {
+                        Model3D::MaterialOverride mo;
+                        mo.enabled = true;
+                        mo.color = vc->lastDrawnSerial == Lod_GetFrameSerial()
+                            ? XMFLOAT3{ 0.1f, 0.9f, 0.3f } : XMFLOAT3{ 0.95f, 0.1f, 0.1f };
+                        model->SetMaterialOverride(mo);
+                    }
+
                     model->SetPosition(worldPos);
                     model->SetRotateEulerDeg(worldRot);
                     model->SetScale(worldScale);
