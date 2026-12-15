@@ -699,6 +699,9 @@
     <ClInclude Include="src\app\main.h">
       <Filter>src\app</Filter>
     </ClInclude>
+    <ClInclude Include="src\app\rendering\anim_cull_view.h">
+      <Filter>src\app\rendering</Filter>
+    </ClInclude>
     <ClInclude Include="src\app\rendering\fade.h">
       <Filter>src\app\rendering</Filter>
     </ClInclude>
@@ -1216,6 +1219,9 @@
     </ClCompile>
     <ClCompile Include="src\app\main.cpp">
       <Filter>src\app</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\rendering\anim_cull_view.cpp">
+      <Filter>src\app\rendering</Filter>
     </ClCompile>
     <ClCompile Include="src\app\rendering\fade.cpp">
       <Filter>src\app\rendering</Filter>

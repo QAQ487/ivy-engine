@@ -19,6 +19,7 @@ int g_forceLevel = -1;
 bool g_showRanges = true;
 AnimCullStats g_animStats{};
 AnimCullStats g_lastAnimStats{};
+bool g_observerPass = false;
 }
 
 void Lod_BeginFrame(const DirectX::XMFLOAT3& cameraPosition, float verticalFovDeg) {
@@ -78,3 +79,6 @@ uint64_t Lod_GetFrameSerial() { return g_serial; }
 void Lod_RecordAnimUpdated() { ++g_animStats.updated; }
 void Lod_RecordAnimSkipped() { ++g_animStats.skipped; }
 AnimCullStats Lod_GetLastAnimStats() { return g_lastAnimStats; }
+
+void Lod_SetObserverPass(bool active) { g_observerPass = active; }
+bool Lod_IsObserverPass() { return g_observerPass; }

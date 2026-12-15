@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (215 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (216 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -1773,6 +1773,8 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void Lod_RecordAnimUpdated();`
 - `void Lod_RecordAnimSkipped();`
 - `AnimCullStats Lod_GetLastAnimStats();`
+- `void Lod_SetObserverPass(bool active);`
+- `bool Lod_IsObserverPass();`
 
 ### `engine/rendering/culling/shadow_cascade_cull.h`
 **Types:** ShadowCascadeCullStats
@@ -3136,6 +3138,12 @@ Vendor header `WICTextureLoader11.h` is omitted.
 
 ### `src/app/camera/third_person_move_math.h`
 **Types:** Vec2
+
+### `src/app/rendering/anim_cull_view.h`
+- `bool AnimCullView_IsActive();`
+- `bool AnimCullView_BeginCamera(float viewportX, float viewportY, float viewportWidth, float viewportHeight);`
+- `void AnimCullView_EndCamera();`
+- `void AnimCullView_DrawOverlay();`
 
 ### `src/app/rendering/fade.h`
 **Types:** FADE

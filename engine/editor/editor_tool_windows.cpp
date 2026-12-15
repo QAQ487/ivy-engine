@@ -481,6 +481,7 @@ void DrawRenderingSettingsBody() {
         ImGui::TextDisabled("Bias > 1 switches to lower detail sooner. Play only.");
     }
     ImGui::Checkbox("Off-screen Animation Culling (3D)", &rs.animCullingEnabled);
+    ImGui::Checkbox("Animation Culling Top View", &rs.animCullingDebugView);
     {
         const AnimCullStats anim = Lod_GetLastAnimStats();
         ImGui::TextDisabled("anim     evaluated %d  |  skipped %d", anim.updated, anim.skipped);

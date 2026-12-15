@@ -543,6 +543,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\ui\ui_font.h" />
     <ClInclude Include="engine\ui\ui_text_renderer.h" />
     <ClInclude Include="engine\ui\scene_canvas.h" />
+    <ClInclude Include="src\app\rendering\anim_cull_view.h" />
     <ClInclude Include="src\app\rendering\fade.h" />
     <ClInclude Include="src\app\rendering\scene_transition.h" />
     <ClInclude Include="src\app\scene\game_scene.h" />
@@ -723,6 +724,7 @@ exit /b 0</Command>
     <ClCompile Include="engine\ui\ui_font.cpp" />
     <ClCompile Include="engine\ui\ui_text_renderer.cpp" />
     <ClCompile Include="engine\ui\scene_canvas.cpp" />
+    <ClCompile Include="src\app\rendering\anim_cull_view.cpp" />
     <ClCompile Include="src\app\rendering\fade.cpp" />
     <ClCompile Include="src\app\rendering\scene_transition.cpp" />
     <ClCompile Include="src\app\scene\game_scene.cpp" />
