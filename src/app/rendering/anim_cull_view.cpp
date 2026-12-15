@@ -5,7 +5,10 @@
 
 #include "engine/core/engine_gui.h"
 #include "engine/debug_draw/debug_text.h"
+#include "engine/rendering/culling/frustum_cull.h"
+#include "engine/rendering/culling/fx_cull.h"
 #include "engine/rendering/culling/lod_state.h"
+#include "engine/rendering/culling/shadow_cascade_cull.h"
 #include "engine/rendering/d3d11/renderer.h"
 #include "engine/rendering/d3d11/shader.h"
 #include "engine/rendering/sprite/sprite.h"
@@ -39,13 +42,14 @@ void DrawImage(int id, float centreX, float centreY, float width, float height,
 
 // Looked up once per overlay draw: TextureLoad resolves the path on every call.
 struct Images {
-    int camera, edge, frame;
+    int camera, edge, frame, legend;
 };
 Images LoadImages() {
     const auto load = [](const wchar_t* name) {
         return TextureLoad((std::wstring(L"rom/texture/anim_cull/") + name).c_str());
     };
-    return { load(L"camera.png"), load(L"edge.png"), load(L"pip_frame.png") };
+    return { load(L"camera.png"), load(L"edge.png"), load(L"pip_frame.png"),
+             load(L"legend.png") };
 }
 
 XMMATRIX TopView() {
@@ -146,16 +150,56 @@ void AnimCullView_DrawOverlay() {
     DrawImage(images.frame, viewX + viewW * 0.5f,
         viewY + viewH * 0.5f, viewW, viewH);
 
+    const float legendY = viewY + viewH + 6.0f * scale;
+    const float legendH = 162.0f * scale;
+    DrawImage(images.legend, viewX + viewW * 0.5f, legendY + legendH * 0.5f, viewW, legendH);
+
     hal::DebugText text(GetDevice(), GetDeviceContext(),
         static_cast<UINT>(GetBackBufferWidth()), static_cast<UINT>(GetBackBufferHeight()),
         0.0f, 0.0f, 0, 0, 20.0f * scale, 11.0f * scale);
-    const auto put = [&](float x, float y, const char* value) {
+    const auto put = [&](float x, float y, const char* value,
+                         XMFLOAT4 color = { 0.95f, 0.97f, 1.0f, 1.0f }) {
         float w = 0.0f, h = 0.0f;
         text.MeasureText(value, w, h);
         text.SetOffset(x, y - h * 0.5f);
-        text.SetText(value, { 0.95f, 0.97f, 1.0f, 1.0f });
+        text.SetText(value, color);
         text.Draw();
         text.Clear();
     };
     put(viewX + 34.0f * scale, viewY + 22.0f * scale, "TOP CAMERA");
+
+    const FrustumCullStats frustum = FrustumCull_GetLastStats();
+    const ShadowCascadeCullStats shadow = ShadowCascadeCull_GetLastStats();
+    const LodStats lod = Lod_GetLastStats();
+    const AnimCullStats anim = Lod_GetLastAnimStats();
+    const FxCullStats fx = FxCull_GetLastStats();
+    int lodFar = 0;
+    for (int level = 2; level < kLodMaxLevels; ++level)
+        lodFar += lod.drawn[level];
+
+    const float left = viewX + 14.0f * scale;
+    const float right = viewX + 290.0f * scale;
+    const auto row = [&](int index) { return legendY + (22.0f + 24.0f * index) * scale; };
+    char value[64];
+    const auto count = [&](float x, int line, const char* format, int a, int b) {
+        std::snprintf(value, sizeof(value), format, a, b);
+        put(x, row(line), value);
+    };
+    count(left, 0, "frustum culled %d/%d", frustum.culled, frustum.considered);
+    count(right, 0, "distance culled %d/%d", lod.culledByDistance, lod.considered);
+    count(left, 1, "anim skipped %d/%d", anim.skipped, anim.skipped + anim.updated);
+    count(right, 1, "shadow culled %d/%d", shadow.culled, shadow.considered);
+    count(left, 2, "billboards cut %d/%d", fx.billboardCulled, fx.billboardConsidered);
+    count(right, 2, "particles cut %d/%d", fx.particleCulled, fx.particleConsidered);
+    std::snprintf(value, sizeof(value), "LOD drawn  L0 %d  L1 %d  L2+ %d",
+        lod.drawn[0], lod.drawn[1], lodFar);
+    put(left, row(3), value);
+
+    // Colours of the top camera's picture.
+    put(left, row(4), "drawn L0", { 0.3f, 1.0f, 0.45f, 1.0f });
+    put(left + 130.0f * scale, row(4), "L1", { 1.0f, 0.95f, 0.2f, 1.0f });
+    put(left + 180.0f * scale, row(4), "L2+", { 1.0f, 0.6f, 0.15f, 1.0f });
+    put(right, row(4), "shadow only", { 0.4f, 0.65f, 1.0f, 1.0f });
+    put(left, row(5), "frustum culled", { 1.0f, 0.3f, 0.3f, 1.0f });
+    put(right, row(5), "distance culled", { 0.95f, 0.45f, 1.0f, 1.0f });
 }

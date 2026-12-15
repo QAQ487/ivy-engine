@@ -13,12 +13,13 @@
       "defaultShader": "standard",
       "skyboxEnabled": false,
       "fogEnabled": false,
-      "shadowMode": "none",
+      "shadowMode": "csm",
       "shadowQuality": "high",
-      "shadowDistance": 45.0,
+      "shadowDistance": 7.0,
       "shadowAmbientStrength": 0.35,
       "animCullingEnabled": true,
-      "animCullingDebugView": true
+      "animCullingDebugView": true,
+      "lodEnabled": true
     },
     "camera": {
       "mode": "scene",
@@ -1800,6 +1801,1646 @@
           "rootMotion": "inPlace"
         }
       }
+    },
+    {
+      "name": "LOD prop 01",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": -4.0,
+          "rotX": 0,
+          "rotY": 47,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 02",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": -1.0,
+          "rotX": 0,
+          "rotY": 94,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 03",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 2.0,
+          "rotX": 0,
+          "rotY": 141,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 04",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 5.0,
+          "rotX": 0,
+          "rotY": 188,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 05",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 8.0,
+          "rotX": 0,
+          "rotY": 235,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 06",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 11.0,
+          "rotX": 0,
+          "rotY": 282,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 07",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 14.0,
+          "rotX": 0,
+          "rotY": 329,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 08",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 17.0,
+          "rotX": 0,
+          "rotY": 16,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 09",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 20.0,
+          "rotX": 0,
+          "rotY": 63,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 10",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -12.0,
+          "posY": 0,
+          "posZ": 23.0,
+          "rotX": 0,
+          "rotY": 110,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 11",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": -4.0,
+          "rotX": 0,
+          "rotY": 157,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 12",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": -1.0,
+          "rotX": 0,
+          "rotY": 204,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 13",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 2.0,
+          "rotX": 0,
+          "rotY": 251,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 14",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 5.0,
+          "rotX": 0,
+          "rotY": 298,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 15",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 8.0,
+          "rotX": 0,
+          "rotY": 345,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 16",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 11.0,
+          "rotX": 0,
+          "rotY": 32,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 17",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 14.0,
+          "rotX": 0,
+          "rotY": 79,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 18",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 17.0,
+          "rotX": 0,
+          "rotY": 126,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 19",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 20.0,
+          "rotX": 0,
+          "rotY": 173,
+          "rotZ": 0,
+          "scaleX": 0.45,
+          "scaleY": 0.45,
+          "scaleZ": 0.45
+        },
+        "visual": {
+          "model": "rom/model/lod/PineTree_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/PineTree_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/PineTree_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "LOD prop 20",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 12.0,
+          "posY": 0,
+          "posZ": 23.0,
+          "rotX": 0,
+          "rotY": 220,
+          "rotZ": 0,
+          "scaleX": 0.8,
+          "scaleY": 0.8,
+          "scaleZ": 0.8
+        },
+        "visual": {
+          "model": "rom/model/lod/Boulder_LOD0.fbx",
+          "shader": "standard",
+          "lods": [
+            {
+              "model": "rom/model/lod/Boulder_LOD1.fbx",
+              "maxDistance": 14.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD2.fbx",
+              "maxDistance": 17.0
+            },
+            {
+              "model": "rom/model/lod/Boulder_LOD3.fbx",
+              "maxDistance": 20.0
+            }
+          ],
+          "cullDistance": 23.0
+        }
+      }
+    },
+    {
+      "name": "Firefly 01",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 2.6,
+          "posZ": 5.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 02",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.94,
+          "posY": 2.6,
+          "posZ": 5.24,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 03",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.75,
+          "posY": 2.6,
+          "posZ": 4.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 04",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.3,
+          "posY": 2.6,
+          "posZ": 3.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 05",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 6.5,
+          "posY": 2.6,
+          "posZ": 1.75,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 06",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7.24,
+          "posY": 2.6,
+          "posZ": -0.06,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 07",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7.5,
+          "posY": 2.6,
+          "posZ": -2.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 08",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 7.24,
+          "posY": 2.6,
+          "posZ": -3.94,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 09",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 6.5,
+          "posY": 2.6,
+          "posZ": -5.75,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 10",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.3,
+          "posY": 2.6,
+          "posZ": -7.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 11",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 3.75,
+          "posY": 2.6,
+          "posZ": -8.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 12",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.94,
+          "posY": 2.6,
+          "posZ": -9.24,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 13",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 2.6,
+          "posZ": -9.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 14",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.94,
+          "posY": 2.6,
+          "posZ": -9.24,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 15",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.75,
+          "posY": 2.6,
+          "posZ": -8.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 16",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.3,
+          "posY": 2.6,
+          "posZ": -7.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 17",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -6.5,
+          "posY": 2.6,
+          "posZ": -5.75,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 18",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.24,
+          "posY": 2.6,
+          "posZ": -3.94,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 19",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.5,
+          "posY": 2.6,
+          "posZ": -2.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 20",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.24,
+          "posY": 2.6,
+          "posZ": -0.06,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 21",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -6.5,
+          "posY": 2.6,
+          "posZ": 1.75,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 22",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.3,
+          "posY": 2.6,
+          "posZ": 3.3,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.3,
+            "b": 0.6,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 23",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -3.75,
+          "posY": 2.6,
+          "posZ": 4.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 1.0,
+            "g": 0.8,
+            "b": 0.2,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Firefly 24",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -1.94,
+          "posY": 2.6,
+          "posZ": 5.24,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Billboard": {
+          "texture": "rom/texture/demo/disc.png",
+          "sizeX": 0.3,
+          "sizeY": 0.3,
+          "color": {
+            "r": 0.3,
+            "g": 0.9,
+            "b": 1.0,
+            "a": 1.0
+          },
+          "rotation": 0.0,
+          "groundAligned": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Emitter 1",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -9.0,
+          "posY": 0.2,
+          "posZ": 3.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleParticleEmitterScript",
+          "properties": {
+            "colorR": 1.0,
+            "colorG": 0.3,
+            "colorB": 0.6,
+            "texture": "rom/texture/demo/glow.png",
+            "emissionRate": 40.0,
+            "lifetime": 1.6,
+            "startSpeed": 1.6,
+            "startSize": 0.3,
+            "spawnRadius": 0.3,
+            "maxParticles": 96
+          }
+        }
+      }
+    },
+    {
+      "name": "Emitter 2",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 9.0,
+          "posY": 0.2,
+          "posZ": 3.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleParticleEmitterScript",
+          "properties": {
+            "colorR": 1.0,
+            "colorG": 0.8,
+            "colorB": 0.2,
+            "texture": "rom/texture/demo/glow.png",
+            "emissionRate": 40.0,
+            "lifetime": 1.6,
+            "startSpeed": 1.6,
+            "startSize": 0.3,
+            "spawnRadius": 0.3,
+            "maxParticles": 96
+          }
+        }
+      }
+    },
+    {
+      "name": "Emitter 3",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -5.0,
+          "posY": 0.2,
+          "posZ": -8.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleParticleEmitterScript",
+          "properties": {
+            "colorR": 0.3,
+            "colorG": 0.9,
+            "colorB": 1.0,
+            "texture": "rom/texture/demo/glow.png",
+            "emissionRate": 40.0,
+            "lifetime": 1.6,
+            "startSpeed": 1.6,
+            "startSize": 0.3,
+            "spawnRadius": 0.3,
+            "maxParticles": 96
+          }
+        }
+      }
+    },
+    {
+      "name": "Emitter 4",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 5.0,
+          "posY": 0.2,
+          "posZ": -8.0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleParticleEmitterScript",
+          "properties": {
+            "colorR": 1.0,
+            "colorG": 0.3,
+            "colorB": 0.6,
+            "texture": "rom/texture/demo/glow.png",
+            "emissionRate": 40.0,
+            "lifetime": 1.6,
+            "startSpeed": 1.6,
+            "startSize": 0.3,
+            "spawnRadius": 0.3,
+            "maxParticles": 96
+          }
+        }
+      }
     }
   ],
   "canvas": {
@@ -1813,7 +3454,7 @@
           "x": 0,
           "y": -470
         },
-        "text": "6  ANIMATION CULLING",
+        "text": "6  ALL CULLING",
         "fontSize": 2.4,
         "characterSpacing": 40.8,
         "alignment": "CENTER",

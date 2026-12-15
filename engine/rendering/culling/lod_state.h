@@ -81,3 +81,7 @@ AnimCullStats Lod_GetLastAnimStats();
 // stamps no serials and records no culling stats.
 void Lod_SetObserverPass(bool active);
 bool Lod_IsObserverPass();
+// Which objects the main camera pass drew this frame (recorded only while the debug view
+// is on); tells "on screen" apart from "drawn only as a shadow caster".
+void Lod_MarkCameraDrawn(const void* object);
+bool Lod_WasCameraDrawn(const void* object);

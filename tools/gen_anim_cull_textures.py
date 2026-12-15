@@ -43,6 +43,16 @@ def edge():
     save(im, "edge.png", 64, 8)
 
 
+def legend():
+    """Backing panel for the counters and colour key under the top camera."""
+    w, h = 560, 162
+    im, d = canvas(w, h)
+    d.rounded_rectangle(box(1, 1, w - 2, h - 2), 10 * S, fill=(14, 20, 32, 225),
+                        outline=(110, 190, 255, 255), width=2 * S)
+    d.line(box(10, 106, w - 10, 106), fill=(110, 190, 255, 110), width=S)
+    save(im, "legend.png", w, h)
+
+
 def pip_frame():
     w, h = 560, 420
     im, d = canvas(w, h)
@@ -55,6 +65,6 @@ def pip_frame():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for make in (camera, edge, pip_frame):
+    for make in (camera, edge, legend, pip_frame):
         make()
     print("wrote", os.path.normpath(OUT))

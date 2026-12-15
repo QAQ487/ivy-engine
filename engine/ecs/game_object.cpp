@@ -371,6 +371,12 @@ void GameObject::DrawVisual(bool useRealModel) {
             if (animStamp)
                 vc->lastConsideredSerial = Lod_GetFrameSerial();
 
+            // Debug view's second camera: show the mesh level the main camera chose.
+            if (model && Lod_IsObserverPass() && !vc->playAnimation && vc->lodLastLevel > 0) {
+                if (Model3D* lodModel = vc->GetLodModel(vc->lodLastLevel))
+                    model = lodModel;
+            }
+
             if (model) {
                 // Main-camera frustum cull and/or per-cascade light-ortho caster cull.
                 // Cascade cull uses open-near so casters between the light and the
@@ -455,11 +461,23 @@ void GameObject::DrawVisual(bool useRealModel) {
                         }
                     }
 
-                    if (Lod_IsObserverPass() && vc->playAnimation) {
+                    if (animStamp && mainPass && renderSettings.animCullingDebugView)
+                        Lod_MarkCameraDrawn(vc);
+                    if (Lod_IsObserverPass()
+                        && (vc->playAnimation || !vc->lods.empty() || vc->cullDistance > 0.0f)) {
+                        const uint64_t frame = Lod_GetFrameSerial();
                         Model3D::MaterialOverride mo;
                         mo.enabled = true;
-                        mo.color = vc->lastDrawnSerial == Lod_GetFrameSerial()
-                            ? XMFLOAT3{ 0.1f, 0.9f, 0.3f } : XMFLOAT3{ 0.95f, 0.1f, 0.1f };
+                        if (vc->lastDistanceCulledSerial == frame)
+                            mo.color = { 0.85f, 0.15f, 0.9f };   // distance culled
+                        else if (Lod_WasCameraDrawn(vc))         // on screen, by mesh level
+                            mo.color = vc->lodLastLevel <= 0 ? XMFLOAT3{ 0.1f, 0.9f, 0.3f }
+                                : vc->lodLastLevel == 1 ? XMFLOAT3{ 1.0f, 0.95f, 0.1f }
+                                : XMFLOAT3{ 1.0f, 0.55f, 0.05f };
+                        else if (vc->lastDrawnSerial == frame)
+                            mo.color = { 0.15f, 0.45f, 1.0f };   // only a shadow caster
+                        else
+                            mo.color = { 0.95f, 0.1f, 0.1f };    // frustum culled
                         model->SetMaterialOverride(mo);
                     }
 
