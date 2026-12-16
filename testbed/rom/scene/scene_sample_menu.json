@@ -1049,7 +1049,7 @@
                     "script": "LoadScene"
                 },
                 "position": {
-                    "x": -230,
+                    "x": -480,
                     "y": 374
                 },
                 "pressedColor": {
@@ -1063,6 +1063,63 @@
                     "width": 460
                 },
                 "text": "16 Komorebi",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.48,
+                    "g": 0.3,
+                    "r": 0.66
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.62,
+                    "g": 0.44,
+                    "r": 0.82
+                },
+                "name": "SakuraButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_17_sakura.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": 374
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.4,
+                    "g": 0.24,
+                    "r": 0.54
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "17 Sakura",
                 "textColor": {
                     "a": 1,
                     "b": 1,
