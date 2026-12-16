@@ -9,7 +9,7 @@
   "defaultScene": "scene_sample_menu.json",
   "editor": {
     "assetBrowserListView": true,
-    "assetBrowserTileSize": 160,
+    "assetBrowserTileSize": 100,
     "uiColorScheme": "Ivy",
     "uiStylePreset": "Trellis",
     "uiZoomPercent": 100
@@ -41,7 +41,7 @@
       }
     }
   },
-  "lastOpenedScene": "scene_sample_menu.json",
+  "lastOpenedScene": "scene_appeal_05_shadows.json",
   "name": "Ivy Engine Testbed",
   "physics": {
     "gravity": 9.81

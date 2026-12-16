@@ -1,983 +1,1141 @@
 {
-  "version": 4,
-  "settings": {
-    "render": {
-      "skyboxEnabled": true,
-      "skyboxCubemap": "rom/skybox/MySkybox.dds",
-      "skyboxTint": [
-        1.0,
-        1.0,
-        1.0,
-        1.0
-      ],
-      "skyboxExposure": 1.0,
-      "skyboxRotationYDeg": 0.0,
-      "clearColor": [
-        0.12,
-        0.14,
-        0.18,
-        1.0
-      ],
-      "defaultShader": "standard",
-      "shadowQuality": "medium"
-    }
-  },
-  "nodes": [
-    {
-      "name": "Directional Light",
-      "tag": 0,
-      "components": {
-        "SceneTransform": {
-          "posX": 0.0,
-          "posY": 8.0,
-          "posZ": 0.0,
-          "rotX": 50.0,
-          "rotY": -35.0,
-          "rotZ": 0.0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "DirectionalLight": {
-          "enabled": true,
-          "castShadows": true,
-          "color": [
-            1.0,
-            0.96,
-            0.9
-          ],
-          "intensity": 1.0,
-          "specColor": [
-            1.0,
-            1.0,
-            1.0
-          ],
-          "specPower": 32.0
+    "canvas": {
+        "elements": [
+            {
+                "alignment": "CENTER",
+                "anchor": "CENTER",
+                "characterSpacing": 76.5,
+                "color": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "fontSize": 4.5,
+                "name": "Title",
+                "position": {
+                    "x": 0,
+                    "y": -390
+                },
+                "text": "IVY ENGINE",
+                "type": "text",
+                "visible": true
+            },
+            {
+                "alignment": "CENTER",
+                "anchor": "CENTER",
+                "characterSpacing": 27.2,
+                "color": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "fontSize": 1.6,
+                "name": "Sub",
+                "position": {
+                    "x": 0,
+                    "y": -240
+                },
+                "text": "C++ / DIRECT3D 11",
+                "type": "text",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.4,
+                    "g": 0.35,
+                    "r": 0.35
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.5,
+                    "g": 0.45,
+                    "r": 0.45
+                },
+                "name": "QuitButton",
+                "onClick": {
+                    "play": false,
+                    "scene": "",
+                    "script": "ExitGame"
+                },
+                "position": {
+                    "x": -140,
+                    "y": 420
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.3,
+                    "g": 0.25,
+                    "r": 0.25
+                },
+                "size": {
+                    "height": 64,
+                    "width": 280
+                },
+                "text": "Quit",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1.4,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "ClothButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_01_cloth.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": -170
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "1  Cloth",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "TerrainButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_02_terrain.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": -102
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "2  Terrain",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "HotReloadButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_03_hotreload.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": -34
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "3  Hot Reload",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "CullingButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_04_culling_lod.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": 34
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "4  Culling / LOD",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "ShadowsButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_05_shadows.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": 102
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "5  Shadows",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "CrossfadeButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_06a_crossfade.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": 170
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "6a Crossfade",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "CrowdButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_06b_anim_culling.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": 238
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "6b All Culling",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "BridgeButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_07_bridge.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -480,
+                    "y": 306
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "7  Test Bridge",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "ShadersButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_08_shaders.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": -170
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "8  Shaders",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "MaterialsButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_09_materials.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": -102
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "9  PBR / Lights",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "ParticlesButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_10_particles.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": -34
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "10 Particles",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "PostFxButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_11_postfx.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": 34
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "11 Post Effects",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "PhysicsButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_12_physics.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": 102
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "12 3D Physics",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "TwoDButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_13_2d.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": 170
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "13 2D",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "UiButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_14_ui.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": 238
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "14 UI / Save / Input",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "AudioButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_15_audio.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 20,
+                    "y": 306
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "15 3D Audio",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            }
+        ],
+        "name": "scene"
+    },
+    "nodes": [
+        {
+            "children": [],
+            "components": {
+                "DirectionalLight": {
+                    "castShadows": true,
+                    "color": [
+                        1,
+                        0.96,
+                        0.9
+                    ],
+                    "enabled": true,
+                    "intensity": 1,
+                    "specColor": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "specPower": 32
+                },
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 8,
+                    "posZ": 0,
+                    "rotX": 50,
+                    "rotY": -35,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                }
+            },
+            "name": "Directional Light",
+            "tag": 0
         }
-      },
-      "children": []
-    }
-  ],
-  "canvas": {
-    "name": "sample_menu",
-    "elements": [
-      {
-        "type": "text",
-        "name": "Title",
-        "anchor": "CENTER",
-        "position": {
-          "x": 0,
-          "y": -390
-        },
-        "text": "IVY ENGINE",
-        "fontSize": 4.5,
-        "characterSpacing": 76.5,
-        "alignment": "CENTER",
-        "color": {
-          "r": 1,
-          "g": 1,
-          "b": 1,
-          "a": 1.0
-        },
-        "font": {
-          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
-          "charWidth": 32.0,
-          "charHeight": 32.0,
-          "charsPerRow": 16
-        },
-        "visible": true
-      },
-      {
-        "type": "text",
-        "name": "Sub",
-        "anchor": "CENTER",
-        "position": {
-          "x": 0,
-          "y": -240
-        },
-        "text": "C++ / DIRECT3D 11",
-        "fontSize": 1.6,
-        "characterSpacing": 27.2,
-        "alignment": "CENTER",
-        "color": {
-          "r": 1,
-          "g": 1,
-          "b": 1,
-          "a": 1.0
-        },
-        "font": {
-          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
-          "charWidth": 32.0,
-          "charHeight": 32.0,
-          "charsPerRow": 16
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "QuitButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -140.0,
-          "y": 420.0
-        },
-        "size": {
-          "width": 280.0,
-          "height": 64.0
-        },
-        "text": "Quit",
-        "textScale": 1.4,
-        "color": {
-          "r": 0.35,
-          "g": 0.35,
-          "b": 0.4,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.45,
-          "g": 0.45,
-          "b": 0.5,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.25,
-          "g": 0.25,
-          "b": 0.3,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "ExitGame"
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "ClothButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": -170
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "1  Cloth",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_01_cloth.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "TerrainButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": -102
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "2  Terrain",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_02_terrain.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "HotReloadButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": -34
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "3  Hot Reload",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_03_hotreload.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "CullingButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": 34
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "4  Culling / LOD",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_04_culling_lod.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "ShadowsButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": 102
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "5  Shadows",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_05_shadows.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "CrossfadeButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": 170
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "6a Crossfade",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_06a_crossfade.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "CrowdButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": 238
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "6b All Culling",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_06b_anim_culling.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "BridgeButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": -480,
-          "y": 306
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "7  Test Bridge",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_07_bridge.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "ShadersButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": -170
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "8  Shaders",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_08_shaders.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "MaterialsButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": -102
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "9  PBR / Lights",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_09_materials.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "ParticlesButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": -34
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "10 Particles",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_10_particles.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "PostFxButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": 34
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "11 Post Effects",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_11_postfx.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "PhysicsButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": 102
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "12 3D Physics",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_12_physics.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "TwoDButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": 170
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "13 2D",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_13_2d.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "UiButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": 238
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "14 UI / Save / Input",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_14_ui.json",
-          "play": true
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "AudioButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 20,
-          "y": 306
-        },
-        "size": {
-          "width": 460.0,
-          "height": 56.0
-        },
-        "text": "15 3D Audio",
-        "textScale": 1.0,
-        "color": {
-          "r": 0.45,
-          "g": 0.33,
-          "b": 0.65,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.6,
-          "g": 0.48,
-          "b": 0.8,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_appeal_15_audio.json",
-          "play": true
-        },
-        "visible": true
-      }
-    ]
-  }
+    ],
+    "settings": {
+        "camera": {
+            "mode": "scene",
+            "node": ""
+        },
+        "physicsMode": "3d",
+        "render": {
+            "animCullingDebugView": false,
+            "animCullingEnabled": true,
+            "billboardCullingEnabled": true,
+            "clearColor": [
+                0.12,
+                0.14,
+                0.18,
+                1
+            ],
+            "cullDistanceScale": 1,
+            "defaultShader": "standard",
+            "effectCullRadius": 20,
+            "effectCullingEnabled": true,
+            "fogColor": [
+                0.69,
+                0.77,
+                0.87
+            ],
+            "fogDensity": 0.02,
+            "fogEnabled": false,
+            "fogHeight": 5,
+            "fogHeightFalloff": 0.15,
+            "fogStart": 10,
+            "frustumCullingEnabled": true,
+            "iblBrdfLut": "builtin:ibl/brdf_lut.png",
+            "iblEnabled": true,
+            "iblIntensity": 1,
+            "iblIrradiance": "rom/skybox/ibl/irradiance.dds",
+            "iblPrefilter": "rom/skybox/ibl/prefilter.dds",
+            "lightSelectionEnabled": true,
+            "lodBias": 1,
+            "lodDebugLabels": false,
+            "lodEnabled": true,
+            "postFx": {
+                "bloomIntensity": 0,
+                "bloomSpread": 1,
+                "bloomThreshold": 0.8,
+                "contrast": 0,
+                "flicker": 0,
+                "grayscale": 0,
+                "mosaicBlocks": 0,
+                "noise": 0,
+                "posterize": 0,
+                "rgbShift": 0,
+                "scanline": 0,
+                "vignette": 0
+            },
+            "shadowAmbientStrength": 0.35,
+            "shadowCascadeCullingEnabled": true,
+            "shadowDistance": 0,
+            "shadowLodOffset": 0,
+            "shadowMode": "csm",
+            "shadowQuality": "medium",
+            "shadowVolumeStrength": 0.55,
+            "skyboxCubemap": "rom/skybox/MySkybox.dds",
+            "skyboxEnabled": true,
+            "skyboxExposure": 1,
+            "skyboxRotationYDeg": 0,
+            "skyboxTint": [
+                1,
+                1,
+                1,
+                1
+            ],
+            "skyboxVerticalFov": 0,
+            "spriteCullingEnabled": true
+        },
+        "renderPath": "3d"
+    },
+    "version": 4
 }

@@ -1,1233 +1,1410 @@
 {
-  "version": 4,
-  "settings": {
-    "renderPath": "3d",
-    "physicsMode": "3d",
-    "render": {
-      "clearColor": [
-        0.55,
-        0.7,
-        0.9,
-        1.0
-      ],
-      "defaultShader": "standard",
-      "skyboxEnabled": false,
-      "fogEnabled": false,
-      "shadowMode": "csm",
-      "shadowQuality": "high",
-      "shadowDistance": 120.0,
-      "shadowAmbientStrength": 0.35
-    },
-    "camera": {
-      "mode": "thirdPerson"
-    },
-    "debugCamera": {
-      "mode": "fly",
-      "enabledOnPlay": false,
-      "yawDeg": 0.0,
-      "pitchDeg": -12.0,
-      "position": {
-        "x": 0.0,
-        "y": 5.0,
-        "z": -12.0
-      }
-    }
-  },
-  "nodes": [
-    {
-      "name": "Sun",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 0,
-          "posY": 12,
-          "posZ": 0,
-          "rotX": 40,
-          "rotY": -40,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "DirectionalLight": {
-          "enabled": true,
-          "castShadows": true,
-          "color": [
-            1.0,
-            0.95,
-            0.86
-          ],
-          "intensity": 1.15,
-          "specColor": [
-            1,
-            1,
-            1
-          ],
-          "specPower": 32.0
-        }
-      }
-    },
-    {
-      "name": "Sky Fill",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 0,
-          "posY": 12,
-          "posZ": 0,
-          "rotX": 60,
-          "rotY": 160,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "DirectionalLight": {
-          "enabled": true,
-          "castShadows": false,
-          "color": [
-            0.5,
-            0.62,
-            1.0
-          ],
-          "intensity": 0.3,
-          "specColor": [
-            1,
-            1,
-            1
-          ],
-          "specPower": 16.0
-        }
-      }
-    },
-    {
-      "name": "Terrain",
-      "tag": 2,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -48.0,
-          "posY": 0.0,
-          "posZ": -16.0,
-          "rotX": 0.0,
-          "rotY": 0.0,
-          "rotZ": 0.0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "Terrain": {
-          "heightmap": "rom/terrain/appeal_terrain.r16",
-          "sizeX": 96.0,
-          "sizeZ": 96.0,
-          "heightScale": 24.0,
-          "heightOffset": 0.0,
-          "chunkQuads": 32,
-          "lodBias": 1.0,
-          "texture": "rom/texture/terrain/appeal_grass.png",
-          "textureTileSize": 14.0,
-          "layers": [
+    "canvas": {
+        "elements": [
             {
-              "texture": "rom/texture/terrain/appeal_grass.png",
-              "tileSize": 14.0
+                "alignment": "CENTER",
+                "anchor": "CENTER",
+                "characterSpacing": 40.8,
+                "color": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "fontSize": 2.4,
+                "name": "Title",
+                "position": {
+                    "x": 0,
+                    "y": -470
+                },
+                "text": "2  TERRAIN EDITOR + PHYSICS",
+                "type": "text",
+                "visible": true
             },
             {
-              "texture": "rom/texture/terrain/appeal_rock.png",
-              "tileSize": 11.0
-            },
-            {
-              "texture": "rom/texture/terrain/appeal_sand.png",
-              "tileSize": 9.0
-            },
-            {
-              "texture": "rom/texture/terrain/appeal_snow.png",
-              "tileSize": 12.0
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.75,
+                    "g": 0.42,
+                    "r": 0.2
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.9,
+                    "g": 0.57,
+                    "r": 0.35
+                },
+                "name": "MenuButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_sample_menu.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": 750,
+                    "y": -510
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 52,
+                    "width": 170
+                },
+                "text": "< MENU",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 0.9,
+                "type": "button",
+                "visible": true
             }
-          ],
-          "splatmap": "rom/terrain/appeal_terrain.splat",
-          "color": {
-            "r": 1.0,
-            "g": 1.0,
-            "b": 1.0
-          },
-          "roughness": 0.95,
-          "metallic": 0.0,
-          "castShadows": true,
-          "enabled": true
-        }
-      }
+        ],
+        "name": "scene"
     },
-    {
-      "name": "Player",
-      "tag": 5,
-      "components": {
-        "Collider": {
-          "colliderCenter": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
-          },
-          "colliderType": 2,
-          "halfExtents": {
-            "x": 0.5,
-            "y": 0.5,
-            "z": 0.5
-          },
-          "height": 1.0,
-          "isTrigger": false,
-          "meshSizePadding": 0.0,
-          "radius": 0.5,
-          "showDebugCollider": false
-        },
-        "SceneTransform": {
-          "posX": 0.0,
-          "posY": 2.0,
-          "posZ": 0.0,
-          "rotX": 0.0,
-          "rotY": 0.0,
-          "rotZ": 0.0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "Script": {
-          "scriptClass": "SamplePlayerScript",
-          "properties": {
-            "cameraLookHeight": 5.0
-          }
-        }
-      },
-      "children": [
+    "nodes": [
         {
-          "name": "Player_Model",
-          "tag": 5,
-          "children": [],
-          "components": {
-            "SceneTransform": {
-              "posX": 0.0,
-              "posY": -0.5,
-              "posZ": 0.0,
-              "rotX": 0.0,
-              "rotY": 0.0,
-              "rotZ": 0.0,
-              "scaleX": 0.01,
-              "scaleY": 0.01,
-              "scaleZ": 0.01
+            "children": [],
+            "components": {
+                "DirectionalLight": {
+                    "castShadows": true,
+                    "color": [
+                        1,
+                        0.95,
+                        0.86
+                    ],
+                    "enabled": true,
+                    "intensity": 1.15,
+                    "specColor": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "specPower": 32
+                },
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 12,
+                    "posZ": 0,
+                    "rotX": 40,
+                    "rotY": -40,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                }
             },
-            "visual": {
-              "active_clip": "idle",
-              "animate": true,
-              "animations": {
-                "idle": "rom/model/player/Idle.fbx",
-                "jump": "rom/model/player/Jump01.fbx",
-                "run": "rom/model/player/Running.fbx"
-              },
-              "model": "rom/model/player/Y Bot_white.fbx",
-              "shader": "standard"
-            }
-          }
+            "name": "Sun",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "DirectionalLight": {
+                    "castShadows": false,
+                    "color": [
+                        0.5,
+                        0.62,
+                        1
+                    ],
+                    "enabled": true,
+                    "intensity": 0.3,
+                    "specColor": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "specPower": 16
+                },
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 12,
+                    "posZ": 0,
+                    "rotX": 60,
+                    "rotY": 160,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                }
+            },
+            "name": "Sky Fill",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "Rigidbody": {
+                    "angularDrag": 0.05,
+                    "drag": 0.05,
+                    "friction": 1,
+                    "isKinematic": true,
+                    "mass": 1,
+                    "restitution": 0,
+                    "useGravity": false
+                },
+                "SceneTransform": {
+                    "posX": -48,
+                    "posY": 0,
+                    "posZ": -16,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "Terrain": {
+                    "castShadows": true,
+                    "chunkQuads": 32,
+                    "collision": true,
+                    "color": {
+                        "b": 1,
+                        "g": 1,
+                        "r": 1
+                    },
+                    "enabled": true,
+                    "heightOffset": 0,
+                    "heightScale": 24,
+                    "heightmap": "rom/terrain/appeal_terrain.r16",
+                    "layers": [
+                        {
+                            "texture": "rom/texture/terrain/appeal_grass.png",
+                            "tileSize": 14
+                        },
+                        {
+                            "texture": "rom/texture/terrain/appeal_rock.png",
+                            "tileSize": 11
+                        },
+                        {
+                            "texture": "rom/texture/terrain/appeal_sand.png",
+                            "tileSize": 9
+                        },
+                        {
+                            "texture": "rom/texture/terrain/appeal_snow.png",
+                            "tileSize": 12
+                        }
+                    ],
+                    "lodBias": 1,
+                    "metallic": 0,
+                    "roughness": 0.95,
+                    "sizeX": 96,
+                    "sizeZ": 96,
+                    "splatmap": "rom/terrain/appeal_terrain.splat",
+                    "texture": "rom/texture/terrain/appeal_grass.png",
+                    "textureTileSize": 14
+                }
+            },
+            "name": "Terrain",
+            "tag": 2
+        },
+        {
+            "children": [
+                {
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 0,
+                            "posY": -0.5,
+                            "posZ": 0,
+                            "rotX": 0,
+                            "rotY": 0,
+                            "rotZ": 0,
+                            "scaleX": 0.01,
+                            "scaleY": 0.01,
+                            "scaleZ": 0.01
+                        },
+                        "visual": {
+                            "active_clip": "idle",
+                            "animate": true,
+                            "animations": {
+                                "idle": "rom/model/player/Idle.fbx",
+                                "jump": "rom/model/player/Jump01.fbx",
+                                "run": "rom/model/player/Running.fbx"
+                            },
+                            "model": "rom/model/player/Y Bot_white.fbx",
+                            "shader": "standard"
+                        }
+                    },
+                    "name": "Player_Model",
+                    "tag": 5
+                }
+            ],
+            "components": {
+                "Rigidbody": {
+                    "angularDrag": 0.05,
+                    "drag": 2,
+                    "friction": 0,
+                    "isKinematic": false,
+                    "mass": 1,
+                    "restitution": 0,
+                    "useGravity": true
+                },
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 2,
+                    "posZ": 0,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "Script": {
+                    "properties": {
+                        "cameraLookHeight": 5
+                    },
+                    "scriptClass": "SamplePlayerScript"
+                },
+                "SphereCollider": {
+                    "colliderCenter": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "colliderType": 2,
+                    "halfExtents": {
+                        "x": 0.5,
+                        "y": 0.5,
+                        "z": 0.5
+                    },
+                    "height": 1,
+                    "isTrigger": false,
+                    "meshSizePadding": 0,
+                    "physicsMaterial": "",
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                }
+            },
+            "name": "Player",
+            "tag": 5
+        },
+        {
+            "children": [],
+            "components": {
+                "Material": {
+                    "color": [
+                        0.95,
+                        0.25,
+                        0.2
+                    ],
+                    "metallic": 0,
+                    "normalStrength": 1,
+                    "outlineColor": [
+                        0.05,
+                        0.05,
+                        0.08,
+                        1
+                    ],
+                    "outlineWidth": 0.003,
+                    "rimStrength": 0.25,
+                    "roughness": 0.45,
+                    "shadeSmoothness": 0.05,
+                    "shadeSteps": 3,
+                    "shadowTint": [
+                        0.6,
+                        0.65,
+                        0.85
+                    ],
+                    "specularThreshold": 0.85
+                },
+                "Rigidbody": {
+                    "angularDrag": 0.1,
+                    "drag": 0.05,
+                    "friction": 0.6,
+                    "isKinematic": false,
+                    "mass": 1,
+                    "restitution": 0.2,
+                    "useGravity": true
+                },
+                "SceneTransform": {
+                    "posX": -6,
+                    "posY": 12.228,
+                    "posZ": 27,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 0,
+                    "scaleX": 1.7,
+                    "scaleY": 1.7,
+                    "scaleZ": 1.7
+                },
+                "Script": {
+                    "properties": {
+                        "delay": 1,
+                        "interval": 9
+                    },
+                    "scriptClass": "SampleDropperScript"
+                },
+                "SphereCollider": {
+                    "colliderCenter": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "isTrigger": false,
+                    "physicsMaterial": "",
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                },
+                "visual": {
+                    "model": "rom/model/primitives/Sphere.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Roller 1",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "Material": {
+                    "color": [
+                        1,
+                        0.75,
+                        0.1
+                    ],
+                    "metallic": 0,
+                    "normalStrength": 1,
+                    "outlineColor": [
+                        0.05,
+                        0.05,
+                        0.08,
+                        1
+                    ],
+                    "outlineWidth": 0.003,
+                    "rimStrength": 0.25,
+                    "roughness": 0.45,
+                    "shadeSmoothness": 0.05,
+                    "shadeSteps": 3,
+                    "shadowTint": [
+                        0.6,
+                        0.65,
+                        0.85
+                    ],
+                    "specularThreshold": 0.85
+                },
+                "Rigidbody": {
+                    "angularDrag": 0.1,
+                    "drag": 0.05,
+                    "friction": 0.6,
+                    "isKinematic": false,
+                    "mass": 1,
+                    "restitution": 0.2,
+                    "useGravity": true
+                },
+                "SceneTransform": {
+                    "posX": 3,
+                    "posY": 12.168,
+                    "posZ": 26,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 0,
+                    "scaleX": 1.7,
+                    "scaleY": 1.7,
+                    "scaleZ": 1.7
+                },
+                "Script": {
+                    "properties": {
+                        "delay": 2.3,
+                        "interval": 9
+                    },
+                    "scriptClass": "SampleDropperScript"
+                },
+                "SphereCollider": {
+                    "colliderCenter": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "isTrigger": false,
+                    "physicsMaterial": "",
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                },
+                "visual": {
+                    "model": "rom/model/primitives/Sphere.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Roller 2",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "CapsuleCollider": {
+                    "colliderCenter": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "height": 1,
+                    "isTrigger": false,
+                    "physicsMaterial": "",
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                },
+                "Material": {
+                    "color": [
+                        0.2,
+                        0.55,
+                        0.95
+                    ],
+                    "metallic": 0,
+                    "normalStrength": 1,
+                    "outlineColor": [
+                        0.05,
+                        0.05,
+                        0.08,
+                        1
+                    ],
+                    "outlineWidth": 0.003,
+                    "rimStrength": 0.25,
+                    "roughness": 0.45,
+                    "shadeSmoothness": 0.05,
+                    "shadeSteps": 3,
+                    "shadowTint": [
+                        0.6,
+                        0.65,
+                        0.85
+                    ],
+                    "specularThreshold": 0.85
+                },
+                "Rigidbody": {
+                    "angularDrag": 0.1,
+                    "drag": 0.05,
+                    "friction": 0.6,
+                    "isKinematic": false,
+                    "mass": 1,
+                    "restitution": 0.2,
+                    "useGravity": true
+                },
+                "SceneTransform": {
+                    "posX": -2,
+                    "posY": 13.577,
+                    "posZ": 29,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 80,
+                    "scaleX": 1.7,
+                    "scaleY": 1.7,
+                    "scaleZ": 1.7
+                },
+                "Script": {
+                    "properties": {
+                        "delay": 3.6,
+                        "interval": 9
+                    },
+                    "scriptClass": "SampleDropperScript"
+                },
+                "visual": {
+                    "model": "rom/model/primitives/Capsule.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Roller 3",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "Material": {
+                    "color": [
+                        0.85,
+                        0.3,
+                        0.85
+                    ],
+                    "metallic": 0,
+                    "normalStrength": 1,
+                    "outlineColor": [
+                        0.05,
+                        0.05,
+                        0.08,
+                        1
+                    ],
+                    "outlineWidth": 0.003,
+                    "rimStrength": 0.25,
+                    "roughness": 0.45,
+                    "shadeSmoothness": 0.05,
+                    "shadeSteps": 3,
+                    "shadowTint": [
+                        0.6,
+                        0.65,
+                        0.85
+                    ],
+                    "specularThreshold": 0.85
+                },
+                "Rigidbody": {
+                    "angularDrag": 0.1,
+                    "drag": 0.05,
+                    "friction": 0.6,
+                    "isKinematic": false,
+                    "mass": 1,
+                    "restitution": 0.2,
+                    "useGravity": true
+                },
+                "SceneTransform": {
+                    "posX": 8,
+                    "posY": 12.638,
+                    "posZ": 28,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 0,
+                    "scaleX": 1.7,
+                    "scaleY": 1.7,
+                    "scaleZ": 1.7
+                },
+                "Script": {
+                    "properties": {
+                        "delay": 4.9,
+                        "interval": 9
+                    },
+                    "scriptClass": "SampleDropperScript"
+                },
+                "SphereCollider": {
+                    "colliderCenter": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "isTrigger": false,
+                    "physicsMaterial": "",
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                },
+                "visual": {
+                    "model": "rom/model/primitives/Sphere.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Roller 4",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "Material": {
+                    "color": [
+                        0.95,
+                        0.5,
+                        0.1
+                    ],
+                    "metallic": 0,
+                    "normalStrength": 1,
+                    "outlineColor": [
+                        0.05,
+                        0.05,
+                        0.08,
+                        1
+                    ],
+                    "outlineWidth": 0.003,
+                    "rimStrength": 0.25,
+                    "roughness": 0.45,
+                    "shadeSmoothness": 0.05,
+                    "shadeSteps": 3,
+                    "shadowTint": [
+                        0.6,
+                        0.65,
+                        0.85
+                    ],
+                    "specularThreshold": 0.85
+                },
+                "Rigidbody": {
+                    "angularDrag": 0.1,
+                    "drag": 0.05,
+                    "friction": 0.6,
+                    "isKinematic": false,
+                    "mass": 1,
+                    "restitution": 0.2,
+                    "useGravity": true
+                },
+                "SceneTransform": {
+                    "posX": -10,
+                    "posY": 11.609,
+                    "posZ": 29,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 0,
+                    "scaleX": 1.7,
+                    "scaleY": 1.7,
+                    "scaleZ": 1.7
+                },
+                "Script": {
+                    "properties": {
+                        "delay": 6.2,
+                        "interval": 9
+                    },
+                    "scriptClass": "SampleDropperScript"
+                },
+                "SphereCollider": {
+                    "colliderCenter": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "isTrigger": false,
+                    "physicsMaterial": "",
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                },
+                "visual": {
+                    "model": "rom/model/primitives/Sphere.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Roller 5",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "CapsuleCollider": {
+                    "colliderCenter": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "height": 1,
+                    "isTrigger": false,
+                    "physicsMaterial": "",
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                },
+                "Material": {
+                    "color": [
+                        0.2,
+                        0.8,
+                        0.45
+                    ],
+                    "metallic": 0,
+                    "normalStrength": 1,
+                    "outlineColor": [
+                        0.05,
+                        0.05,
+                        0.08,
+                        1
+                    ],
+                    "outlineWidth": 0.003,
+                    "rimStrength": 0.25,
+                    "roughness": 0.45,
+                    "shadeSmoothness": 0.05,
+                    "shadeSteps": 3,
+                    "shadowTint": [
+                        0.6,
+                        0.65,
+                        0.85
+                    ],
+                    "specularThreshold": 0.85
+                },
+                "Rigidbody": {
+                    "angularDrag": 0.1,
+                    "drag": 0.05,
+                    "friction": 0.6,
+                    "isKinematic": false,
+                    "mass": 1,
+                    "restitution": 0.2,
+                    "useGravity": true
+                },
+                "SceneTransform": {
+                    "posX": 11,
+                    "posY": 11.397,
+                    "posZ": 30,
+                    "rotX": 0,
+                    "rotY": 0,
+                    "rotZ": 80,
+                    "scaleX": 1.7,
+                    "scaleY": 1.7,
+                    "scaleZ": 1.7
+                },
+                "Script": {
+                    "properties": {
+                        "delay": 7.5,
+                        "interval": 9
+                    },
+                    "scriptClass": "SampleDropperScript"
+                },
+                "visual": {
+                    "model": "rom/model/primitives/Capsule.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Roller 6",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -35.36,
+                    "posY": 2.499,
+                    "posZ": 30.476,
+                    "rotX": 0,
+                    "rotY": 19,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 1",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -33.124,
+                    "posY": 2.476,
+                    "posZ": 24.763,
+                    "rotX": 0,
+                    "rotY": 123,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 2",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -32.743,
+                    "posY": 2.207,
+                    "posZ": 25.169,
+                    "rotX": 0,
+                    "rotY": 289,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 3",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -30.096,
+                    "posY": 1.097,
+                    "posZ": 12.287,
+                    "rotX": 0,
+                    "rotY": 321,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 4",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -22.313,
+                    "posY": 3.906,
+                    "posZ": 33.627,
+                    "rotX": 0,
+                    "rotY": 68,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 5",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -30.577,
+                    "posY": 2.103,
+                    "posZ": 17.743,
+                    "rotX": 0,
+                    "rotY": 349,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 6",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -25.542,
+                    "posY": 2.625,
+                    "posZ": 35.222,
+                    "rotX": 0,
+                    "rotY": 327,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 7",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -24.97,
+                    "posY": 0.8,
+                    "posZ": 4.236,
+                    "rotX": 0,
+                    "rotY": 32,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 8",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 22.178,
+                    "posY": 3.346,
+                    "posZ": 27.799,
+                    "rotX": 0,
+                    "rotY": 232,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 9",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -25.619,
+                    "posY": 1.467,
+                    "posZ": 47.909,
+                    "rotX": 0,
+                    "rotY": 41,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 10",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 30.011,
+                    "posY": 1.119,
+                    "posZ": 44.684,
+                    "rotX": 0,
+                    "rotY": 147,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 11",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -12.636,
+                    "posY": 5.5,
+                    "posZ": 57.729,
+                    "rotX": 0,
+                    "rotY": 215,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 12",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -36.863,
+                    "posY": 4.205,
+                    "posZ": 40.766,
+                    "rotX": 0,
+                    "rotY": 285,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 13",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 5.842,
+                    "posY": 2.733,
+                    "posZ": 54.031,
+                    "rotX": 0,
+                    "rotY": 160,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 14",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -0.266,
+                    "posY": 5.566,
+                    "posZ": 49.001,
+                    "rotX": 0,
+                    "rotY": 35,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 15",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 27.197,
+                    "posY": 5.73,
+                    "posZ": 58.46,
+                    "rotX": 0,
+                    "rotY": 242,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 16",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 18.493,
+                    "posY": 2.994,
+                    "posZ": 17.815,
+                    "rotX": 0,
+                    "rotY": 295,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 17",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 39.448,
+                    "posY": 4.409,
+                    "posZ": 50.603,
+                    "rotX": 0,
+                    "rotY": 145,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 18",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 17.33,
+                    "posY": 2.682,
+                    "posZ": 54.771,
+                    "rotX": 0,
+                    "rotY": 177,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 19",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -38.195,
+                    "posY": 4.611,
+                    "posZ": 27.548,
+                    "rotX": 0,
+                    "rotY": 86,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 20",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -22.543,
+                    "posY": 0.8,
+                    "posZ": 16.396,
+                    "rotX": 0,
+                    "rotY": 126,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 21",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -8.168,
+                    "posY": 5.275,
+                    "posZ": 56.676,
+                    "rotX": 0,
+                    "rotY": 254,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 22",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -33.553,
+                    "posY": 2.24,
+                    "posZ": 26.748,
+                    "rotX": 0,
+                    "rotY": 281,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 23",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": -17.773,
+                    "posY": 1.454,
+                    "posZ": 6.763,
+                    "rotX": 0,
+                    "rotY": 220,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 24",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 29.119,
+                    "posY": 0.8,
+                    "posZ": 15.819,
+                    "rotX": 0,
+                    "rotY": 212,
+                    "rotZ": 0,
+                    "scaleX": 2.4,
+                    "scaleY": 2.4,
+                    "scaleZ": 2.4
+                },
+                "visual": {
+                    "model": "rom/model/lod/Boulder_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 25",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 38.917,
+                    "posY": 5.062,
+                    "posZ": 41.694,
+                    "rotX": 0,
+                    "rotY": 194,
+                    "rotZ": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "visual": {
+                    "model": "rom/model/lod/PineTree_LOD1.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Prop 26",
+            "tag": 0
         }
-      ]
+    ],
+    "settings": {
+        "camera": {
+            "mode": "thirdPerson",
+            "node": ""
+        },
+        "physicsMode": "3d",
+        "render": {
+            "animCullingDebugView": false,
+            "animCullingEnabled": true,
+            "billboardCullingEnabled": true,
+            "clearColor": [
+                0.55,
+                0.7,
+                0.9,
+                1
+            ],
+            "cullDistanceScale": 1,
+            "defaultShader": "standard",
+            "effectCullRadius": 20,
+            "effectCullingEnabled": true,
+            "fogColor": [
+                0.69,
+                0.77,
+                0.87
+            ],
+            "fogDensity": 0.02,
+            "fogEnabled": false,
+            "fogHeight": 5,
+            "fogHeightFalloff": 0.15,
+            "fogStart": 10,
+            "frustumCullingEnabled": true,
+            "iblBrdfLut": "builtin:ibl/brdf_lut.png",
+            "iblEnabled": true,
+            "iblIntensity": 1,
+            "iblIrradiance": "rom/skybox/ibl/irradiance.dds",
+            "iblPrefilter": "rom/skybox/ibl/prefilter.dds",
+            "lightSelectionEnabled": true,
+            "lodBias": 1,
+            "lodDebugLabels": false,
+            "lodEnabled": true,
+            "postFx": {
+                "bloomIntensity": 0,
+                "bloomSpread": 1,
+                "bloomThreshold": 0.8,
+                "contrast": 0,
+                "flicker": 0,
+                "grayscale": 0,
+                "mosaicBlocks": 0,
+                "noise": 0,
+                "posterize": 0,
+                "rgbShift": 0,
+                "scanline": 0,
+                "vignette": 0
+            },
+            "shadowAmbientStrength": 0.35,
+            "shadowCascadeCullingEnabled": true,
+            "shadowDistance": 120,
+            "shadowLodOffset": 0,
+            "shadowMode": "csm",
+            "shadowQuality": "high",
+            "shadowVolumeStrength": 0.55,
+            "skyboxCubemap": "rom/skybox/MySkybox.dds",
+            "skyboxEnabled": false,
+            "skyboxExposure": 1,
+            "skyboxRotationYDeg": 0,
+            "skyboxTint": [
+                1,
+                1,
+                1,
+                1
+            ],
+            "skyboxVerticalFov": 0,
+            "spriteCullingEnabled": true
+        },
+        "renderPath": "3d"
     },
-    {
-      "name": "Roller 1",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -6,
-          "posY": 12.228,
-          "posZ": 27,
-          "rotX": 0,
-          "rotY": 0,
-          "rotZ": 0.0,
-          "scaleX": 1.7,
-          "scaleY": 1.7,
-          "scaleZ": 1.7
-        },
-        "visual": {
-          "model": "rom/model/primitives/Sphere.fbx",
-          "shader": "standard"
-        },
-        "Material": {
-          "color": [
-            0.95,
-            0.25,
-            0.2
-          ],
-          "metallic": 0.0,
-          "roughness": 0.45
-        },
-        "SphereCollider": {
-          "colliderCenter": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "radius": 0.5,
-          "showDebugCollider": false,
-          "isTrigger": false
-        },
-        "Rigidbody": {
-          "useGravity": true,
-          "isKinematic": false,
-          "mass": 1.0,
-          "drag": 0.05,
-          "angularDrag": 0.1,
-          "restitution": 0.2,
-          "friction": 0.6
-        },
-        "Script": {
-          "scriptClass": "SampleDropperScript",
-          "properties": {
-            "interval": 9.0,
-            "delay": 1.0
-          }
-        }
-      }
-    },
-    {
-      "name": "Roller 2",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 3,
-          "posY": 12.168,
-          "posZ": 26,
-          "rotX": 0,
-          "rotY": 0,
-          "rotZ": 0.0,
-          "scaleX": 1.7,
-          "scaleY": 1.7,
-          "scaleZ": 1.7
-        },
-        "visual": {
-          "model": "rom/model/primitives/Sphere.fbx",
-          "shader": "standard"
-        },
-        "Material": {
-          "color": [
-            1.0,
-            0.75,
-            0.1
-          ],
-          "metallic": 0.0,
-          "roughness": 0.45
-        },
-        "SphereCollider": {
-          "colliderCenter": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "radius": 0.5,
-          "showDebugCollider": false,
-          "isTrigger": false
-        },
-        "Rigidbody": {
-          "useGravity": true,
-          "isKinematic": false,
-          "mass": 1.0,
-          "drag": 0.05,
-          "angularDrag": 0.1,
-          "restitution": 0.2,
-          "friction": 0.6
-        },
-        "Script": {
-          "scriptClass": "SampleDropperScript",
-          "properties": {
-            "interval": 9.0,
-            "delay": 2.3
-          }
-        }
-      }
-    },
-    {
-      "name": "Roller 3",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -2,
-          "posY": 13.577,
-          "posZ": 29,
-          "rotX": 0,
-          "rotY": 0,
-          "rotZ": 80.0,
-          "scaleX": 1.7,
-          "scaleY": 1.7,
-          "scaleZ": 1.7
-        },
-        "visual": {
-          "model": "rom/model/primitives/Capsule.fbx",
-          "shader": "standard"
-        },
-        "Material": {
-          "color": [
-            0.2,
-            0.55,
-            0.95
-          ],
-          "metallic": 0.0,
-          "roughness": 0.45
-        },
-        "CapsuleCollider": {
-          "colliderCenter": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "radius": 0.5,
-          "height": 1.0,
-          "showDebugCollider": false,
-          "isTrigger": false
-        },
-        "Rigidbody": {
-          "useGravity": true,
-          "isKinematic": false,
-          "mass": 1.0,
-          "drag": 0.05,
-          "angularDrag": 0.1,
-          "restitution": 0.2,
-          "friction": 0.6
-        },
-        "Script": {
-          "scriptClass": "SampleDropperScript",
-          "properties": {
-            "interval": 9.0,
-            "delay": 3.6
-          }
-        }
-      }
-    },
-    {
-      "name": "Roller 4",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 8,
-          "posY": 12.638,
-          "posZ": 28,
-          "rotX": 0,
-          "rotY": 0,
-          "rotZ": 0.0,
-          "scaleX": 1.7,
-          "scaleY": 1.7,
-          "scaleZ": 1.7
-        },
-        "visual": {
-          "model": "rom/model/primitives/Sphere.fbx",
-          "shader": "standard"
-        },
-        "Material": {
-          "color": [
-            0.85,
-            0.3,
-            0.85
-          ],
-          "metallic": 0.0,
-          "roughness": 0.45
-        },
-        "SphereCollider": {
-          "colliderCenter": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "radius": 0.5,
-          "showDebugCollider": false,
-          "isTrigger": false
-        },
-        "Rigidbody": {
-          "useGravity": true,
-          "isKinematic": false,
-          "mass": 1.0,
-          "drag": 0.05,
-          "angularDrag": 0.1,
-          "restitution": 0.2,
-          "friction": 0.6
-        },
-        "Script": {
-          "scriptClass": "SampleDropperScript",
-          "properties": {
-            "interval": 9.0,
-            "delay": 4.9
-          }
-        }
-      }
-    },
-    {
-      "name": "Roller 5",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -10,
-          "posY": 11.609,
-          "posZ": 29,
-          "rotX": 0,
-          "rotY": 0,
-          "rotZ": 0.0,
-          "scaleX": 1.7,
-          "scaleY": 1.7,
-          "scaleZ": 1.7
-        },
-        "visual": {
-          "model": "rom/model/primitives/Sphere.fbx",
-          "shader": "standard"
-        },
-        "Material": {
-          "color": [
-            0.95,
-            0.5,
-            0.1
-          ],
-          "metallic": 0.0,
-          "roughness": 0.45
-        },
-        "SphereCollider": {
-          "colliderCenter": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "radius": 0.5,
-          "showDebugCollider": false,
-          "isTrigger": false
-        },
-        "Rigidbody": {
-          "useGravity": true,
-          "isKinematic": false,
-          "mass": 1.0,
-          "drag": 0.05,
-          "angularDrag": 0.1,
-          "restitution": 0.2,
-          "friction": 0.6
-        },
-        "Script": {
-          "scriptClass": "SampleDropperScript",
-          "properties": {
-            "interval": 9.0,
-            "delay": 6.2
-          }
-        }
-      }
-    },
-    {
-      "name": "Roller 6",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 11,
-          "posY": 11.397,
-          "posZ": 30,
-          "rotX": 0,
-          "rotY": 0,
-          "rotZ": 80.0,
-          "scaleX": 1.7,
-          "scaleY": 1.7,
-          "scaleZ": 1.7
-        },
-        "visual": {
-          "model": "rom/model/primitives/Capsule.fbx",
-          "shader": "standard"
-        },
-        "Material": {
-          "color": [
-            0.2,
-            0.8,
-            0.45
-          ],
-          "metallic": 0.0,
-          "roughness": 0.45
-        },
-        "CapsuleCollider": {
-          "colliderCenter": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "radius": 0.5,
-          "height": 1.0,
-          "showDebugCollider": false,
-          "isTrigger": false
-        },
-        "Rigidbody": {
-          "useGravity": true,
-          "isKinematic": false,
-          "mass": 1.0,
-          "drag": 0.05,
-          "angularDrag": 0.1,
-          "restitution": 0.2,
-          "friction": 0.6
-        },
-        "Script": {
-          "scriptClass": "SampleDropperScript",
-          "properties": {
-            "interval": 9.0,
-            "delay": 7.5
-          }
-        }
-      }
-    },
-    {
-      "name": "Prop 1",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -35.36,
-          "posY": 2.499,
-          "posZ": 30.476,
-          "rotX": 0,
-          "rotY": 19,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 2",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -33.124,
-          "posY": 2.476,
-          "posZ": 24.763,
-          "rotX": 0,
-          "rotY": 123,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 3",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -32.743,
-          "posY": 2.207,
-          "posZ": 25.169,
-          "rotX": 0,
-          "rotY": 289,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 4",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -30.096,
-          "posY": 1.097,
-          "posZ": 12.287,
-          "rotX": 0,
-          "rotY": 321,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 5",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -22.313,
-          "posY": 3.906,
-          "posZ": 33.627,
-          "rotX": 0,
-          "rotY": 68,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 6",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -30.577,
-          "posY": 2.103,
-          "posZ": 17.743,
-          "rotX": 0,
-          "rotY": 349,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 7",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -25.542,
-          "posY": 2.625,
-          "posZ": 35.222,
-          "rotX": 0,
-          "rotY": 327,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 8",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -24.97,
-          "posY": 0.8,
-          "posZ": 4.236,
-          "rotX": 0,
-          "rotY": 32,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 9",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 22.178,
-          "posY": 3.346,
-          "posZ": 27.799,
-          "rotX": 0,
-          "rotY": 232,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 10",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -25.619,
-          "posY": 1.467,
-          "posZ": 47.909,
-          "rotX": 0,
-          "rotY": 41,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 11",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 30.011,
-          "posY": 1.119,
-          "posZ": 44.684,
-          "rotX": 0,
-          "rotY": 147,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 12",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -12.636,
-          "posY": 5.5,
-          "posZ": 57.729,
-          "rotX": 0,
-          "rotY": 215,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 13",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -36.863,
-          "posY": 4.205,
-          "posZ": 40.766,
-          "rotX": 0,
-          "rotY": 285,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 14",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 5.842,
-          "posY": 2.733,
-          "posZ": 54.031,
-          "rotX": 0,
-          "rotY": 160,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 15",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -0.266,
-          "posY": 5.566,
-          "posZ": 49.001,
-          "rotX": 0,
-          "rotY": 35,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 16",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 27.197,
-          "posY": 5.73,
-          "posZ": 58.46,
-          "rotX": 0,
-          "rotY": 242,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 17",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 18.493,
-          "posY": 2.994,
-          "posZ": 17.815,
-          "rotX": 0,
-          "rotY": 295,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 18",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 39.448,
-          "posY": 4.409,
-          "posZ": 50.603,
-          "rotX": 0,
-          "rotY": 145,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 19",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 17.33,
-          "posY": 2.682,
-          "posZ": 54.771,
-          "rotX": 0,
-          "rotY": 177,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 20",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -38.195,
-          "posY": 4.611,
-          "posZ": 27.548,
-          "rotX": 0,
-          "rotY": 86,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 21",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -22.543,
-          "posY": 0.8,
-          "posZ": 16.396,
-          "rotX": 0,
-          "rotY": 126,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 22",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -8.168,
-          "posY": 5.275,
-          "posZ": 56.676,
-          "rotX": 0,
-          "rotY": 254,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 23",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -33.553,
-          "posY": 2.24,
-          "posZ": 26.748,
-          "rotX": 0,
-          "rotY": 281,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 24",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": -17.773,
-          "posY": 1.454,
-          "posZ": 6.763,
-          "rotX": 0,
-          "rotY": 220,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 25",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 29.119,
-          "posY": 0.8,
-          "posZ": 15.819,
-          "rotX": 0,
-          "rotY": 212,
-          "rotZ": 0,
-          "scaleX": 2.4,
-          "scaleY": 2.4,
-          "scaleZ": 2.4
-        },
-        "visual": {
-          "model": "rom/model/lod/Boulder_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    },
-    {
-      "name": "Prop 26",
-      "tag": 0,
-      "children": [],
-      "components": {
-        "SceneTransform": {
-          "posX": 38.917,
-          "posY": 5.062,
-          "posZ": 41.694,
-          "rotX": 0,
-          "rotY": 194,
-          "rotZ": 0,
-          "scaleX": 1.0,
-          "scaleY": 1.0,
-          "scaleZ": 1.0
-        },
-        "visual": {
-          "model": "rom/model/lod/PineTree_LOD1.fbx",
-          "shader": "standard"
-        }
-      }
-    }
-  ],
-  "canvas": {
-    "name": "labels",
-    "elements": [
-      {
-        "type": "text",
-        "name": "Title",
-        "anchor": "CENTER",
-        "position": {
-          "x": 0,
-          "y": -470
-        },
-        "text": "2  TERRAIN EDITOR + PHYSICS",
-        "fontSize": 2.4,
-        "characterSpacing": 40.8,
-        "alignment": "CENTER",
-        "color": {
-          "r": 1,
-          "g": 1,
-          "b": 1,
-          "a": 1.0
-        },
-        "font": {
-          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
-          "charWidth": 32.0,
-          "charHeight": 32.0,
-          "charsPerRow": 16
-        },
-        "visible": true
-      },
-      {
-        "type": "button",
-        "name": "MenuButton",
-        "anchor": "CENTER",
-        "position": {
-          "x": 750.0,
-          "y": -510.0
-        },
-        "size": {
-          "width": 170.0,
-          "height": 52.0
-        },
-        "text": "< MENU",
-        "textScale": 0.9,
-        "color": {
-          "r": 0.2,
-          "g": 0.42,
-          "b": 0.75,
-          "a": 1.0
-        },
-        "hoverColor": {
-          "r": 0.35,
-          "g": 0.57,
-          "b": 0.9,
-          "a": 1.0
-        },
-        "pressedColor": {
-          "r": 0.15,
-          "g": 0.35,
-          "b": 0.7,
-          "a": 1.0
-        },
-        "textColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "textHoverColor": {
-          "r": 1.0,
-          "g": 1.0,
-          "b": 1.0,
-          "a": 1.0
-        },
-        "onClick": {
-          "script": "LoadScene",
-          "scene": "scene_sample_menu.json",
-          "play": true
-        },
-        "visible": true
-      }
-    ]
-  }
+    "version": 4
 }
