@@ -58,6 +58,17 @@ void main(
         }
 
         sumLighting += lit * shadowFactor;
+#ifdef CLOTH_ALPHA_CLIP
+        // Thin leaves: sunlight arriving on the far side shows through, brightest
+        // when looking towards the sun.
+        if (ClothTranslucency > 0.0f && type < 0.5f)
+        {
+            const float3 L = normalize(Lights[i].DirOS);
+            const float glow = 1.0f + 2.0f * pow(saturate(dot(-V, L)), 4.0f);
+            sumLighting += base.rgb * Lights[i].Color.rgb * saturate(dot(-N, L)) * glow
+                * ClothTranslucency * EvalShadow(i, inPosOS, -N);
+        }
+#endif
     }
 
     ambient *= ShadowAmbientScale(overallShadow);

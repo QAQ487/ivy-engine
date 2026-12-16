@@ -368,6 +368,12 @@ exit /b 0</Command>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="shaders\LightShaftPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="shaders\BloomExtractPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
@@ -466,6 +472,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\scene\scene_asset_preload.h" />
     <ClInclude Include="engine\scene\render_settings.h" />
     <ClInclude Include="engine\scene\shadow_mode.h" />
+    <ClInclude Include="engine\scene\light_shaft_settings.h" />
     <ClInclude Include="engine\scene\post_fx_settings.h" />
     <ClInclude Include="engine\scene\render_setting_access.h" />
     <ClInclude Include="engine\rendering\environment\skybox.h" />
@@ -778,6 +785,8 @@ exit /b 0</Command>
     <ClInclude Include="samples\scripts\SampleSweep2DScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleHudScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleTriggerLogScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SampleCameraTourScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\camera_tour_math.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleOscillateScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
@@ -786,6 +795,7 @@ exit /b 0</Command>
     <ClCompile Include="samples\scripts\SampleSweep2DScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleHudScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleTriggerLogScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SampleCameraTourScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />

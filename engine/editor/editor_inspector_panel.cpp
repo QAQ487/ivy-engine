@@ -363,6 +363,15 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
         };
         Mark(insp::ToggleRow(toggles, IM_ARRAYSIZE(toggles)), dirty);
 
+        {
+            insp::PropRow row(ICON_FA_LEAF, "Cutout", "Alpha cut-out for leaves (0 = opaque); two-sided");
+            dirty |= ImGui::SliderFloat("##v", &vc->alphaCutoff, 0.0f, 1.0f, "%.2f");
+        }
+        if (vc->alphaCutoff > 0.0f) {
+            insp::PropRow row(ICON_FA_SUN, "Backlight", "Light shining through the leaves");
+            dirty |= ImGui::SliderFloat("##v", &vc->translucency, 0.0f, 4.0f, "%.2f");
+        }
+
         // Shader
         {
             const bool useDefault = vc->shaderOverride.empty();

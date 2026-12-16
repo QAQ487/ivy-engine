@@ -9,7 +9,8 @@ cbuffer ClothPixelBuffer : register(b7)
 {
     float ClothAlphaCutoff;   // texels below this alpha are holes
     float ClothMipAlphaScale; // alpha boost per mip level, keeps thin rope visible far away
-    float2 ClothPad;
+    float ClothTranslucency;  // leaf back-light strength (0 for cloth)
+    float ClothPad;
 }
 
 // Discards the pixel when the (mip-compensated) alpha is below the cutoff. alpha is the

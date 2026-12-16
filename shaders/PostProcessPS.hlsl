@@ -18,11 +18,12 @@ cbuffer PostProcessBuffer : register(b10)
 	float PP_BloomIntensity;
 	float PP_BloomThreshold;
 	float PP_BloomSpread;
-	float PP_Pad0;
+	float PP_ShaftStrength; // 0 = no light shafts
 };
 
 Texture2D sceneTex : register(t0);
 Texture2D bloomTex : register(t1);
+Texture2D shaftTex : register(t2);
 SamplerState sampLinearClamp : register(s0);
 
 struct PS_IN
@@ -163,6 +164,13 @@ float4 main(PS_IN input) : SV_TARGET
 	{
 		float3 bloom = bloomTex.Sample(sampLinearClamp, localUv).rgb;
 		c += bloom * PP_BloomIntensity;
+	}
+
+	if (PP_ShaftStrength > 0.0)
+	{
+		// Screen blend: shafts brighten haze and shadow without clipping highlights.
+		const float3 shafts = shaftTex.Sample(sampLinearClamp, localUv).rgb;
+		c = 1.0 - (1.0 - saturate(c)) * (1.0 - saturate(shafts));
 	}
 
 	// The composite is opaque: the scene target's alpha is not coverage (translucent passes

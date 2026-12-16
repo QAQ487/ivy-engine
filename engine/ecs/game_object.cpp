@@ -500,7 +500,9 @@ void GameObject::DrawVisual(bool useRealModel) {
                     }
                     if (shadowCullEnabled && shadowPass)
                         ShadowCascadeCull_RecordDrawn();
+                    model->SetCutout(vc->alphaCutoff, vc->translucency);
                     model->Draw();
+                    model->SetCutout(0.0f, 0.0f);
                     model->SetTextureOverride(nullptr);
                     model->ClearMaterialOverride();
                     model->SetEmission(prevEmission);

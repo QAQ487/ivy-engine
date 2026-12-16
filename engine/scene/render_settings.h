@@ -9,6 +9,7 @@
 #include "engine/rendering/d3d11/shader.h"
 #include "engine/core/builtin_paths.h"
 #include "engine/scene/shadow_mode.h"
+#include "engine/scene/light_shaft_settings.h"
 #include "engine/rendering/d3d11/post_process.h"
 
 enum class ShadowQuality {
@@ -96,6 +97,10 @@ struct RenderSettingsData {
     // Neutral when the scene has none; applied by RenderSettings_ApplyPostFx on scene
     // load and editor Play stop. Scripts change the live look on top (ScriptApi_PostFX_*).
     PostFXParams postFx;
+
+    // Screen-space light shafts from the shadow-casting sun (JSON "lightShafts",
+    // engine/rendering/d3d11/post_process.cpp). intensity 0 = off.
+    light_shaft_settings::Settings lightShafts;
 };
 
 void RenderSettings_ResetToDefaults();

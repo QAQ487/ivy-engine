@@ -81,7 +81,7 @@
                 },
                 "position": {
                     "x": -140,
-                    "y": 420
+                    "y": 450
                 },
                 "pressedColor": {
                     "a": 1,
@@ -1006,6 +1006,63 @@
                     "width": 460
                 },
                 "text": "15 3D Audio",
+                "textColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textHoverColor": {
+                    "a": 1,
+                    "b": 1,
+                    "g": 1,
+                    "r": 1
+                },
+                "textScale": 1,
+                "type": "button",
+                "visible": true
+            },
+            {
+                "anchor": "CENTER",
+                "color": {
+                    "a": 1,
+                    "b": 0.65,
+                    "g": 0.33,
+                    "r": 0.45
+                },
+                "font": {
+                    "charHeight": 32,
+                    "charWidth": 32,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "hoverColor": {
+                    "a": 1,
+                    "b": 0.8,
+                    "g": 0.48,
+                    "r": 0.6
+                },
+                "name": "KomorebiButton",
+                "onClick": {
+                    "play": true,
+                    "scene": "scene_appeal_16_komorebi.json",
+                    "script": "LoadScene"
+                },
+                "position": {
+                    "x": -230,
+                    "y": 374
+                },
+                "pressedColor": {
+                    "a": 1,
+                    "b": 0.7,
+                    "g": 0.35,
+                    "r": 0.15
+                },
+                "size": {
+                    "height": 56,
+                    "width": 460
+                },
+                "text": "16 Komorebi",
                 "textColor": {
                     "a": 1,
                     "b": 1,

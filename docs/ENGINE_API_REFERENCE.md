@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (216 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (217 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -2284,6 +2284,10 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `const std::string pad((indent > 0) ? static_cast<size_t>((depth + 1) * indent) : 0u, ' ');`
 - `const std::string padClose((indent > 0) ? static_cast<size_t>(depth * indent) : 0u, ' ');`
 - `return JsonFloat_Dump(nlohmann::json::parse(a)) == JsonFloat_Dump(nlohmann::json::parse(b));`
+
+### `engine/scene/light_shaft_settings.h`
+**Types:** Settings
+- `inline Settings Parse(const nlohmann::json& j, Settings base = {}) { if (!j.is_object()) throw std::runtime_error("settings.render.lightShafts must be an object");`
 
 ### `engine/scene/post_fx_settings.h`
 **Types:** Field

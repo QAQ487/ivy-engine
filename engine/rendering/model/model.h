@@ -116,6 +116,14 @@ public:
     void SetMaterialOverride(const MaterialOverride& o) { m_materialOverride = o; }
     void ClearMaterialOverride() { m_materialOverride = MaterialOverride{}; }
 
+    // Per-draw alpha cut-out for foliage cards: cutoff > 0 draws two-sided with the
+    // standard lit shader, holes where texture alpha < cutoff (CSM shadows too).
+    // translucency > 0 adds back-lit glow. 0 / 0 = normal opaque draw.
+    void SetCutout(float alphaCutoff, float translucency) {
+        m_alphaCutoff = alphaCutoff;
+        m_translucency = translucency;
+    }
+
     void SetShaderVariant(Shader3DVariant variant) { m_shaderVariant = variant; }
     Shader3DVariant GetShaderVariant() const { return m_shaderVariant; }
 
@@ -207,6 +215,9 @@ private:
     ID3D11ShaderResourceView* m_pTextureOverride = nullptr;
 
     MaterialOverride m_materialOverride{};
+
+    float m_alphaCutoff = 0.0f;
+    float m_translucency = 0.0f;
 
     Shader3DVariant m_shaderVariant = Shader3DVariant::Standard;
 

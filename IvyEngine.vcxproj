@@ -221,6 +221,7 @@ exit /b 0</Command>
     <None Include="shaders\PostProcessPS.hlsl" />
     <None Include="shaders\BloomExtractPS.hlsl" />
     <None Include="shaders\BloomBlurPS.hlsl" />
+    <None Include="shaders\LightShaftPS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\ShaderCommon.hlsli" />
@@ -315,6 +316,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\scene\scene_asset_preload.h" />
     <ClInclude Include="engine\scene\render_settings.h" />
     <ClInclude Include="engine\scene\shadow_mode.h" />
+    <ClInclude Include="engine\scene\light_shaft_settings.h" />
     <ClInclude Include="engine\scene\post_fx_settings.h" />
     <ClInclude Include="engine\scene\render_setting_access.h" />
     <ClInclude Include="engine\rendering\environment\skybox.h" />
@@ -783,6 +785,8 @@ exit /b 0</Command>
     <ClInclude Include="samples\scripts\SampleSweep2DScript.h" />
     <ClInclude Include="samples\scripts\SampleHudScript.h" />
     <ClInclude Include="samples\scripts\SampleTriggerLogScript.h" />
+    <ClInclude Include="samples\scripts\SampleCameraTourScript.h" />
+    <ClInclude Include="samples\scripts\camera_tour_math.h" />
     <ClInclude Include="samples\scripts\SampleOscillateScript.h" />
     <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" />
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" />
@@ -791,6 +795,7 @@ exit /b 0</Command>
     <ClCompile Include="samples\scripts\SampleSweep2DScript.cpp" />
     <ClCompile Include="samples\scripts\SampleHudScript.cpp" />
     <ClCompile Include="samples\scripts\SampleTriggerLogScript.cpp" />
+    <ClCompile Include="samples\scripts\SampleCameraTourScript.cpp" />
     <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" />
     <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" />

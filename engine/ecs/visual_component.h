@@ -71,6 +71,9 @@ public:
     // JSON rootMotion: "clip" (default, not written) / "inPlace" (root bone kept over its
     // first-frame X / Z, engine/rendering/model/root_motion.h; the script moves the object).
     bool rootMotionInPlace = false;
+    // Foliage cut-out (Model3D::SetCutout). alphaCutoff 0 = opaque (default).
+    float alphaCutoff = 0.0f;
+    float translucency = 0.0f;
     // Hysteresis memory for LOD selection (not serialized).
     mutable int lodLastLevel = -1;
     // Frame serials (Lod_GetFrameSerial) stamped by GameObject::DrawVisual: last frame
