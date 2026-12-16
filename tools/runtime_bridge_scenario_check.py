@@ -373,6 +373,15 @@ class FakeClientRunTests(unittest.TestCase):
 
 
 class CliGuardTests(unittest.TestCase):
+    def test_project_scene_resolves(self):
+        from runtime_bridge_scenario_runner import resolve_fixture_scene
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = pathlib.Path(tmp) / "rom" / "scene" / "only_here.json"
+            scene.parent.mkdir(parents=True)
+            scene.write_text("{}", encoding="utf-8")
+            found = resolve_fixture_scene("rom/scene/only_here.json", pathlib.Path(tmp))
+            self.assertEqual(found, scene.resolve())
+
     def test_import_runner_safe_on_linux(self):
         import runtime_bridge_scenario_runner as mod
         self.assertTrue(callable(mod.main))

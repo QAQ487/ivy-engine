@@ -10,6 +10,8 @@
 
 2026-12-14 之後 testbed 清走咗 22 個舊場景（展示改用 `scene_appeal_*.json`）。下面同歷史紀錄提到、但而家唔喺 `testbed/rom/scene/` 嘅場景，可以由 commit `dec27c9` 取返。
 
+2026-12-16 起 `scene_appeal_*` 連素材、generator 同 `appeal_demo.json` 搬咗去獨立 content project `ivy-engine-showcase-scene`；下面驗收清單嘅 `scene_appeal_*` 喺嗰度開。
+
 2026-12-14 已驗收：主題、Asset Browser、Inspector、畫面、主要 testbed 場景（shadow volume、shadow light、terrain、cloth goal、LOD、anim cull、light select、billboard／particle cull、input rebind）、打包、全螢幕、存檔。
 
 ### A. Editor／Testbed
@@ -19,7 +21,7 @@
 - [ ] `scene_appeal_05_shadows`（掉幀慢鏡）：喺 `src/app/main.cpp` `Update()` 暫時加 `Sleep(30);`，圓環一圈仍然約 10.3 秒（35°/s）。驗完刪走嗰行。
 - [ ] 存檔 demo（掛 `SampleSaveScript`）：`Sleep(30)` 仲喺度時，按一下 K 只加 1。
 - [ ] `scene_appeal_04_culling_lod`：`Force LOD Level`、Show LOD Ranges 正常。
-- [ ] 音效格式（`dec27c9` 嘅 `scene_audio_formats_fly`）：1–7 有聲、8 靜音（WAV 重載同快取已驗收）。
+- [ ] 音效格式（先跑 `python3 tools/gen_audio_test_scene.py` 生成 WAV 同 `scene_audio_formats_fly`）：1–7 有聲、8 靜音（WAV 重載同快取已驗收）。
 - [ ] 任何有 clip 嘅 skinned 角色：Inspector **In Place** 開關正常。
 
 ### B. Runtime／打包（要一個有 GameScripts 嘅 content project）
@@ -59,7 +61,7 @@
   - `settings.render.shadowMode`：`"csm"`（預設，舊場景不變）／`"volume"`／`"none"`；`shadowVolumeStrength`（0.55，0–1）。`visual.shadowVolume: true` 先會投 volume；只限封閉 FBX mesh，唔封閉會喺 Console log 一次並跳過。
   - 做法：`shadow_volume_mesh.h`（純邏輯：position weld、closed／manifold 檢查、outward winding、caps＋每條邊一個零面積 quad）；`VertexShaderShadowVolume.hlsl` 將背光 corner 沿光方向推 4× far clip（有限長度，正交鏡頭都啱）；z-fail stencil（背面 +1、正面 −1）、depth clip off、`LESS_EQUAL`；最後 fullscreen multiply darken。GPU skin 同 CPU skin 都支援。光源：第一盞 `castShadows` 嘅 DirectionalLight。
   - 驗收場景：`testbed/rom/scene/scene_shadow_volume.json`（`python3 tools/gen_shadow_volume_assets.py` 生成）：起伏地形、企立圓環（陰影要見到窿）、兩條方尖柱、岩石、松樹；藍色箱冇 `shadowVolume`（只受影唔投影）。Play 時圓環（35°/s）同大岩石（−20°/s）用 `SampleSpinScript` 自轉（Debug editor／runtime 已編入），陰影每幀跟住變形。
-  - Linux：`tools/run_shadow_volume_check.sh`（topology＋CPU 版 extrusion 封閉／外向檢查、mode id、testbed caster 全部封閉）。
+  - Linux：`tools/run_shadow_volume_check.sh`（topology＋CPU 版 extrusion 封閉／外向檢查、mode id、有 testbed caster 就要全部封閉）。
   - Windows 要驗：shader 編譯；影落喺斜坡；鏡頭行入影入面唔反轉；天空唔會被壓暗；caster 本身受光面冇 acne；轉光源方向即時更新；鏡像（負 scale）物件正確；Rendering 面板 counters；Release 打包包含兩個新 `.cso`。
   - 已知限制：硬邊、冇距離上限、fill-rate 隨 volume 大小上升；只得一盞 directional light；OBJ 唔支援；skinned 物件嘅 face normal 用 vertex 權重近似；volume 用 LOD0（遠處輪廓同畫面 LOD 有少少差）；volume pass 冇剔除。
   - 2026-11-19 審計修正（Terry 2026-11-19 Windows 驗收）：畫面外動畫 caster 嘅影唔再凍結（volume 畫咗就 stamp `lastDrawnSerial`）；被 `cullDistance` 隱藏嘅物件唔再投影；extrusion 改為 4× far clip 有限長度，正交鏡頭唔再冇影。Linux：`tests/shadow_volume_policy_test.cpp`。
@@ -96,7 +98,7 @@
   - 覆蓋：剛好 2:1 行為同舊版（face=`height/2` 必須係 2 的冪）。`height ≤ width/2` 用垂直覆蓋 `360*height/width`（或可選 `skyboxVerticalFov`，(0,180]，0=auto）置中地平線，帶外 clamp 到頂／底行。`height > width/2`、解唔開、路徑唔安全會寫 `content_hot_reload.log` 同顯示 **Panorama failed**，唔會淨係 clear color。非 2:1 的 face 係 ≤`width/4` 的最大 2 的冪。最大 8192×4096（face 2048）。經度係 Debevec lat-long：圖像中心係 +Z，頂向 +Y，u 向右去 +X。面序同 `tools/bake_ibl.py`／texassemble：+X −X +Y −Y +Z −Z。
   - IBL：panorama 會重烤 irradiance（32）同 prefilter（128、5 mip，每面自己的 mip chain，BGRA8，同 `bake_ibl.py`）。`brdf_lut.png` 唔重做。烤唔到或 LUT 缺失就 log，editor Rendering Settings 顯示「IBL not matching sky」，唔會靜默沿用舊 `rom/skybox/ibl/`。DDS 天空仍然用場景自己的 IBL 路徑。
   - 部署：editor 打包前先烤場景 JSON 入面的 panorama，包內帶 cache DDS。Runtime 只喺 stamp 唔夾（缺檔、mtime、內容或 FOV 變）先至自己烤，寫入包裝的 `rom/`。`deploy.bat` 唔會主動烤，只係抄已有的 `rom/`；缺 cache 就等 runtime。
-  - 驗收場景：`testbed/rom/scene/scene_panorama_sky.json` 用 `testbed/rom/skybox/panorama_test.png`（64×32，約 157 bytes）。Linux `tests/equirect_cubemap_test.cpp`（`g++ -std=c++20`）PASS。Terry 喺 2026-11-01 接受咗 PR #11（合併 `5965b8a`）嘅 Windows runtime：editor 畫面、PBR 反射、打包 runtime、非 2:1 panorama、拖放同右鍵 Set as > Skybox。
+  - 驗收場景：`testbed/rom/scene/scene_panorama_sky.json` 用 `testbed/rom/skybox/panorama_test.png`（64×32，約 157 bytes；場景同 PNG 已清走，可由 git 歷史取返）。Linux `tests/equirect_cubemap_test.cpp`（`g++ -std=c++20`）PASS。Terry 喺 2026-11-01 接受咗 PR #11（合併 `5965b8a`）嘅 Windows runtime：editor 畫面、PBR 反射、打包 runtime、非 2:1 panorama、拖放同右鍵 Set as > Skybox。
 - [x] **Scene／prefab JSON float 三位同選取唔 dirty**（Terry 喺 2026-11-02 接受 PR #12 Windows runtime；合併 `429d57c`）
   - Scene／prefab JSON 浮點經 `engine/scene/json_float.h` 最多存三位小數：去尾零、`-0` → `0`、NaN／Inf → `null`。
   - 選物件唔再標 dirty：Inspect 唔再 `EnsureVisualComponent` 自動加 Visual；gizmo 淨係 translate 唔再改寫 rotation／scale；dirty／undo 以三位小數比較。

@@ -146,6 +146,7 @@ Generic JSON scenarios replace one-off Python acceptance scripts for common brid
 | Validator / assert ops | `tools/runtime_bridge_scenario_schema.py` |
 | JSON Schema | `docs/schemas/runtime_bridge_scenario.v1.schema.json` |
 | Examples | `testbed/scenarios/*.json` |
+| External content project | Add `--project <dir>` to run a scene from that project instead of `testbed/` |
 | Batch | `tools/run_runtime_bridge_scenarios.cmd` |
 | Unit tests | `tools/runtime_bridge_scenario_check.py` |
 

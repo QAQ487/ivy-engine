@@ -72,12 +72,13 @@ def resolve_fixture_scene(scene_arg: str, repo_root: pathlib.Path | None = None)
                      % (scene_arg, ", ".join(str(c) for c in candidates)))
 
 
-def stage_fixture_package(exe: pathlib.Path, out_dir: pathlib.Path, scene_arg: str):
+def stage_fixture_package(exe: pathlib.Path, out_dir: pathlib.Path, scene_arg: str,
+                          project: pathlib.Path | None = None):
     """Copy Debug OutDir, pin scene via default_scene + skip_boot_preload, stage assets."""
     from runtime_bridge_mouse_acceptance import stage_fixture_scene_assets
 
     exe = pathlib.Path(exe).resolve()
-    fixture_src = resolve_fixture_scene(scene_arg)
+    fixture_src = resolve_fixture_scene(scene_arg, project)
     expected_name = pathlib.PurePosixPath(scene_arg).name
     package = out_dir / "fixture"
     if package.exists():
@@ -91,7 +92,7 @@ def stage_fixture_package(exe: pathlib.Path, out_dir: pathlib.Path, scene_arg: s
     shutil.copy2(fixture_src, rom_scene / expected_name)
     (rom_scene / "default_scene.txt").write_text(expected_name + "\n", encoding="ascii")
     (package / "rom" / "skip_boot_preload").write_text("", encoding="ascii")
-    stage_fixture_scene_assets(package, fixture_src)
+    stage_fixture_scene_assets(package, fixture_src, repo_root=project)
     return staged_exe, package
 
 
@@ -711,7 +712,7 @@ def run_live(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True)
 
     scenario = load_and_validate_scenario(pathlib.Path(args.scenario))
-    staged_exe, package = stage_fixture_package(exe, out_dir, scenario["scene"])
+    staged_exe, package = stage_fixture_package(exe, out_dir, scenario["scene"], args.project)
 
     report_meta = {
         "exe": str(exe),
@@ -787,6 +788,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--exe", help="Debug IvyEngineRuntime.exe (required unless --validate-only)")
     parser.add_argument("--scenario", required=True, help="path to scenario JSON")
     parser.add_argument("--out-dir", help="new output directory for result.json / captures")
+    parser.add_argument("--project", type=pathlib.Path,
+                        help="external content project that owns the scene (default: testbed/)")
     parser.add_argument("--keep-open", action="store_true",
                         help="on PASS, skip quit and leave the runtime process running")
     parser.add_argument("--shutdown-timeout", type=float, default=15.0)
