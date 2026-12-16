@@ -12,6 +12,9 @@
 #include "renderer.h"
 #include "engine/core/engine_gui.h"
 #include "engine/core/content_path.h"
+#include "engine/rendering/lighting/shadow.h"
+#include "engine/scene/render_settings.h"
+#include "camera.h"
 
 #include <fstream>
 #include <vector>
@@ -34,6 +37,23 @@ ID3D11RenderTargetView* s_bloomRTV[2] = { nullptr, nullptr };
 ID3D11ShaderResourceView* s_bloomSRV[2] = { nullptr, nullptr };
 UINT s_bloomWidth = 0;
 UINT s_bloomHeight = 0;
+
+// Light shafts (half resolution)
+ID3D11PixelShader* s_shaftPS = nullptr;
+ID3D11Buffer* s_shaftCB = nullptr;
+ID3D11Texture2D* s_shaftTex = nullptr;
+ID3D11RenderTargetView* s_shaftRTV = nullptr;
+ID3D11ShaderResourceView* s_shaftSRV = nullptr;
+UINT s_shaftWidth = 0;
+UINT s_shaftHeight = 0;
+
+struct ShaftCB {
+	float SunU, SunV, Intensity, Threshold;
+	float ColorR, ColorG, ColorB, Length;
+	float UVOffsetX, UVOffsetY, UVScaleX, UVScaleY;
+	float Radius, Aspect, Pad0, Pad1;
+};
+static_assert(sizeof(ShaftCB) == 64, "ShaftCB must be 64 bytes");
 
 float s_baseRgbShift = 0.0f;
 float s_baseMosaicBlocks = 0.0f;
@@ -72,7 +92,7 @@ struct PostProcessCB {
 	float PP_BloomIntensity;
 	float PP_BloomThreshold;
 	float PP_BloomSpread;
-	float PP_Pad0;
+	float PP_ShaftStrength;
 	float PP_Pad1;
 	float PP_Pad2;
 };
@@ -163,6 +183,74 @@ bool EnsureBloomTargets(UINT targetW, UINT targetH) {
 	return true;
 }
 
+void ReleaseShaftTargets() {
+	SAFE_RELEASE(s_shaftSRV);
+	SAFE_RELEASE(s_shaftRTV);
+	SAFE_RELEASE(s_shaftTex);
+	s_shaftWidth = 0;
+	s_shaftHeight = 0;
+}
+
+bool EnsureShaftTargets(UINT targetW, UINT targetH) {
+	const UINT w = (std::max)(1u, targetW / 2);
+	const UINT h = (std::max)(1u, targetH / 2);
+	if (s_shaftTex && s_shaftWidth == w && s_shaftHeight == h)
+		return true;
+	ReleaseShaftTargets();
+	ID3D11Device* device = GetDevice();
+	D3D11_TEXTURE2D_DESC td = {};
+	td.Width = w;
+	td.Height = h;
+	td.MipLevels = 1;
+	td.ArraySize = 1;
+	td.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	td.SampleDesc.Count = 1;
+	td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+	if (!device || FAILED(device->CreateTexture2D(&td, nullptr, &s_shaftTex))
+		|| FAILED(device->CreateRenderTargetView(s_shaftTex, nullptr, &s_shaftRTV))
+		|| FAILED(device->CreateShaderResourceView(s_shaftTex, nullptr, &s_shaftSRV))) {
+		ReleaseShaftTargets();
+		return false;
+	}
+	s_shaftWidth = w;
+	s_shaftHeight = h;
+	return true;
+}
+
+// Fills everything but the viewport fields. False when there is nothing to draw: shafts
+// off, no shadow-casting sun, or the sun behind the camera.
+bool ShaftParams(float viewW, float viewH, ShaftCB& out) {
+	using namespace DirectX;
+	const auto& shafts = RenderSettings_GetConst().lightShafts;
+	if (shafts.intensity <= 0.0f || !Shadow::IsCasterActive() || viewW <= 2.0f || viewH <= 2.0f)
+		return false;
+	const Camera& cam = GetCamera();
+	const XMFLOAT3 travel = Shadow::GetLightDirection(0);
+	const XMVECTOR toSun = XMVectorSet(-travel.x, -travel.y, -travel.z, 0.0f);
+	const XMFLOAT3 forward = cam.GetForward();
+	const float facing = XMVectorGetX(XMVector3Dot(toSun, XMVector3Normalize(XMLoadFloat3(&forward))));
+	// Fade out as the sun leaves the view instead of popping.
+	const float fade = (std::min)((std::max)((facing - 0.2f) / 0.4f, 0.0f), 1.0f);
+	if (fade <= 0.0f)
+		return false;
+	// A direction (w = 0) projects to the sun's place at infinity.
+	const XMVECTOR clip = XMVector4Transform(toSun, cam.GetViewMatrix() * cam.GetProjMatrix(viewW, viewH));
+	const float w = XMVectorGetW(clip);
+	if (w <= 1e-4f)
+		return false;
+	out.SunU = XMVectorGetX(clip) / w * 0.5f + 0.5f;
+	out.SunV = 0.5f - XMVectorGetY(clip) / w * 0.5f;
+	out.Intensity = shafts.intensity * fade;
+	out.Threshold = shafts.threshold;
+	out.ColorR = shafts.color[0];
+	out.ColorG = shafts.color[1];
+	out.ColorB = shafts.color[2];
+	out.Length = shafts.length;
+	out.Radius = shafts.radius;
+	out.Aspect = viewW / viewH;
+	return true;
+}
+
 } // namespace
 
 void PostProcess_Initialize() {
@@ -200,6 +288,15 @@ void PostProcess_Initialize() {
 		device->CreatePixelShader(blurData.data(), blurData.size(), nullptr, &s_bloomBlurPS);
 	}
 
+	std::vector<char> shaftData;
+	if (LoadShaderFile("rom/shader/LightShaftPS.cso", shaftData)) {
+		device->CreatePixelShader(shaftData.data(), shaftData.size(), nullptr, &s_shaftPS);
+		D3D11_BUFFER_DESC shaftCbd = {};
+		shaftCbd.ByteWidth = sizeof(ShaftCB);
+		shaftCbd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+		device->CreateBuffer(&shaftCbd, nullptr, &s_shaftCB);
+	}
+
 	D3D11_BUFFER_DESC cbd = {};
 	cbd.ByteWidth = sizeof(PostProcessCB);
 	cbd.Usage = D3D11_USAGE_DYNAMIC;
@@ -228,6 +325,9 @@ void PostProcess_Initialize() {
 
 void PostProcess_Shutdown() {
 	ReleaseBloomTargets();
+	ReleaseShaftTargets();
+	SAFE_RELEASE(s_shaftCB);
+	SAFE_RELEASE(s_shaftPS);
 
 	SAFE_RELEASE(s_bloomCB);
 	SAFE_RELEASE(s_bloomBlurPS);
@@ -424,6 +524,31 @@ void PostProcess_Draw() {
 		bloomFinalSrv = s_bloomSRV[0];
 	}
 
+	bool doShafts = false;
+	ShaftCB shaftCB = {};
+	if (s_shaftPS && s_shaftCB && ShaftParams(vw, vh, shaftCB)
+		&& EnsureShaftTargets((UINT)vw, (UINT)vh)) {
+		doShafts = true;
+		shaftCB.UVOffsetX = uvOffX;
+		shaftCB.UVOffsetY = uvOffY;
+		shaftCB.UVScaleX = uvScaleX;
+		shaftCB.UVScaleY = uvScaleY;
+		ctx->UpdateSubresource(s_shaftCB, 0, nullptr, &shaftCB, 0, 0);
+		SetDepthEnable(false);
+		ctx->IASetInputLayout(nullptr);
+		ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		ctx->VSSetShader(s_vs, nullptr, 0);
+		ctx->PSSetSamplers(0, 1, &s_sampler);
+		SetRenderViewport(0.0f, 0.0f, (float)s_shaftWidth, (float)s_shaftHeight);
+		ctx->OMSetRenderTargets(1, &s_shaftRTV, nullptr);
+		ctx->PSSetShader(s_shaftPS, nullptr, 0);
+		ctx->PSSetConstantBuffers(10, 1, &s_shaftCB);
+		ctx->PSSetShaderResources(0, 1, &sceneSrv);
+		ctx->Draw(3, 0);
+		ID3D11ShaderResourceView* noSrv = nullptr;
+		ctx->PSSetShaderResources(0, 1, &noSrv);
+	}
+
 	Renderer_BindBackBuffer();
 
 	D3D11_MAPPED_SUBRESOURCE mapped = {};
@@ -446,7 +571,7 @@ void PostProcess_Draw() {
 		cb->PP_BloomIntensity = (bloomFinalSrv ? s_bloomIntensity : 0.0f);
 		cb->PP_BloomThreshold = s_bloomThreshold;
 		cb->PP_BloomSpread = s_bloomSpread;
-		cb->PP_Pad0 = 0.0f;
+		cb->PP_ShaftStrength = doShafts ? 1.0f : 0.0f;
 		cb->PP_Pad1 = 0.0f;
 		cb->PP_Pad2 = 0.0f;
 		ctx->Unmap(s_cb, 0);
@@ -458,8 +583,8 @@ void PostProcess_Draw() {
 	ctx->PSSetShader(s_ps, nullptr, 0);
 	ctx->PSSetConstantBuffers(10, 1, &s_cb);
 
-	ID3D11ShaderResourceView* srvs[2] = { sceneSrv, bloomFinalSrv };
-	ctx->PSSetShaderResources(0, 2, srvs);
+	ID3D11ShaderResourceView* srvs[3] = { sceneSrv, bloomFinalSrv, doShafts ? s_shaftSRV : nullptr };
+	ctx->PSSetShaderResources(0, 3, srvs);
 	ctx->PSSetSamplers(0, 1, &s_sampler);
 	SetDepthEnable(false);
 
@@ -468,7 +593,7 @@ void PostProcess_Draw() {
 	ctx->Draw(3, 0);
 
 	// Leave game viewport active so SceneCanvas / editor overlays draw into it.
-	ID3D11ShaderResourceView* nullSrvs[2] = { nullptr, nullptr };
-	ctx->PSSetShaderResources(0, 2, nullSrvs);
+	ID3D11ShaderResourceView* nullSrvs[3] = { nullptr, nullptr, nullptr };
+	ctx->PSSetShaderResources(0, 3, nullSrvs);
 	SetDepthEnable(true);
 }

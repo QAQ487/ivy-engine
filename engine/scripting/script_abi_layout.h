@@ -21,7 +21,7 @@ namespace script_abi {
 // Bump when a shared class changes in a way sizeof cannot see (member order,
 // virtual functions added or reordered, a member type swapped for one of the
 // same size). Rebuilding GameScripts against the new headers fixes a mismatch.
-inline constexpr std::uint32_t kAbiRevision = 1;
+inline constexpr std::uint32_t kAbiRevision = 2;
 
 // Entry indices. Append only: never reorder or reuse an index.
 enum Entry : std::uint32_t {

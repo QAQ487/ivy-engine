@@ -360,6 +360,10 @@ std::string VisualComponent::Serialize() const {
         j["shadowVolume"] = true;
     if (rootMotionInPlace)
         j["rootMotion"] = root_motion::ModeName(root_motion::Mode::InPlace);
+    if (alphaCutoff > 0.0f)
+        j["alphaCutoff"] = alphaCutoff;
+    if (translucency > 0.0f)
+        j["translucency"] = translucency;
     if (hasSurfaceFx) {
         nlohmann::json sfx;
         if (!surfaceFxTexturePath.empty())
@@ -437,6 +441,13 @@ void VisualComponent::Deserialize(const std::string& jsonStr) {
             if (root_motion::ParseMode(j["rootMotion"].get<std::string>(), mode))
                 rootMotionInPlace = mode == root_motion::Mode::InPlace;
         }
+        auto unitRange = [&j](const char* key, float maxValue) {
+            if (!j.contains(key) || !j[key].is_number()) return 0.0f;
+            const float v = j[key].get<float>();
+            return std::isfinite(v) ? std::min(std::max(v, 0.0f), maxValue) : 0.0f;
+        };
+        alphaCutoff = unitRange("alphaCutoff", 1.0f);
+        translucency = unitRange("translucency", 4.0f);
         cullDistance = 0.0f;
         if (j.contains("cullDistance") && j["cullDistance"].is_number()) {
             const float d = j["cullDistance"].get<float>();

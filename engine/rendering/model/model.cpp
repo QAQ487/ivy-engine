@@ -1150,6 +1150,69 @@ void InitMaterialDefaults(MATERIAL& mat, bool hasTex, const DirectX::XMFLOAT4& e
 
 } // namespace
 
+// Alpha cut-out (SetCutout): the cloth pixel shaders already do two-sided lighting and
+// alpha-tested CSM depth, so meshes reuse them.
+namespace {
+
+struct CutoutCB {  // ClothPixelBuffer in ClothCommon.hlsli (b7)
+	float alphaCutoff;
+	float mipAlphaScale;
+	float translucency;
+	float pad;
+};
+
+ID3D11PixelShader* s_cutoutPS = nullptr;
+ID3D11PixelShader* s_cutoutShadowPS = nullptr;
+ID3D11Buffer* s_cutoutCB = nullptr;
+bool s_cutoutFailed = false;
+std::vector<std::pair<D3D11_RASTERIZER_DESC, ID3D11RasterizerState*>> s_cutoutTwoSided;
+
+bool LoadCutoutPS(const char* romPath, ID3D11PixelShader** out) {
+	std::ifstream f(content_path::ReadableFileCurrent(romPath), std::ios::binary);
+	const std::vector<char> code((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+	return !code.empty()
+		&& SUCCEEDED(GetDevice()->CreatePixelShader(code.data(), code.size(), nullptr, out));
+}
+
+bool EnsureCutout() {
+	if (s_cutoutCB) return true;
+	if (s_cutoutFailed) return false;
+	D3D11_BUFFER_DESC bd {};
+	bd.ByteWidth = sizeof(CutoutCB);
+	bd.Usage = D3D11_USAGE_DEFAULT;
+	bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+	if (!LoadCutoutPS("rom/shader/PixelShaderCloth.cso", &s_cutoutPS)
+		|| !LoadCutoutPS("rom/shader/PixelShaderClothShadow.cso", &s_cutoutShadowPS)
+		|| FAILED(GetDevice()->CreateBuffer(&bd, nullptr, &s_cutoutCB))) {
+		s_cutoutFailed = true;
+		hal::DebugWriteA("[Model] cannot load the cut-out shaders; alphaCutoff is ignored\n");
+		return false;
+	}
+	return true;
+}
+
+// The bound rasterizer state (camera or shadow-bias) with culling off.
+ID3D11RasterizerState* CutoutTwoSided(ID3D11RasterizerState* current) {
+	D3D11_RASTERIZER_DESC desc {};
+	if (current) {
+		current->GetDesc(&desc);
+	} else {
+		desc.FillMode = D3D11_FILL_SOLID;
+		desc.DepthClipEnable = TRUE;
+	}
+	desc.CullMode = D3D11_CULL_NONE;
+	for (auto& entry : s_cutoutTwoSided)
+		if (std::memcmp(&entry.first, &desc, sizeof(desc)) == 0)
+			return entry.second;
+	ID3D11RasterizerState* state = nullptr;
+	if (FAILED(GetDevice()->CreateRasterizerState(&desc, &state)))
+		return nullptr;
+	s_cutoutTwoSided.emplace_back(desc, state);
+	return state;
+}
+
+} // namespace
+
 void Model3D::Draw() {
 	if (!m_pVB || !m_pIB || m_indexCount == 0) return;
 
@@ -1194,7 +1257,9 @@ void Model3D::Draw() {
 	GetDeviceContext()->IASetIndexBuffer(m_pIB, DXGI_FORMAT_R32_UINT, 0);
 	GetDeviceContext()->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	const bool isToon = (m_shaderVariant == Shader3DVariant::Toon);
+	const bool cutout = m_alphaCutoff > 0.0f && EnsureCutout();
+	const Shader3DVariant variant = cutout ? Shader3DVariant::Standard : m_shaderVariant;
+	const bool isToon = (variant == Shader3DVariant::Toon);
 	const float outlineWidth = m_materialOverride.enabled
 		? m_materialOverride.outlineWidth
 		: 0.003f;
@@ -1217,9 +1282,21 @@ void Model3D::Draw() {
 		SetCullFront(false);
 	}
 
-	Shader3D_Begin(m_shaderVariant);
+	Shader3D_Begin(variant);
 	if (CanGpuSkin())
 		Shader3D_UseGpuSkin();
+
+	ID3D11RasterizerState* savedRasterizer = nullptr;
+	if (cutout) {
+		ID3D11DeviceContext* ctx = GetDeviceContext();
+		const CutoutCB cb { m_alphaCutoff, 0.35f, m_translucency, 0.0f };
+		ctx->UpdateSubresource(s_cutoutCB, 0, nullptr, &cb, 0, 0);
+		ctx->PSSetConstantBuffers(7, 1, &s_cutoutCB);
+		ctx->PSSetShader(Shadow::GetRenderingLightIndex() >= 0 ? s_cutoutShadowPS : s_cutoutPS, nullptr, 0);
+		ctx->RSGetState(&savedRasterizer);
+		if (ID3D11RasterizerState* twoSided = CutoutTwoSided(savedRasterizer))
+			ctx->RSSetState(twoSided);
+	}
 
 	const bool bindNormal =
 		m_materialOverride.enabled
@@ -1263,6 +1340,11 @@ void Model3D::Draw() {
 		ApplyMaterialOverride(mat, m_materialOverride);
 		Shader_SetMaterial(mat);
 		GetDeviceContext()->DrawIndexed(m_indexCount, 0, 0);
+	}
+
+	if (cutout) {
+		GetDeviceContext()->RSSetState(savedRasterizer);
+		if (savedRasterizer) savedRasterizer->Release();
 	}
 
 	if (bindNormal)

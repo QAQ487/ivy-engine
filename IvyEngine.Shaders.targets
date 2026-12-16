@@ -95,6 +95,9 @@
     <HlslShader Include="shaders\PostProcessPS.hlsl">
       <ShaderTarget>ps_5_0</ShaderTarget>
     </HlslShader>
+    <HlslShader Include="shaders\LightShaftPS.hlsl">
+      <ShaderTarget>ps_5_0</ShaderTarget>
+    </HlslShader>
     <HlslShader Include="shaders\BloomExtractPS.hlsl">
       <ShaderTarget>ps_5_0</ShaderTarget>
     </HlslShader>
