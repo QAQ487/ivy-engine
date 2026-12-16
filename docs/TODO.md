@@ -60,7 +60,7 @@
   - 2026-12-14：`scene_shadow_volume` editor 驗收通過；仲欠打包 `.cso`（見上面清單 B）。
   - `settings.render.shadowMode`：`"csm"`（預設，舊場景不變）／`"volume"`／`"none"`；`shadowVolumeStrength`（0.55，0–1）。`visual.shadowVolume: true` 先會投 volume；只限封閉 FBX mesh，唔封閉會喺 Console log 一次並跳過。
   - 做法：`shadow_volume_mesh.h`（純邏輯：position weld、closed／manifold 檢查、outward winding、caps＋每條邊一個零面積 quad）；`VertexShaderShadowVolume.hlsl` 將背光 corner 沿光方向推 4× far clip（有限長度，正交鏡頭都啱）；z-fail stencil（背面 +1、正面 −1）、depth clip off、`LESS_EQUAL`；最後 fullscreen multiply darken。GPU skin 同 CPU skin 都支援。光源：第一盞 `castShadows` 嘅 DirectionalLight。
-  - 驗收場景：`testbed/rom/scene/scene_shadow_volume.json`（`python3 tools/gen_shadow_volume_assets.py` 生成）：起伏地形、企立圓環（陰影要見到窿）、兩條方尖柱、岩石、松樹；藍色箱冇 `shadowVolume`（只受影唔投影）。Play 時圓環（35°/s）同大岩石（−20°/s）用 `SampleSpinScript` 自轉（Debug editor／runtime 已編入），陰影每幀跟住變形。
+  - 驗收場景：`testbed/rom/scene/scene_shadow_volume.json`（`python3 tools/gen_shadow_volume_assets.py` 生成）：起伏地形、企立圓環（陰影要見到窿）、兩條方尖柱、岩石、松樹；藍色箱冇 `shadowVolume`（只受影唔投影）。Play 時圓環（35°/s）同大岩石（−20°/s）用 `SampleSpinScript` 自轉（Debug editor／runtime 已編入），陰影每幀跟住變形。（2026-12-16：場景已清走，generator 搬咗去 `ivy-engine-showcase-scene`；而家用嗰度嘅 `scene_appeal_05_shadows` 驗。）
   - Linux：`tools/run_shadow_volume_check.sh`（topology＋CPU 版 extrusion 封閉／外向檢查、mode id、有 testbed caster 就要全部封閉）。
   - Windows 要驗：shader 編譯；影落喺斜坡；鏡頭行入影入面唔反轉；天空唔會被壓暗；caster 本身受光面冇 acne；轉光源方向即時更新；鏡像（負 scale）物件正確；Rendering 面板 counters；Release 打包包含兩個新 `.cso`。
   - 已知限制：硬邊、冇距離上限、fill-rate 隨 volume 大小上升；只得一盞 directional light；OBJ 唔支援；skinned 物件嘅 face normal 用 vertex 權重近似；volume 用 LOD0（遠處輪廓同畫面 LOD 有少少差）；volume pass 冇剔除。
