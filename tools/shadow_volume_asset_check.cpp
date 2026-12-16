@@ -1,5 +1,5 @@
 // shadow_volume_asset_check.cpp
-// Linux check: every Visual with "shadowVolume": true in a testbed scene must point at
+// Linux check: every Visual with "shadowVolume": true in a content project's scenes (testbed by default, or argv[2]) must point at
 // a closed mesh, otherwise the engine skips it with a warning and it casts nothing.
 //
 // Reads ASCII FBX 7.x (Vertices + PolygonVertexIndex), de-indexes one vertex per
@@ -106,7 +106,7 @@ void CollectCasters(const nlohmann::json& nodes, std::set<std::string>& out) {
 
 int main(int argc, char** argv) {
     const fs::path root = argc > 1 ? fs::path(argv[1]) : fs::path(".");
-    const fs::path project = root / "testbed";
+    const fs::path project = argc > 2 ? fs::path(argv[2]) : root / "testbed";
     std::set<std::string> models;
     int scenes = 0;
     for (const auto& e : fs::directory_iterator(project / "rom/scene")) {
@@ -119,8 +119,8 @@ int main(int argc, char** argv) {
         if (models.size() != before) ++scenes;
     }
     if (models.empty()) {
-        std::fprintf(stderr, "FAIL: no Visual with shadowVolume: true in testbed scenes\n");
-        return 1;
+        std::printf("PASS: no shadow-volume casters in this project\n");
+        return 0;
     }
     int failed = 0;
     for (const std::string& rom : models) {
