@@ -1,5 +1,5 @@
 // GPU skin palette slots (engine/rendering/model/skin_palette.h).
-//   g++ -std=c++20 -I. tests/skin_palette_test.cpp -o /tmp/skin_palette_test && /tmp/skin_palette_test
+//   g++ -std=c++20 -O2 -Wall -Wextra -I. -o /tmp/skin_palette_test tests/skin_palette_test.cpp
 #include "engine/rendering/model/skin_palette.h"
 
 #include <cstdio>
