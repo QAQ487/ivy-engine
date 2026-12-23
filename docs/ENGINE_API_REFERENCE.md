@@ -1697,7 +1697,6 @@ Vendor header `WICTextureLoader11.h` is omitted.
 **Types:** BillboardData, Billboard, VertexBillboard, CB_ViewProj, CB_Billboard
 - `static bool Initialize();`
 - `static void Finalize();`
-- `static void Update(double elapsed_time);`
 - `static void Draw();`
 - `static void Add(const XMFLOAT3& position, const XMFLOAT2& size, const XMFLOAT4& color, ID3D11ShaderResourceView* ptr_texture, float rotation = 0.0f, bool groundAligned = false);`
 - `static void Add(const XMFLOAT3& position, const XMFLOAT2& size, const XMFLOAT4& color, ID3D11ShaderResourceView* ptr_texture, float rotation, bool groundAligned, const XMFLOAT2& uvOffset, const XMFLOAT2& uvScale);`

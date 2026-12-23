@@ -84,7 +84,6 @@ public:
 	// Static functions (main interface)
 	static bool Initialize();
 	static void Finalize();
-	static void Update(double elapsed_time);
 	static void Draw();
 
 	// View/Proj settings

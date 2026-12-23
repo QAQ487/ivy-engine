@@ -422,6 +422,13 @@ bool Model3D::LoadFBXQuiet(const wchar_t* fbxPath) { return LoadFBXInternal(fbxP
 bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 	Release();
 
+	// The dialog names the file: a boot preload loads the models of every scene.
+	auto reportError = [&](const wchar_t* message) {
+		if (!reportErrors) return;
+		const std::wstring text = std::wstring(message) + L"\n\n" + (fbxPath ? fbxPath : L"(no path)");
+		MessageBoxW(nullptr, text.c_str(), L"Error", MB_OK | MB_ICONERROR);
+	};
+
 	FbxShared& shared = GetFbxShared();
 
 	// Import
@@ -436,14 +443,14 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 	}
 	if (!importer->Initialize(path_utf8.c_str(), -1, shared.mgr->GetIOSettings())) {
 		importer->Destroy();
-		if (reportErrors) MessageBoxA(nullptr, "Failed to open FBX file.", "Error", MB_OK | MB_ICONERROR);
+		reportError(L"Failed to open FBX file.");
 		return false;
 	}
 	m_baseScene = FbxScene::Create(shared.mgr, "scene");
 	if (!importer->Import(m_baseScene)) {
 		importer->Destroy();
 		if (m_baseScene) { m_baseScene->Destroy(); m_baseScene = nullptr; }
-		if (reportErrors) MessageBoxA(nullptr, "Failed to import FBX file.", "Error", MB_OK | MB_ICONERROR);
+		reportError(L"Failed to import FBX file.");
 		return false;
 	}
 	importer->Destroy();
@@ -488,7 +495,7 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 		pick(m_baseScene->GetRootNode());
 	}
 	if (!m_mesh || !m_meshNode) {
-		if (reportErrors) MessageBoxA(nullptr, "FBX: mesh not found.", "Error", MB_OK | MB_ICONERROR);
+		reportError(L"FBX: mesh not found.");
 		return false;
 	}
 
@@ -870,7 +877,7 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 	Traverse(m_baseScene->GetRootNode());
 
 	if (m_verticesCPU.empty() || m_cpIndexOfVertex.size() != m_verticesCPU.size()) {
-		if (reportErrors) MessageBoxA(nullptr, "FBX has no valid polygons.", "Error", MB_OK | MB_ICONERROR);
+		reportError(L"FBX has no valid polygons.");
 		return false;
 	}
 
@@ -886,7 +893,7 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 		D3D11_SUBRESOURCE_DATA init {};
 		init.pSysMem = m_verticesCPU.data();
 		if (FAILED(GetDevice()->CreateBuffer(&bd, &init, &m_pVB)) || !m_pVB) {
-			if (reportErrors) MessageBoxA(nullptr, "FBX: failed to create vertex buffer.", "Error", MB_OK | MB_ICONERROR);
+			reportError(L"FBX: failed to create vertex buffer.");
 			return false;
 		}
 	}
@@ -903,7 +910,7 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 		D3D11_SUBRESOURCE_DATA init {};
 		init.pSysMem = idx.data();
 		if (FAILED(GetDevice()->CreateBuffer(&bd, &init, &m_pIB)) || !m_pIB) {
-			if (reportErrors) MessageBoxA(nullptr, "FBX: failed to create index buffer.", "Error", MB_OK | MB_ICONERROR);
+			reportError(L"FBX: failed to create index buffer.");
 			return false;
 		}
 	}

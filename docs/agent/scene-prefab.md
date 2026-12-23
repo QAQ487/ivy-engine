@@ -105,6 +105,19 @@ JSON type names come from each component's `GetTypeName()` (via `REGISTER_COMPON
 
 `AudioListener` has no fields.
 
+### `Billboard` fields
+
+Textured quad at the node's world position (`SceneTransform` rotation and scale are ignored). Unlit, alpha-blended (not additive), drawn far to near after the opaque meshes. It is hidden by meshes in front of it but writes no depth, so it never hides billboards or particles behind it, even where its texture is opaque; particles are drawn after all billboards.
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `texture` | `""` | `rom/...` image; empty = white. Texels with alpha below 0.01 are skipped |
+| `sizeX`, `sizeY` | `1` | Metres |
+| `color` | white | Object `{ "r", "g", "b", "a" }`, multiplied with the texture |
+| `rotation` | `0` | Radians: in the quad's plane, or yaw around Y when `groundAligned` |
+| `groundAligned` | `false` | `true` = lies flat on the ground instead of facing the camera |
+| `enabled` | `true` | |
+
 ### Light fields
 
 The node's world position places a point / spot light. Colours are `[r, g, b]` arrays.
@@ -209,6 +222,8 @@ Node JSON (recursive), from `prefab_serializer.h`:
 - LOD meshes should share the base mesh pivot and scale, or the switch will visibly jump.
 
 `visual.alphaCutoff` (0–1, default `0` = opaque) and `visual.translucency` (0–4, default `0`), written only when > 0: foliage cut-out. With `alphaCutoff` > 0 the mesh is two-sided, uses the standard lit shader whatever `shader` says, and texels whose albedo alpha is below the value are holes in the camera and shadow passes; `translucency` adds back-lit glow from directional lights (to the whole model, trunks included).
+
+`visual.emission` (`[r, g, b]`, default `[0, 0, 0]`, written only when a channel is > 0; each clamped 0–10): glow added to the lit colour whatever the lights and ambient are; values above 1 feed bloom more. One flat colour for the whole mesh, not multiplied by the texture. It lights nothing else, and `render.shadingPath: "deferred"` ignores it. With `shader: "surface_fx"` it is multiplied by `emission_strength`. Inspector: **Glow**.
 
 `visual.shadowVolume` (bool, default `false`, written only when `true`): cast a stencil shadow volume when `render.shadowMode` is `"volume"`. The mesh must be a closed (watertight) FBX: vertices split for UV / normal seams are welded by position, but any open or non-manifold edge makes the engine log `[ShadowVolume] <model>: mesh is not closed` once and skip the object. OBJ models cannot cast. The volume uses the base mesh (no LOD, no camera-frustum cull) and follows GPU / CPU skinning. The engine tool `tools/shadow_volume_asset_check.cpp` (arguments: engine root, content project folder) checks that a project's casters are closed.
 

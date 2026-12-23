@@ -34,7 +34,16 @@ static void ExpectDir(float yaw, float ix, float iz, float ex, float ez, const c
     }
 }
 
+static void TestFollowDistance() {
+    Expect(Near(FollowDistance(18.0f, 8.0f), 18.0f), "requested distance is used");
+    Expect(Near(FollowDistance(0.0f, 8.0f), kMinFollowDistance), "zero clamps to the minimum");
+    Expect(Near(FollowDistance(-3.0f, 8.0f), kMinFollowDistance), "negative clamps to the minimum");
+    Expect(Near(FollowDistance(std::nanf(""), 8.0f), 8.0f), "NaN keeps the current distance");
+    Expect(Near(FollowDistance(HUGE_VALF, 8.0f), 8.0f), "infinity keeps the current distance");
+}
+
 int main() {
+    TestFollowDistance();
     // Facing +Z (yaw 0): W forward, D right (+X), S back, A left.
     ExpectDir(0.0f, 0.0f, 1.0f, 0.0f, 1.0f, "W at yaw 0 -> +Z");
     ExpectDir(0.0f, 1.0f, 0.0f, 1.0f, 0.0f, "D at yaw 0 -> +X");

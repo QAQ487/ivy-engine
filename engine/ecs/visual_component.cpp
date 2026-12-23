@@ -10,6 +10,7 @@
 #include "visual_component.h"
 
 #include "model_asset_cache.h"
+#include "visual_emission.h"
 #include "engine/debug_draw/debug_ofstream.h"
 #include "engine/rendering/culling/anim_cull_math.h"
 #include "engine/rendering/culling/lod_state.h"
@@ -364,6 +365,7 @@ std::string VisualComponent::Serialize() const {
         j["alphaCutoff"] = alphaCutoff;
     if (translucency > 0.0f)
         j["translucency"] = translucency;
+    visual_emission::Save(j, { emissionGlow.x, emissionGlow.y, emissionGlow.z });
     if (hasSurfaceFx) {
         nlohmann::json sfx;
         if (!surfaceFxTexturePath.empty())
@@ -448,6 +450,8 @@ void VisualComponent::Deserialize(const std::string& jsonStr) {
         };
         alphaCutoff = unitRange("alphaCutoff", 1.0f);
         translucency = unitRange("translucency", 4.0f);
+        const visual_emission::Rgb glow = visual_emission::Parse(j);
+        emissionGlow = { glow[0], glow[1], glow[2], 0.0f };
         cullDistance = 0.0f;
         if (j.contains("cullDistance") && j["cullDistance"].is_number()) {
             const float d = j["cullDistance"].get<float>();

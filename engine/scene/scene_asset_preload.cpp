@@ -341,12 +341,15 @@ std::vector<SceneAssetPreloadTask> SceneAssetPreload_BuildTaskListFromSceneFiles
 		if (!root.is_object())
 			continue;
 
+		const size_t firstNewTask = tasks.size();
 		if (root.contains("nodes") && root["nodes"].is_array()) {
 			for (const auto& nodeJson : root["nodes"]) {
 				if (nodeJson.is_object())
 					WalkJsonNode(nodeJson, tasks, modelIndex, visitedPrefabs);
 			}
 		}
+		for (size_t i = firstNewTask; i < tasks.size(); ++i)
+			tasks[i].sourceScene = PathToUtf8(path);
 	}
 
 	return tasks;
@@ -377,6 +380,7 @@ void SceneAssetPreloader::Begin(const std::vector<SceneAssetPreloadTask>& tasks)
 			step.kind = Step::Kind::Model;
 			step.modelPath = task.modelPath;
 			step.fileLabel = FilenameLabel(task.modelPath);
+			step.sourceScene = task.sourceScene;
 			m_steps.push_back(std::move(step));
 		}
 		for (const auto& [clipName, animPath] : task.animations) {
@@ -439,7 +443,9 @@ bool SceneAssetPreloader::RunOneStep() {
 		Model3D* model = ModelAssetCache::Instance().GetModel(step.modelPath);
 		if (!model) {
 			hal::DebugWriteA(("[SceneAssetPreload] GetModel failed: "
-				+ step.modelPath + "\n").c_str());
+				+ step.modelPath
+				+ (step.sourceScene.empty() ? std::string() : " (first used by " + step.sourceScene + ")")
+				+ "\n").c_str());
 		}
 	}
 	else {

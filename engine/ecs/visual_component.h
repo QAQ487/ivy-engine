@@ -46,7 +46,8 @@ public:
     std::unordered_map<std::string, std::string> animationPaths;
     std::string activeClip;
 
-    // Per-instance glow (shared Model3D cache must not store emission globally).
+    // JSON emission [r, g, b]: glow added to the lit colour (forward path only). Per instance:
+    // the shared Model3D cache must not store emission globally.
     DirectX::XMFLOAT4 emissionGlow = {0.0f, 0.0f, 0.0f, 0.0f};
 
     // Distance-based mesh LOD (Play / runtime only; ignored while playAnimation).

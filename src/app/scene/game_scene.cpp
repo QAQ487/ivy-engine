@@ -552,7 +552,6 @@ void GameScene::Update(double elapsed_time) {
 	DebugCamera_Update(elapsed_time);
 	AudioListenerSync_Tick(SceneLoader_GetSceneNodes());
 
-	if(!SceneLoader_Is2D()) Billboard::Update(elapsed_time);
 	if (EngineGUI_IsPlaying())
 		GameSceneScript_InvokeWithDouble("GameScene_Update", elapsed_time);
 	else
