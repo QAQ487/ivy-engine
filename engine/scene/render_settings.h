@@ -9,6 +9,7 @@
 #include "engine/rendering/d3d11/shader.h"
 #include "engine/core/builtin_paths.h"
 #include "engine/scene/shadow_mode.h"
+#include "engine/scene/shading_path.h"
 #include "engine/scene/light_shaft_settings.h"
 #include "engine/rendering/d3d11/post_process.h"
 
@@ -40,6 +41,10 @@ struct RenderSettingsData {
     std::string iblBrdfLutPath = builtin_paths::kBrdfLut;
     DirectX::XMFLOAT4 clearColor = { 0.69f, 0.77f, 0.87f, 1.0f };
     std::string defaultShader = "standard";
+    // Forward (default) or deferred shading of opaque Visuals. See engine/scene/shading_path.h.
+    ShadingPath shadingPath = ShadingPath::Forward;
+    // Deferred only: show albedo / normal / position down the left third of the screen.
+    bool gbufferPreview = false;
     ShadowQuality shadowQuality = ShadowQuality::Medium;
     // Shadow technique: CSM (default), stencil shadow volumes for Visuals with
     // shadowVolume = true, or none. See engine/scene/shadow_mode.h.

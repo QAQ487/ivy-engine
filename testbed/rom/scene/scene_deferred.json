@@ -1,0 +1,219 @@
+{
+  "version": 4,
+  "settings": {
+    "renderPath": "3d",
+    "physicsMode": "none",
+    "render": {
+      "clearColor": [
+        0.0,
+        0.5,
+        0.0,
+        1.0
+      ],
+      "defaultShader": "standard",
+      "skyboxEnabled": false,
+      "fogEnabled": false,
+      "shadowQuality": "high",
+      "shadowMode": "csm",
+      "shadowDistance": 40.0,
+      "shadingPath": "deferred",
+      "gbufferPreview": true
+    },
+    "camera": {
+      "mode": "scene",
+      "node": "Main Camera"
+    },
+    "debugCamera": {
+      "mode": "fly",
+      "enabledOnPlay": false,
+      "yawDeg": 45.0,
+      "pitchDeg": -26.0,
+      "position": {
+        "x": -7.0,
+        "y": 6.0,
+        "z": -7.0
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Main Camera",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -7.0,
+          "posY": 6.0,
+          "posZ": -7.0,
+          "rotX": 26.0,
+          "rotY": 45.0,
+          "rotZ": 0.0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "Camera": {
+          "enabled": true,
+          "debugFly": false,
+          "fov": 45.0,
+          "orthographic": false,
+          "orthographicHeight": 10.0,
+          "nearClip": 0.1,
+          "farClip": 200.0
+        }
+      }
+    },
+    {
+      "name": "Directional Light",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 12,
+          "posZ": 0,
+          "rotX": 50.0,
+          "rotY": -20.0,
+          "rotZ": 0.0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "DirectionalLight": {
+          "enabled": true,
+          "castShadows": true,
+          "color": [
+            1.0,
+            0.96,
+            0.9
+          ],
+          "intensity": 0.35,
+          "specColor": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "specPower": 32.0
+        }
+      }
+    },
+    {
+      "name": "Moving Point Light",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 1.5,
+          "posY": 3.0,
+          "posZ": -1.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "PointLight": {
+          "enabled": true,
+          "color": [
+            1.0,
+            0.93,
+            0.82
+          ],
+          "intensity": 1.6,
+          "specColor": [
+            1.5,
+            1.45,
+            1.35
+          ],
+          "specPower": 32.0,
+          "range": 25.0,
+          "attenuation": [
+            1.0,
+            0.05,
+            0.05
+          ]
+        },
+        "Script": {
+          "scriptClass": "SampleOscillateScript",
+          "properties": {
+            "period": 9.0,
+            "moveX": 4.0,
+            "moveY": 0.0,
+            "moveZ": -4.0,
+            "yawDegrees": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "Stone Floor",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0,
+          "posY": 0,
+          "posZ": 0,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "scaleZ": 1
+        },
+        "visual": {
+          "model": "rom/model/deferred/StoneFloor.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "roughness": 0.85,
+          "metallic": 1.0
+        }
+      }
+    },
+    {
+      "name": "Spinning Ring",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": 0.0,
+          "posY": 2.0,
+          "posZ": 0.0,
+          "rotX": 90.0,
+          "rotY": 0.0,
+          "rotZ": 0.0,
+          "scaleX": 3.0,
+          "scaleY": 3.0,
+          "scaleZ": 3.0
+        },
+        "visual": {
+          "model": "rom/model/primitives/Donut.fbx",
+          "shader": "standard"
+        },
+        "Material": {
+          "color": [
+            0.35,
+            0.27,
+            0.2
+          ],
+          "roughness": 0.8,
+          "metallic": 1.0
+        },
+        "Script": {
+          "scriptClass": "SampleSpinScript",
+          "properties": {
+            "degreesPerSecond": 45.0,
+            "busyMillis": 0.0
+          }
+        }
+      }
+    }
+  ]
+}

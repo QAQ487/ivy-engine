@@ -261,6 +261,9 @@
     <ClInclude Include="engine\rendering\d3d11\post_process.h">
       <Filter>engine\rendering\d3d11</Filter>
     </ClInclude>
+    <ClInclude Include="engine\rendering\d3d11\deferred.h">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClInclude>
     <ClInclude Include="engine\rendering\d3d11\shader.h">
       <Filter>engine\rendering\d3d11</Filter>
     </ClInclude>
@@ -519,6 +522,7 @@
     <ClInclude Include="engine\ecs\visual_system.h" />
     <ClInclude Include="engine\scene\render_settings.h" />
     <ClInclude Include="engine\scene\shadow_mode.h" />
+    <ClInclude Include="engine\scene\shading_path.h" />
     <ClInclude Include="engine\scene\light_shaft_settings.h" />
     <ClInclude Include="engine\scene\post_fx_settings.h" />
     <ClInclude Include="engine\scene\render_setting_access.h" />
@@ -720,6 +724,9 @@
       <Filter>engine\rendering\d3d11</Filter>
     </ClCompile>
     <ClCompile Include="engine\rendering\d3d11\post_process.cpp">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\rendering\d3d11\deferred.cpp">
       <Filter>engine\rendering\d3d11</Filter>
     </ClCompile>
     <ClCompile Include="engine\rendering\effect\effect_object.cpp">
@@ -934,6 +941,9 @@
     <FxCompile Include="shaders\PixelShaderTerrain_Toon.hlsl" />
     <FxCompile Include="shaders\PixelShaderCloth.hlsl" />
     <FxCompile Include="shaders\PixelShaderClothShadow.hlsl" />
+    <FxCompile Include="shaders\GBufferPS.hlsl" />
+    <FxCompile Include="shaders\DeferredLightingPS.hlsl" />
+    <FxCompile Include="shaders\GBufferPreviewPS.hlsl" />
     <FxCompile Include="shaders\LightShaftPS.hlsl" />
     <FxCompile Include="shaders\PixelShaderShadowVolumeDarken.hlsl" />
     <FxCompile Include="shaders\SkyboxPS.hlsl" />

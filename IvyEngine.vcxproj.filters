@@ -414,6 +414,9 @@
     <ClInclude Include="engine\rendering\d3d11\post_process.h">
       <Filter>engine\rendering\d3d11</Filter>
     </ClInclude>
+    <ClInclude Include="engine\rendering\d3d11\deferred.h">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClInclude>
     <ClInclude Include="engine\rendering\d3d11\shader.h">
       <Filter>engine\rendering\d3d11</Filter>
     </ClInclude>
@@ -727,6 +730,9 @@
       <Filter>engine\core</Filter>
     </ClInclude>
     <ClInclude Include="engine\scene\shadow_mode.h">
+      <Filter>engine\core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\scene\shading_path.h">
       <Filter>engine\core</Filter>
     </ClInclude>
     <ClInclude Include="engine\scene\light_shaft_settings.h">
@@ -1061,6 +1067,9 @@
     <ClCompile Include="engine\rendering\d3d11\post_process.cpp">
       <Filter>engine\rendering\d3d11</Filter>
     </ClCompile>
+    <ClCompile Include="engine\rendering\d3d11\deferred.cpp">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClCompile>
     <ClCompile Include="engine\rendering\effect\effect_object.cpp">
       <Filter>engine\rendering\effect</Filter>
     </ClCompile>
@@ -1359,6 +1368,15 @@
       <Filter>shaders</Filter>
     </None>
     <None Include="shaders\PixelShaderTerrain_PBR.hlsl">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\GBufferPS.hlsl">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\DeferredLightingPS.hlsl">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="shaders\GBufferPreviewPS.hlsl">
       <Filter>shaders</Filter>
     </None>
     <None Include="shaders\PixelShaderTerrain_Toon.hlsl">

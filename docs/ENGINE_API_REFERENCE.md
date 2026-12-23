@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (217 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (219 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -1816,6 +1816,17 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `inline frustum_cull::Aabb MakeSpriteWorldAabb( float width, float height, float pivotX, float pivotY, DirectX::FXMMATRIX world) { const frustum_cull::Aabb local = MakeSpriteLocalAabb(width, height, pivotX, pivotY);`
 - `return frustum_cull::TransformAabb(local, world);`
 
+### `engine/rendering/d3d11/deferred.h`
+- `bool Initialize(ID3D11Device* device, ID3D11DeviceContext* context);`
+- `void Finalize();`
+- `bool IsReady();`
+- `bool BeginGeometryPass();`
+- `void EndGeometryPass();`
+- `bool IsGeometryPassActive();`
+- `void BindGeometryShader();`
+- `void DrawLighting();`
+- `void DrawPreview(float viewX, float viewY, float viewWidth, float viewHeight);`
+
 ### `engine/rendering/d3d11/device_lost.h`
 - `inline bool IsDeviceLostResult(std::int32_t hr) { const std::uint32_t u = static_cast<std::uint32_t>(hr);`
 
@@ -2422,16 +2433,19 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void UnregisterTree(GameObject* node, SceneBase* scene, bool destroyColliders);`
 - `void ApplyCollidersTree(GameObject* node);`
 
+### `engine/scene/shading_path.h`
+**Enums:** ShadingPath
+
 ### `engine/scene/shadow_mode.h`
 **Enums:** ShadowMode
+
+### `engine/scripting/Script.h`
+**Types:** Script
 
 ### `engine/scripting/host_text.h`
 - `inline int CopyOut(const std::string& text, char* out, int capacity) { if (out && capacity > 0) { const std::size_t n = (std::min)(text.size(), static_cast<std::size_t>(capacity - 1));`
 - `bool ReadText(Getter getter, std::string* out) { const int length = getter(nullptr, 0);`
 - `std::string buf(static_cast<std::size_t>(length) + 1, '\0');`
-
-### `engine/scripting/Script.h`
-**Types:** Script
 
 ### `engine/scripting/script_abi_layout.h`
 **Types:** Mismatch

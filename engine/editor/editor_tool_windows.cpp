@@ -7,6 +7,7 @@
 #include "engine/rendering/culling/cull_settings_math.h"
 #include "engine/rendering/culling/lod_select_math.h"
 #include "engine/rendering/culling/lod_state.h"
+#include "engine/rendering/d3d11/deferred.h"
 #include "engine/rendering/lighting/lighting.h"
 #include "engine/rendering/lighting/shadow_volume.h"
 #include "engine/scene/post_fx_settings.h"
@@ -317,6 +318,29 @@ void DrawRenderingSettingsBody() {
         ImGui::TextDisabled(
             "PBR (Cook-Torrance): assign via this Default Shader or a VisualComponent Shader override. "
             "Tune Material Roughness (0.1 vs 0.8) and Metallic (0 vs 1); compare side-by-side with Toon.");
+    }
+
+    ImGui::Spacing();
+    ImGui::Text("Shading Path");
+    ImGui::Separator();
+    ImGui::SetNextItemWidth(-1);
+    if (ImGui::BeginCombo("##ShadingPath", shading_path::Label(rs.shadingPath))) {
+        for (ShadingPath p : { ShadingPath::Forward, ShadingPath::Deferred }) {
+            const bool selected = (p == rs.shadingPath);
+            if (ImGui::Selectable(shading_path::Label(p), selected))
+                rs.shadingPath = p;
+            if (selected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+    if (rs.shadingPath == ShadingPath::Deferred) {
+        ImGui::Checkbox("G-Buffer Preview", &rs.gbufferPreview);
+        ImGui::TextDisabled("Opaque models only, standard shading.");
+        ImGui::TextDisabled("Terrain and cloth are not drawn.");
+        if (!Deferred::IsReady())
+            ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.3f, 1.0f),
+                "Deferred shaders missing: rebuild to generate the .cso files.");
     }
 
     ImGui::Spacing();

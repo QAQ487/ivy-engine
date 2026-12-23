@@ -16,6 +16,7 @@
 #include "engine/scripting/script_component.h"
 #include "engine/scene/render_settings.h"
 #include "engine/rendering/d3d11/shader.h"
+#include "engine/rendering/d3d11/deferred.h"
 #include "engine/rendering/culling/frustum_cull.h"
 #include "engine/rendering/culling/cull_settings_math.h"
 #include "engine/rendering/culling/lod_select_math.h"
@@ -510,13 +511,16 @@ void GameObject::DrawVisual(bool useRealModel) {
             }
         }
 
-        // Heightmap terrain: position only (rotation / scale are ignored, ADR 0011).
-        if (auto* tc = GetComponent<TerrainComponent>())
-            TerrainRenderer_Draw(*tc, t->GetWorldPosition());
+        // Terrain and cloth have forward pixel shaders only: not in the G-buffer.
+        if (!Deferred::IsGeometryPassActive()) {
+            // Heightmap terrain: position only (rotation / scale are ignored, ADR 0011).
+            if (auto* tc = GetComponent<TerrainComponent>())
+                TerrainRenderer_Draw(*tc, t->GetWorldPosition());
 
-        // Cloth: particles are simulated in world space (ADR 0012).
-        if (auto* cc = GetComponent<ClothComponent>())
-            ClothRenderer_Draw(*cc);
+            // Cloth: particles are simulated in world space (ADR 0012).
+            if (auto* cc = GetComponent<ClothComponent>())
+                ClothRenderer_Draw(*cc);
+        }
     }
 
     if (auto* cc = FindColliderComponent(this))

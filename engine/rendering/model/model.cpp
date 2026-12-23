@@ -11,6 +11,7 @@
 #include "model_util.h"
 #include "engine/core/content_path.h"
 #include "engine/rendering/culling/frustum_cull_math.h"
+#include "engine/rendering/d3d11/deferred.h"
 #include "engine/rendering/model/bone_retarget.h"
 #include "engine/rendering/model/pose_lerp.h"
 #include "engine/rendering/model/root_motion.h"
@@ -1257,8 +1258,10 @@ void Model3D::Draw() {
 	GetDeviceContext()->IASetIndexBuffer(m_pIB, DXGI_FORMAT_R32_UINT, 0);
 	GetDeviceContext()->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	const bool cutout = m_alphaCutoff > 0.0f && EnsureCutout();
-	const Shader3DVariant variant = cutout ? Shader3DVariant::Standard : m_shaderVariant;
+	// Deferred geometry pass: one G-buffer shader for every variant, no cut-out or outline.
+	const bool gbuffer = Deferred::IsGeometryPassActive();
+	const bool cutout = !gbuffer && m_alphaCutoff > 0.0f && EnsureCutout();
+	const Shader3DVariant variant = (cutout || gbuffer) ? Shader3DVariant::Standard : m_shaderVariant;
 	const bool isToon = (variant == Shader3DVariant::Toon);
 	const float outlineWidth = m_materialOverride.enabled
 		? m_materialOverride.outlineWidth
@@ -1285,6 +1288,8 @@ void Model3D::Draw() {
 	Shader3D_Begin(variant);
 	if (CanGpuSkin())
 		Shader3D_UseGpuSkin();
+	if (gbuffer)
+		Deferred::BindGeometryShader();
 
 	ID3D11RasterizerState* savedRasterizer = nullptr;
 	if (cutout) {

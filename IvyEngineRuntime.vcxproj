@@ -368,6 +368,24 @@ exit /b 0</Command>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="shaders\GBufferPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="shaders\DeferredLightingPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="shaders\GBufferPreviewPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="shaders\LightShaftPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
@@ -431,6 +449,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\rendering\d3d11\device_lost.h" />
     <ClInclude Include="engine\rendering\d3d11\shader.h" />
     <ClInclude Include="engine\rendering\d3d11\post_process.h" />
+    <ClInclude Include="engine\rendering\d3d11\deferred.h" />
     <ClInclude Include="engine\debug_draw\debug_drawer.h" />
     <ClInclude Include="engine\debug_draw\debug_ofstream.h" />
     <ClInclude Include="engine\debug_draw\debug_text.h" />
@@ -472,6 +491,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\scene\scene_asset_preload.h" />
     <ClInclude Include="engine\scene\render_settings.h" />
     <ClInclude Include="engine\scene\shadow_mode.h" />
+    <ClInclude Include="engine\scene\shading_path.h" />
     <ClInclude Include="engine\scene\light_shaft_settings.h" />
     <ClInclude Include="engine\scene\post_fx_settings.h" />
     <ClInclude Include="engine\scene\render_setting_access.h" />
@@ -655,6 +675,7 @@ exit /b 0</Command>
     <ClCompile Include="engine\rendering\d3d11\renderer.cpp" />
     <ClCompile Include="engine\rendering\d3d11\shader.cpp" />
     <ClCompile Include="engine\rendering\d3d11\post_process.cpp" />
+    <ClCompile Include="engine\rendering\d3d11\deferred.cpp" />
     <ClCompile Include="engine\debug_draw\debug_drawer.cpp" />
     <ClCompile Include="engine\debug_draw\debug_ofstream.cpp" />
     <ClCompile Include="engine\debug_draw\debug_text.cpp" />

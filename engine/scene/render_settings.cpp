@@ -198,6 +198,9 @@ RenderSettingsData RenderSettings_ParseJson(const nlohmann::json& renderJson, Re
         renderJson.value("clearColor", nlohmann::json{}), settings.clearColor);
     settings.defaultShader = renderJson.value(
         "defaultShader", settings.defaultShader);
+    settings.shadingPath = shading_path::FromId(renderJson.value(
+        "shadingPath", std::string(shading_path::Id(settings.shadingPath))));
+    settings.gbufferPreview = renderJson.value("gbufferPreview", settings.gbufferPreview);
 
     if (renderJson.contains("shadowQuality")) {
         if (renderJson["shadowQuality"].is_string())
@@ -295,6 +298,8 @@ nlohmann::json RenderSettings_ToJson() {
         g_renderSettings.clearColor.w
     };
     render["defaultShader"] = g_renderSettings.defaultShader;
+    render["shadingPath"] = shading_path::Id(g_renderSettings.shadingPath);
+    render["gbufferPreview"] = g_renderSettings.gbufferPreview;
     render["shadowQuality"] = RenderSettings_ShadowQualityId(g_renderSettings.shadowQuality);
     render["shadowMode"] = shadow_mode::Id(g_renderSettings.shadowMode);
     render["shadowVolumeStrength"] = g_renderSettings.shadowVolumeStrength;

@@ -16,6 +16,7 @@
 #include "game_scene.h"
 
 #include "engine/rendering/d3d11/shader.h"
+#include "engine/rendering/d3d11/deferred.h"
 #include "engine/scene/render_settings.h"
 #include "engine/core/builtin_paths.h"
 #include "engine/rendering/culling/frustum_cull.h"
@@ -312,6 +313,7 @@ void ReleaseScene3D() {
     Ibl_Finalize(); Skybox_Finalize(); Shadow::Finalize(); ShadowVolume::Finalize();
     TerrainRenderer_Finalize();
     ClothRenderer_Finalize();
+    Deferred::Finalize();
     s_scene3DReady=false;
 }
 void EnsureScene3D() {
@@ -328,6 +330,8 @@ void EnsureScene3D() {
 	// Stencil shadow volumes (render.shadowMode = "volume"). Optional: a missing shader
 	// only disables the mode (logged), it does not stop the scene.
 	ShadowVolume::Initialize(GetDevice(), GetDeviceContext());
+	// Deferred shading (render.shadingPath = "deferred"). Optional too: falls back to forward.
+	Deferred::Initialize(GetDevice(), GetDeviceContext());
 
 	// Billboard system
 	if (!Skybox_Initialize()) {
@@ -676,6 +680,12 @@ void GameScene::Draw() {
 	if (!preloadActive && !SceneLoader_Is2D())
 		PostProcess_Draw();
 
+	// G-buffer preview over the resolved picture, under the scene UI.
+	if (!preloadActive && !SceneLoader_Is2D()
+		&& RenderSettings_GetConst().shadingPath == ShadingPath::Deferred
+		&& RenderSettings_GetConst().gbufferPreview)
+		Deferred::DrawPreview(vx, vy, vw, vh);
+
 	// Post resolve leaves the game viewport bound; re-assert for UI overlays.
 	SetRenderViewport(vx, vy, vw, vh);
     if (!preloadActive) Physics2D_DrawDebugColliders();
@@ -707,7 +717,8 @@ void GameScene::SetRenderObject(RENDER_OBJECT_TYPE type) {
 		break;
 	case RENDER_MAIN:
 #ifndef GAME_RUNTIME
-		if (!EngineGUI_PreferPlayVisuals())
+		// Deferred: the grid is drawn after the lighting pass (Object_Draw).
+		if (!EngineGUI_PreferPlayVisuals() && !Deferred::IsGeometryPassActive())
 			Grid_Draw();
 #endif
 		for (auto* obj : m_objects) {
@@ -810,7 +821,17 @@ void GameScene::Object_Draw() {
 		// Cull against this viewport's camera (editor debug cam or play cam).
 		// Shadow passes above use per-cascade light-ortho cull (open near).
 		FrustumCull_BeginMainPass(view * proj);
+		const bool deferred = RenderSettings_GetConst().shadingPath == ShadingPath::Deferred
+			&& Deferred::BeginGeometryPass();
 		SetRenderObject(RENDER_MAIN);
+		if (deferred) {
+			Deferred::EndGeometryPass();
+			Deferred::DrawLighting();
+#ifndef GAME_RUNTIME
+			if (!EngineGUI_PreferPlayVisuals())
+				Grid_Draw();
+#endif
+		}
 		FrustumCull_EndMainPass();
 		Lod_EndFrame();
 
