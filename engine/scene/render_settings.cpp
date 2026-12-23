@@ -261,6 +261,8 @@ RenderSettingsData RenderSettings_ParseJson(const nlohmann::json& renderJson, Re
         settings.postFx = post_fx_settings::Parse(renderJson["postFx"]);
     if (renderJson.contains("lightShafts"))
         settings.lightShafts = light_shaft_settings::Parse(renderJson["lightShafts"], settings.lightShafts);
+    if (renderJson.contains("reflection"))
+        settings.reflection = reflection_settings::Parse(renderJson["reflection"], settings.reflection);
 
     return settings;
 }
@@ -331,6 +333,7 @@ nlohmann::json RenderSettings_ToJson() {
     render["shadowDistance"] = g_renderSettings.shadowDistance;
     render["postFx"] = post_fx_settings::ToJson(g_renderSettings.postFx);
     render["lightShafts"] = light_shaft_settings::ToJson(g_renderSettings.lightShafts);
+    render["reflection"] = reflection_settings::ToJson(g_renderSettings.reflection);
     return render;
 }
 

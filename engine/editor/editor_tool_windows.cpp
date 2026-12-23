@@ -347,6 +347,19 @@ void DrawRenderingSettingsBody() {
     }
 
     ImGui::Spacing();
+    ImGui::Text("Reflection");
+    ImGui::Separator();
+    ImGui::Checkbox("Planar Reflection", &rs.reflection.enabled);
+    if (rs.reflection.enabled) {
+        ImGui::DragFloat("Reflection Height", &rs.reflection.height, 0.01f, 0.0f, 0.0f, "%.2f");
+        ImGui::SliderFloat("Reflection Resolution", &rs.reflection.resolutionScale, 0.1f, 1.0f, "%.2f");
+        rs.reflection.resolutionScale = reflection_settings::ClampScale(rs.reflection.resolutionScale);
+        ImGui::TextDisabled("Shown by Visuals with Reflect > 0. Draws the scene once more.");
+        if (rs.shadingPath != ShadingPath::Forward)
+            ImGui::TextDisabled("Needs Shading Path: Forward.");
+    }
+
+    ImGui::Spacing();
     ImGui::Text("Shadows");
     ImGui::Separator();
     {

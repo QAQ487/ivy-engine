@@ -27,6 +27,7 @@ public:
 	void Draw() override;
 
 	void SetRenderObject(RENDER_OBJECT_TYPE type);
+	bool DrawReflectionPass(float vx, float vy, float vw, float vh);
 	void Object_Draw();
 };
 

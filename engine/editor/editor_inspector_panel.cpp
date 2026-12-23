@@ -395,6 +395,17 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
                 dirty = true;
             }
         }
+        {
+            const bool sceneOff = !RenderSettings_GetConst().reflection.enabled;
+            insp::PropRow row(ICON_FA_DROPLET, "Reflect", sceneOff
+                ? "Mirror image on up-facing parts. Off: tick Planar Reflection in Rendering"
+                : "Mirror image on up-facing parts near the reflection height");
+            dirty |= ImGui::SliderFloat("##v", &vc->reflection, 0.0f, 1.0f, "%.2f");
+        }
+        if (vc->reflection > 0.0f) {
+            insp::PropRow row(ICON_FA_WATER, "Blur", "Reflection blur (0 = mirror, 1 = rough)");
+            dirty |= ImGui::SliderFloat("##v", &vc->reflectionBlur, 0.0f, 1.0f, "%.2f");
+        }
 
         // Shader
         {

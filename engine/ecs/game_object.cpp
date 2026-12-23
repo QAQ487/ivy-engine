@@ -17,6 +17,7 @@
 #include "engine/scene/render_settings.h"
 #include "engine/rendering/d3d11/shader.h"
 #include "engine/rendering/d3d11/deferred.h"
+#include "engine/rendering/environment/planar_reflection.h"
 #include "engine/rendering/culling/frustum_cull.h"
 #include "engine/rendering/culling/cull_settings_math.h"
 #include "engine/rendering/culling/lod_select_math.h"
@@ -265,7 +266,7 @@ void GameObject::DrawVisual(bool useRealModel) {
             XMFLOAT3 lodLabelPosition = worldPos;
             float lodLabelDistance = 0.0f;
             float lodLabelScreenPercent = -1.0f;
-            const bool lodCounting = FrustumCull_IsMainPassActive()
+            const bool lodCounting = FrustumCull_IsMainPassActive() && !PlanarReflection::IsPassActive()
                 && Shadow::GetRenderingLightIndex() < 0;
             if (model && useRealModel && Lod_IsFrameActive()
                 && RenderSettings_GetConst().lodEnabled
@@ -466,7 +467,7 @@ void GameObject::DrawVisual(bool useRealModel) {
                         }
                     }
 
-                    if (animStamp && mainPass && renderSettings.animCullingDebugView)
+                    if (animStamp && mainPass && !PlanarReflection::IsPassActive() && renderSettings.animCullingDebugView)
                         Lod_MarkCameraDrawn(vc);
                     if (Lod_IsObserverPass()
                         && (vc->playAnimation || !vc->lods.empty() || vc->cullDistance > 0.0f)) {
@@ -507,8 +508,10 @@ void GameObject::DrawVisual(bool useRealModel) {
                         ShadowCascadeCull_RecordDrawn();
                     model->SetCutout(vc->alphaCutoff, vc->translucency);
                     model->SetVertexColors(vc->vertexColors);
+                    model->SetReflection(vc->reflection, vc->reflectionBlur);
                     model->Draw();
                     model->SetVertexColors(false);
+                    model->SetReflection(0.0f, 0.0f);
                     model->SetCutout(0.0f, 0.0f);
                     model->SetTextureOverride(nullptr);
                     model->ClearMaterialOverride();

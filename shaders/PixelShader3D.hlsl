@@ -76,5 +76,6 @@ void main(
     float3 color = ambient + sumLighting + EvalEmission(inTexCoord);
 
     color = ApplyHeightFog(color, inPosOS);
+    color = ApplyReflection(color, inPosition, inNormal, N, inPosOS);
     outDiffuse = float4(color, base.alpha);
 }

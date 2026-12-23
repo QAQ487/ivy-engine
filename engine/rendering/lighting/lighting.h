@@ -63,6 +63,8 @@ namespace Lighting {
     DirectX::XMFLOAT3 GetDirection(); // Primary light direction
 
     // Per-object lighting (object-space)
+    // Eye used for highlights and fog instead of the camera (mirror pass); null = camera.
+    void SetEyeOverride(const DirectX::XMFLOAT3* eye);
     void UpdatePerObject(const DirectX::XMMATRIX& world);
 
     // Bind constant buffer b3

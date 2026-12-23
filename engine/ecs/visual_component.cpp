@@ -396,6 +396,10 @@ std::string VisualComponent::Serialize() const {
     if (translucency > 0.0f)
         j["translucency"] = translucency;
     visual_emission::Save(j, { emissionGlow.x, emissionGlow.y, emissionGlow.z }, emissionMapPath);
+    if (reflection > 0.0f) {
+        j["reflection"] = reflection;
+        j["reflectionBlur"] = reflectionBlur;
+    }
     if (hasSurfaceFx) {
         nlohmann::json sfx;
         if (!surfaceFxTexturePath.empty())
@@ -482,6 +486,8 @@ void VisualComponent::Deserialize(const std::string& jsonStr) {
         };
         alphaCutoff = unitRange("alphaCutoff", 1.0f);
         translucency = unitRange("translucency", 4.0f);
+        reflection = unitRange("reflection", 1.0f);
+        reflectionBlur = j.contains("reflectionBlur") ? unitRange("reflectionBlur", 1.0f) : 0.3f;
         const visual_emission::Rgb glow = visual_emission::Parse(j);
         emissionGlow = { glow[0], glow[1], glow[2], 0.0f };
         emissionMapPath = visual_emission::ParseMap(j);

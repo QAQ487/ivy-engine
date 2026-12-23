@@ -65,5 +65,6 @@ void main(
     float3 color = ambient + lit + sumCelSpec + EvalEmission(inTexCoord) + base.rgb * Specular.rgb * rim;
 
     color = ApplyHeightFog(color, inPosOS);
+    color = ApplyReflection(color, inPosition, inNormal, N, inPosOS);
     outDiffuse = float4(color, base.alpha);
 }

@@ -66,7 +66,7 @@
 - [x] #9 頂點色：`visual.vertexColors`（預設關，因為有素材用頂點色做遮罩；skinned mesh 未支援）。
 - [ ] #9 Lightmap（第二組 UV）。
 - [x] #4 第三人稱鏡頭避牆：`ThirdPersonCamera_SetCollision`（v59，預設關；`SamplePlayerScript` 欄位 `cameraCollision`）。
-- [ ] #2 平面／screen-space 反射。
+- [x] #2 平面反射：場景 `render.reflection`（一個水平面，forward 限定）＋ 物件 `visual.reflection`／`reflectionBlur`。未做：斜面／牆身鏡、deferred、Effekseer 倒影。
 
 ## 已列入目前 backlog（尚未驗收完成）
 

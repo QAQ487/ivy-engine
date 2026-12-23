@@ -46,6 +46,8 @@ namespace {
         float _padIbl1;
         XMFLOAT4X4 World;
     } s_cbData {};
+    bool s_eyeOverridden = false;
+    XMFLOAT3 s_eyeOverride {};
     static_assert(sizeof(CB_LIGHTING) % 16 == 0, "CB_LIGHTING must be 16-byte aligned");
 }
 
@@ -119,6 +121,11 @@ namespace Lighting {
     XMFLOAT3 GetDirection() { return s_params.lights[0].directionWS; }
     Params   GetParams() { return s_params; }
 
+    void SetEyeOverride(const XMFLOAT3* eye) {
+        s_eyeOverridden = eye != nullptr;
+        if (eye) s_eyeOverride = *eye;
+    }
+
     void UpdatePerObject(const XMMATRIX& world) {
         if (!s_ctx) return;
 
@@ -128,7 +135,8 @@ namespace Lighting {
 
         // View (WS)
         const auto& cam = GetCamera();
-        XMVECTOR camPos = XMLoadFloat3(&cam.position);
+        const XMFLOAT3 eye = s_eyeOverridden ? s_eyeOverride : cam.position;
+        XMVECTOR camPos = XMLoadFloat3(&eye);
         XMVECTOR objOriginWS = world.r[3];
         XMVECTOR Vw = XMVector3Normalize(XMVectorSubtract(camPos, objOriginWS));
         XMVECTOR Vos = XMVector3Normalize(XMVector3TransformNormal(Vw, invW));
@@ -168,7 +176,7 @@ namespace Lighting {
         s_cbData.LightCountF = float(s_params.lightCount);
 
         const RenderSettingsData& rs = RenderSettings_GetConst();
-        s_cbData.CameraPosWS = cam.position;
+        s_cbData.CameraPosWS = eye;
         s_cbData.FogEnabled = rs.fogEnabled ? 1.0f : 0.0f;
         s_cbData.FogColor = rs.fogColor;
         s_cbData.FogDensity = rs.fogDensity;

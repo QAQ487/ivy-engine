@@ -155,6 +155,10 @@ public:
     // JSON emissionMap: texture multiplied into emissionGlow (mesh UVs). Empty = flat glow.
     std::string emissionMapPath;
     ID3D11ShaderResourceView* GetEmissionMapSRV();
+    // Planar reflection on up-facing parts near the scene's mirror plane
+    // (render.reflection): strength and blur, both 0..1. 0 = none.
+    float reflection = 0.0f;
+    float reflectionBlur = 0.3f;
 
 private:
     void ReleaseEmissionMap();

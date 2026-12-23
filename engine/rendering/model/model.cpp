@@ -12,6 +12,7 @@
 #include "engine/core/content_path.h"
 #include "engine/rendering/culling/frustum_cull_math.h"
 #include "engine/rendering/d3d11/deferred.h"
+#include "engine/rendering/environment/planar_reflection.h"
 #include "engine/rendering/model/bone_retarget.h"
 #include "engine/rendering/model/pose_lerp.h"
 #include "engine/rendering/model/root_motion.h"
@@ -1350,6 +1351,8 @@ void Model3D::Draw() {
 		m_pEmissionMap ? 1.0f : 0.0f };
 	if (m_pEmissionMap)
 		BindEmissionMapSlot(m_pEmissionMap);
+	const bool reflective = !gbuffer && Shadow::GetRenderingLightIndex() < 0
+		&& PlanarReflection::BindSurface(m_reflection, m_reflectionBlur);
 
 	// Inverted-hull outline pass (toon only; skip during shadow map generation)
 	if (isToon && outlineWidth > 1e-6f && Shadow::GetRenderingLightIndex() < 0) {
@@ -1436,6 +1439,8 @@ void Model3D::Draw() {
 		if (savedRasterizer) savedRasterizer->Release();
 	}
 
+	if (reflective)
+		PlanarReflection::UnbindSurface();
 	if (m_pEmissionMap)
 		BindEmissionMapSlot(nullptr);
 	if (bindNormal)

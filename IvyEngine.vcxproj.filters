@@ -417,6 +417,15 @@
     <ClInclude Include="engine\rendering\d3d11\deferred.h">
       <Filter>engine\rendering\d3d11</Filter>
     </ClInclude>
+    <ClInclude Include="engine\scene\reflection_settings.h">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\rendering\environment\planar_reflection.h">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\rendering\environment\planar_reflection_math.h">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClInclude>
     <ClInclude Include="engine\rendering\d3d11\shader.h">
       <Filter>engine\rendering\d3d11</Filter>
     </ClInclude>
@@ -1071,6 +1080,9 @@
       <Filter>engine\rendering\d3d11</Filter>
     </ClCompile>
     <ClCompile Include="engine\rendering\d3d11\deferred.cpp">
+      <Filter>engine\rendering\d3d11</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\rendering\environment\planar_reflection.cpp">
       <Filter>engine\rendering\d3d11</Filter>
     </ClCompile>
     <ClCompile Include="engine\rendering\effect\effect_object.cpp">

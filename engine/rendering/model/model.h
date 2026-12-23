@@ -128,6 +128,10 @@ public:
 
     // Per-draw: multiply the FBX vertex colours into the albedo (off = ignored; many art
     // packs store masks there). No effect without colours or on skinned meshes.
+    void SetReflection(float strength, float blur) {  // per-draw planar reflection, 0 = none
+        m_reflection = strength;
+        m_reflectionBlur = blur;
+    }
     void SetVertexColors(bool enabled) { m_useVertexColors = enabled; }
 
     void SetShaderVariant(Shader3DVariant variant) { m_shaderVariant = variant; }
@@ -226,6 +230,8 @@ private:
     float m_alphaCutoff = 0.0f;
     float m_translucency = 0.0f;
     bool  m_useVertexColors = false;
+    float m_reflection = 0.0f;
+    float m_reflectionBlur = 0.0f;
     // RGB per entry of m_verticesCPU; empty when the FBX has no vertex colours.
     std::vector<DirectX::XMFLOAT3> m_vertexColors;
     ID3D11Buffer* m_pTintedVB = nullptr;  // built on first use by TintedVertexBuffer()
