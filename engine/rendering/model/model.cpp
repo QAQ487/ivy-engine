@@ -139,6 +139,7 @@ void Model3D::Release() {
 	m_rootBoneIndex = -2;
 	m_meshXformScratch.clear();
 	m_boneBindOffset.clear();
+	m_paletteMap = {};
 	m_gpuPaletteWrite.clear();
 	m_gpuPaletteFront.clear();
 	m_gpuPaletteDirty = false;
@@ -984,7 +985,7 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 		BakeSkinningData();
 		BakeRigidMeshData();
 		BakeVertexBoneWeights();
-		const size_t gpuSlots = m_skinBake.size() * m_skinBones.size();
+		const size_t gpuSlots = m_paletteMap.count;
 		m_gpuSkinEligible =
 			!m_skinBake.empty()
 			&& !m_skinBones.empty()
@@ -992,7 +993,7 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 			&& gpuSlots <= (size_t)SHADER_MAX_BONES
 			&& m_rigidBake.empty()
 			&& !m_gpuBindConflict
-			&& m_boneBindOffset.size() == gpuSlots;
+			&& m_boneBindOffset.size() == m_paletteMap.slotOf.size();
 		{
 			char msg[256];
 			snprintf(msg, sizeof(msg),
@@ -1642,13 +1643,13 @@ XMMATRIX FbxToXM(const FbxAMatrix& m) {
 } // namespace
 
 bool Model3D::CanGpuSkin() const {
-	const size_t slots = m_skinBake.size() * m_skinBones.size();
+	const size_t slots = m_paletteMap.count;
 	return m_gpuSkinEligible
 		&& !m_gpuBindConflict
 		&& slots > 0
 		&& slots <= (size_t)SHADER_MAX_BONES
 		&& m_gpuPaletteFront.size() == slots
-		&& m_boneBindOffset.size() == slots
+		&& m_boneBindOffset.size() == m_paletteMap.slotOf.size()
 		&& !m_skinBones.empty();
 }
 
@@ -1676,6 +1677,7 @@ void Model3D::BakeVertexBoneWeights() {
 		v.BlendIndices = { 0, 0, 0, 0 };
 		v.BlendWeights = { 0.0f, 0.0f, 0.0f, 0.0f };
 	}
+	m_paletteMap = {};
 	if (m_skinBake.empty() || m_cpIndexOfVertex.size() != m_verticesCPU.size())
 		return;
 
@@ -1688,6 +1690,7 @@ void Model3D::BakeVertexBoneWeights() {
 	const int nBones = (int)m_skinBones.size();
 	struct Infl { int bone = 0; double w = 0.0; };
 	std::vector<std::vector<Infl>> perCp((size_t)totalCP);
+	std::vector<char> usedPairs(m_skinBake.size() * (size_t)nBones, 0);
 	for (size_t mi = 0; mi < m_skinBake.size(); ++mi) {
 		const SkinnedMeshBake& bake = m_skinBake[mi];
 		const int boneBase = (nBones > 0) ? (int)mi * nBones : 0;
@@ -1705,9 +1708,11 @@ void Model3D::BakeVertexBoneWeights() {
 				if (w <= 0.0)
 					continue;
 				perCp[(size_t)cpi].push_back({ boneBase + cluster.boneIndex, w });
+				usedPairs[(size_t)(boneBase + cluster.boneIndex)] = 1;
 			}
 		}
 	}
+	m_paletteMap = skin_palette::Build(usedPairs);
 
 	std::vector<XMUINT4> cpIdx((size_t)totalCP, XMUINT4{ 0, 0, 0, 0 });
 	std::vector<XMFLOAT4> cpW((size_t)totalCP, XMFLOAT4{ 0, 0, 0, 0 });
@@ -1734,7 +1739,7 @@ void Model3D::BakeVertexBoneWeights() {
 		float w[4] = {};
 		uint32_t idx[4] = {};
 		for (int t = 0; t < n; ++t) {
-			idx[t] = (uint32_t)top[t].bone;
+			idx[t] = (uint32_t)m_paletteMap.Slot((size_t)top[t].bone);
 			w[t] = (float)top[t].w;
 		}
 		cpIdx[(size_t)i] = XMUINT4{ idx[0], idx[1], idx[2], idx[3] };
@@ -1777,13 +1782,14 @@ void Model3D::FillBindPoseScratch() {
 void Model3D::UpdateGpuSkinPalette() {
 	const size_t nBones = m_skinBones.size();
 	const size_t nMeshes = m_skinBake.size();
-	const size_t slots = nMeshes * nBones;
-	if (!m_gpuSkinEligible || m_gpuBindConflict || slots == 0
+	const size_t pairs = nMeshes * nBones;
+	if (!m_gpuSkinEligible || m_gpuBindConflict || m_paletteMap.count == 0
 		|| m_boneXformScratch.size() != nBones
-		|| m_boneBindOffset.size() != slots)
+		|| m_boneBindOffset.size() != pairs
+		|| m_paletteMap.slotOf.size() != pairs)
 		return;
 
-	m_gpuPaletteWrite.resize(slots);
+	m_gpuPaletteWrite.resize(m_paletteMap.count);
 	for (size_t mi = 0; mi < nMeshes; ++mi) {
 		FbxAMatrix geo;
 		geo.SetIdentity();
@@ -1804,12 +1810,15 @@ void Model3D::UpdateGpuSkinPalette() {
 		const FbxAMatrix toLocal = meshGlobal.Inverse();
 
 		for (size_t bi = 0; bi < nBones; ++bi) {
-			const size_t slot = mi * nBones + bi;
+			const size_t pair = mi * nBones + bi;
+			const int slot = m_paletteMap.Slot(pair);
+			if (slot < 0)
+				continue;
 			const FbxAMatrix palette =
-				geo * toLocal * m_boneXformScratch[bi] * m_boneBindOffset[slot] * geoInv;
+				geo * toLocal * m_boneXformScratch[bi] * m_boneBindOffset[pair] * geoInv;
 			// MultT is row-vector * matrix (same as DirectXMath). Shader_SetSkinPalette
 			// transposes for HLSL like WVP ? do not transpose here.
-			XMStoreFloat4x4(&m_gpuPaletteWrite[slot], FbxToXM(palette));
+			XMStoreFloat4x4(&m_gpuPaletteWrite[(size_t)slot], FbxToXM(palette));
 		}
 	}
 	m_gpuPaletteDirty = true;
@@ -2845,6 +2854,7 @@ std::unique_ptr<Model3D> Model3D::CreateAnimInstanceFrom(const Model3D& shared) 
 	inst->m_gpuSkinEligible = shared.m_gpuSkinEligible;
 	inst->m_gpuBindConflict = shared.m_gpuBindConflict;
 	inst->m_boneBindOffset = shared.m_boneBindOffset;
+	inst->m_paletteMap = shared.m_paletteMap;
 	inst->m_gpuPaletteWrite = shared.m_gpuPaletteWrite;
 	inst->m_gpuPaletteFront = shared.m_gpuPaletteFront;
 	inst->m_gpuPaletteDirty = false;

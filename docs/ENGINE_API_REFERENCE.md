@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (219 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (222 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -2191,6 +2191,9 @@ Vendor header `WICTextureLoader11.h` is omitted.
 ### `engine/rendering/model/root_motion.h`
 **Types:** Shift
 **Enums:** Mode
+
+### `engine/rendering/model/skin_palette.h`
+**Types:** Map
 
 ### `engine/rendering/particle/particle_system.h`
 **Types:** ID3D11ShaderResourceView, ParticleEmitterConfig, ParticlePool, ParticleEmitter, ParticleSystem

@@ -19,6 +19,7 @@
 #include <map>
 #include "engine/rendering/d3d11/shader.h"
 #include "engine/rendering/lighting/shadow_volume_mesh.h"
+#include "skin_palette.h"
 
 namespace fbxsdk {
     class FbxScene;
@@ -378,6 +379,7 @@ private:
     std::map<std::string, BakedAnimClip> m_bakedClips;
     std::vector<fbxsdk::FbxAMatrix> m_meshXformScratch;
     std::vector<fbxsdk::FbxAMatrix> m_boneBindOffset;
+    skin_palette::Map m_paletteMap;  // (mesh, bone) pairs that own a GPU palette slot
     // Double-buffered bone palette: workers write back; Draw reads front
     // after VisualSystem_UploadSkinning publishes (post WaitAll).
     std::vector<DirectX::XMFLOAT4X4> m_gpuPaletteWrite;

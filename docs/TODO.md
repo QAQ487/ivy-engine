@@ -67,6 +67,8 @@
 - [ ] #9 Lightmap（第二組 UV）。
 - [x] #4 第三人稱鏡頭避牆：`ThirdPersonCamera_SetCollision`（v59，預設關；`SamplePlayerScript` 欄位 `cameraCollision`）。
 - [x] #2 平面反射：場景 `render.reflection`（一個水平面，forward 限定）＋ 物件 `visual.reflection`／`reflectionBlur`。未做：斜面／牆身鏡、deferred、Effekseer 倒影。
+- [ ] #10 Release 版香港街左邊有霧帶、Debug 冇：2026-12-23 用 `5df598a` 重現唔到。固定鏡頭開霧，Release runtime 同 Release editor（Edit 視圖）都冇單邊霧帶；關霧時 Debug 同 Release runtime 畫面一致。仲未比較：Release 入面跟住玩家行嘅第三身鏡頭（測試副本冇夾得上嘅 Release `GameScripts.dll`）。場景檔而家 `fogEnabled: false`，但 `gen_hk_street.py` 寫 `True`，再跑 generator 會開返霧。換上 #8 嗰批舊 `.cso` 亦冇出現，所以原因未知。要喺原本見到嘅電腦用新 build 再睇；仲有就影圖，記低係 editor 定 runtime、視窗大小同顯示卡。
+- [x] Lucy（12 件 mesh × 22 骨）之前行 CPU skinning：GPU 調色盤改為只計有郁頂點嘅（mesh、骨）配對，264 格變 44 格（上限 128）。香港街 Release（1280×720，RTX 3060）：update 4.4 → 0.33 ms，GPU 7.7 → 0.9 ms。Linux：`tests/skin_palette_test.cpp`。
 
 ## 已列入目前 backlog（尚未驗收完成）
 
@@ -323,7 +325,7 @@
 
 - [x] **`GameObject` 佈局係冇版本保護嘅 ABI**（source 已做；等 Windows 驗收）：`GameScripts.dll` 匯出 `IvyScriptAbiLayout`（手動 `kAbiRevision`＋`_ITERATOR_DEBUG_LEVEL`／`_DEBUG`＋共用類型嘅 `sizeof`），`ScriptFactory::LoadScriptDll` 唔一致就拒絕載入並講原因（Debug／Release 唔夾，或者 engine header 改咗要重 build）；冇呢個匯出嘅舊 DLL 照載但會警告。`engine/scripting/script_abi_layout.h`／`script_abi_fill.h`，Linux：`tests/script_abi_layout_test.cpp`。仍然存在：script 用 inline 成員本身（只係而家會即刻報錯，唔會靜靜雞壞）；`/MTd` 跨 DLL heap 推斷未證實。
 - [ ] **音效冇快取、冇串流**（快取已做，Terry 2026-12-14 喺 Windows 確認：`engine/audio/file_cache.h`，解碼後嘅 WAV 按檔案共用，大細／寫入時間變就重讀，換場景丟棄冇人用嘅；串流、OGG 未做）：原問題：`PlaySFX3D` 等每次播都由碟同步讀成個 WAV；同一 id 會先 `Stop` 舊嗰個，同一音效唔可以疊住播；BGM 都係成個讀入記憶體；只支援 WAV。
-- [ ] **Runtime 直接讀 FBX**：`model.cpp` 喺 runtime 用 FBX SDK 解析，遊戲包要帶 `libfbxsdk.dll`。可以跟紋理 BC7 cook 一樣，Build 時轉成二進制 mesh 格式。
+- [ ] **Runtime 直接讀 FBX**：`model.cpp` 喺 runtime 用 FBX SDK 解析，遊戲包要帶 `libfbxsdk.dll`。可以跟紋理 BC7 cook 一樣，Build 時轉成二進制 mesh 格式。 2026-12-23 量度（Release）：`scene_hk_street` 載入約 4.7 秒，118 個 FBX；獨立程式淨計 FBX SDK 匯入＋轉軸約 1.6 秒；取樣見到 `LoadFBXInternal` 扣除讀圖後約佔四成，即係 cook 之後最多慳大約 2 秒。
 
 ### Script API 缺口（審計時 `ScriptRuntimeApi` v49；而家 v58）
 
