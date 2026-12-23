@@ -45,6 +45,7 @@
 #include "engine/debug_draw/debug_ofstream.h"
 #include "engine/ecs/terrain_component.h"
 #include "engine/ecs/cloth_component.h"
+#include "engine/ecs/patrol_component.h"
 #include "engine/scene/post_fx_settings.h"
 #include "engine/rendering/model/root_motion.h"
 #endif
@@ -61,7 +62,7 @@
 #include <vector>
 
 namespace {
-constexpr std::uint32_t kScriptRuntimeApiVersion = 59;
+constexpr std::uint32_t kScriptRuntimeApiVersion = 60;
 
 template <typename T>
 T* FindComponentByTypeName(GameObject& object, const char* typeName) {
@@ -1046,6 +1047,18 @@ int ResetClothTree(GameObject* node) {
 }
 } // namespace
 
+int Host_PatrolRouteGetPoints(GameObject* route, patrol::Settings* outSettings,
+                              patrol::Point* out, int capacity) {
+    const auto* component = route ? route->GetComponent<PatrolRouteComponent>() : nullptr;
+    if (!component) return 0;
+    if (outSettings) *outSettings = component->settings;
+    const std::vector<patrol::Point> points = component->CollectPoints();
+    const int total = static_cast<int>(points.size());
+    for (int i = 0; out && i < total && i < capacity; ++i)
+        out[i] = points[static_cast<size_t>(i)];
+    return total;
+}
+
 int Host_ClothReset(GameObject* object) {
     if (object) return ResetClothTree(object);
     int count = 0;
@@ -1243,6 +1256,7 @@ const ScriptRuntimeApi g_scriptRuntimeApi = {
     &Host_SetGameTimeScale,
     &Host_GetGameTimeScale,
     &ThirdPersonCamera_SetCollision,
+    &Host_PatrolRouteGetPoints,
 };
 #else
 using GetApiFn = const ScriptRuntimeApi* (*)();
@@ -2144,6 +2158,13 @@ int ScriptApi_ClothReset(GameObject* object) {
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
     if (!api || api->version < 54 || !api->clothReset) return 0;
     return api->clothReset(object);
+}
+
+int ScriptApi_PatrolRouteGetPoints(GameObject* route, patrol::Settings* outSettings,
+                                   patrol::Point* out, int capacity) {
+    const auto* api = ScriptRuntimeApi_GetHost();
+    return (api && api->version >= 60 && api->patrolRouteGetPoints)
+        ? api->patrolRouteGetPoints(route, outSettings, out, capacity) : 0;
 }
 
 void ScriptApi_Visual_CrossFadeClip(VisualComponent* component, const char* clipName, bool loop,

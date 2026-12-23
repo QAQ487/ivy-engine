@@ -1,0 +1,564 @@
+{
+    "canvas": {
+        "elements": [
+            {
+                "alignment": "LEFT",
+                "anchor": "TOP_LEFT",
+                "characterSpacing": 18.0,
+                "color": {
+                    "a": 0.8999999761581421,
+                    "b": 1.0,
+                    "g": 1.0,
+                    "r": 1.0
+                },
+                "font": {
+                    "charHeight": 32.0,
+                    "charWidth": 32.0,
+                    "charsPerRow": 16,
+                    "texture": "builtin:font/IBMPlexMono-Regular.ttf"
+                },
+                "fontSize": 1.0,
+                "name": "Hint",
+                "position": {
+                    "x": 24.0,
+                    "y": 24.0
+                },
+                "text": "Patrol routes: loop (2 guards) and ping-pong",
+                "type": "text",
+                "visible": true
+            }
+        ],
+        "name": "scene"
+    },
+    "nodes": [
+        {
+            "children": [],
+            "components": {
+                "DirectionalLight": {
+                    "castShadows": true,
+                    "color": [
+                        1.0,
+                        0.9700000286102295,
+                        0.9200000166893005
+                    ],
+                    "enabled": true,
+                    "intensity": 1.100000023841858,
+                    "specColor": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "specPower": 32.0
+                },
+                "SceneTransform": {
+                    "posX": 0.0,
+                    "posY": 10.0,
+                    "posZ": 0.0,
+                    "rotX": 45.0,
+                    "rotY": -30.0,
+                    "rotZ": 0.0,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "scaleZ": 1.0
+                }
+            },
+            "name": "Directional Light",
+            "tag": 0
+        },
+        {
+            "children": [],
+            "components": {
+                "Collider": {
+                    "colliderCenter": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "colliderType": 1,
+                    "halfExtents": {
+                        "x": 20.0,
+                        "y": 0.5,
+                        "z": 20.0
+                    },
+                    "height": 1.0,
+                    "meshSizePadding": 0.0,
+                    "radius": 0.5,
+                    "showDebugCollider": false
+                },
+                "SceneTransform": {
+                    "posX": 0.0,
+                    "posY": -0.5,
+                    "posZ": 0.0,
+                    "rotX": 0.0,
+                    "rotY": 0.0,
+                    "rotZ": 0.0,
+                    "scaleX": 40.0,
+                    "scaleY": 1.0,
+                    "scaleZ": 40.0
+                },
+                "visual": {
+                    "model": "rom/model/object/Box_Brown.fbx",
+                    "shader": "standard"
+                }
+            },
+            "name": "Ground",
+            "tag": 2
+        },
+        {
+            "name": "Camera",
+            "tag": 0,
+            "children": [],
+            "components": {
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 11,
+                    "posZ": -13,
+                    "rotX": 40.0,
+                    "rotY": 0,
+                    "rotZ": 0.0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "Camera": {
+                    "enabled": true,
+                    "fov": 50.0,
+                    "nearClip": 0.1,
+                    "farClip": 300.0
+                }
+            }
+        },
+        {
+            "name": "Square Route",
+            "tag": 0,
+            "components": {
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 0,
+                    "posZ": 0,
+                    "rotX": 0.0,
+                    "rotY": 0,
+                    "rotZ": 0.0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "PatrolRoute": {
+                    "mode": "loop",
+                    "arriveRadius": 0.3
+                }
+            },
+            "children": [
+                {
+                    "name": "Waypoint 1",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": -6,
+                            "posY": 0.1,
+                            "posZ": -4,
+                            "rotX": 0.0,
+                            "rotY": 0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.2,
+                            "scaleY": 0.2,
+                            "scaleZ": 0.2
+                        },
+                        "Waypoint": {
+                            "wait": 0
+                        },
+                        "visual": {
+                            "model": "rom/model/object/Box_Blue.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                },
+                {
+                    "name": "Waypoint 2",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": -6,
+                            "posY": 0.1,
+                            "posZ": 4,
+                            "rotX": 0.0,
+                            "rotY": 0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.2,
+                            "scaleY": 0.2,
+                            "scaleZ": 0.2
+                        },
+                        "Waypoint": {
+                            "wait": 1.5
+                        },
+                        "visual": {
+                            "model": "rom/model/object/Box_Blue.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                },
+                {
+                    "name": "Waypoint 3",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 0,
+                            "posY": 0.1,
+                            "posZ": 4,
+                            "rotX": 0.0,
+                            "rotY": 0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.2,
+                            "scaleY": 0.2,
+                            "scaleZ": 0.2
+                        },
+                        "Waypoint": {
+                            "wait": 0
+                        },
+                        "visual": {
+                            "model": "rom/model/object/Box_Blue.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                },
+                {
+                    "name": "Waypoint 4",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 0,
+                            "posY": 0.1,
+                            "posZ": -4,
+                            "rotX": 0.0,
+                            "rotY": 0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.2,
+                            "scaleY": 0.2,
+                            "scaleZ": 0.2
+                        },
+                        "Waypoint": {
+                            "wait": 0
+                        },
+                        "visual": {
+                            "model": "rom/model/object/Box_Blue.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Line Route",
+            "tag": 0,
+            "components": {
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 0,
+                    "posZ": 0,
+                    "rotX": 0.0,
+                    "rotY": 0,
+                    "rotZ": 0.0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "PatrolRoute": {
+                    "mode": "pingPong",
+                    "arriveRadius": 0.3
+                }
+            },
+            "children": [
+                {
+                    "name": "Waypoint 1",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 4,
+                            "posY": 0.1,
+                            "posZ": -4,
+                            "rotX": 0.0,
+                            "rotY": 0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.2,
+                            "scaleY": 0.2,
+                            "scaleZ": 0.2
+                        },
+                        "Waypoint": {
+                            "wait": 1.0
+                        },
+                        "visual": {
+                            "model": "rom/model/object/Box_Blue.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                },
+                {
+                    "name": "Waypoint 2",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 4,
+                            "posY": 0.1,
+                            "posZ": 0,
+                            "rotX": 0.0,
+                            "rotY": 0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.2,
+                            "scaleY": 0.2,
+                            "scaleZ": 0.2
+                        },
+                        "Waypoint": {
+                            "wait": 0
+                        },
+                        "visual": {
+                            "model": "rom/model/object/Box_Blue.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                },
+                {
+                    "name": "Waypoint 3",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 7,
+                            "posY": 0.1,
+                            "posZ": 4,
+                            "rotX": 0.0,
+                            "rotY": 0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.2,
+                            "scaleY": 0.2,
+                            "scaleZ": 0.2
+                        },
+                        "Waypoint": {
+                            "wait": 1.0
+                        },
+                        "visual": {
+                            "model": "rom/model/object/Box_Blue.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Guard_A",
+            "tag": 0,
+            "components": {
+                "SceneTransform": {
+                    "posX": -6,
+                    "posY": 0,
+                    "posZ": -6,
+                    "rotX": 0.0,
+                    "rotY": 0,
+                    "rotZ": 0.0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "Script": {
+                    "scriptClass": "SamplePatrolScript",
+                    "properties": {
+                        "route": "Square Route"
+                    }
+                }
+            },
+            "children": [
+                {
+                    "name": "Guard_A_Model",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 0.0,
+                            "posY": 0.0,
+                            "posZ": 0.0,
+                            "rotX": 0.0,
+                            "rotY": 0.0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.01,
+                            "scaleY": 0.01,
+                            "scaleZ": 0.01
+                        },
+                        "visual": {
+                            "active_clip": "idle",
+                            "animate": true,
+                            "animations": {
+                                "idle": "rom/model/player/Idle.fbx",
+                                "jump": "rom/model/player/Jump01.fbx",
+                                "run": "rom/model/player/Running.fbx"
+                            },
+                            "model": "rom/model/player/Y Bot_white.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Guard_B",
+            "tag": 0,
+            "components": {
+                "SceneTransform": {
+                    "posX": 0,
+                    "posY": 0,
+                    "posZ": 5,
+                    "rotX": 0.0,
+                    "rotY": 0,
+                    "rotZ": 0.0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "Script": {
+                    "scriptClass": "SamplePatrolScript",
+                    "properties": {
+                        "route": "Square Route",
+                        "startAtNearest": true
+                    }
+                }
+            },
+            "children": [
+                {
+                    "name": "Guard_B_Model",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 0.0,
+                            "posY": 0.0,
+                            "posZ": 0.0,
+                            "rotX": 0.0,
+                            "rotY": 0.0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.01,
+                            "scaleY": 0.01,
+                            "scaleZ": 0.01
+                        },
+                        "visual": {
+                            "active_clip": "idle",
+                            "animate": true,
+                            "animations": {
+                                "idle": "rom/model/player/Idle.fbx",
+                                "jump": "rom/model/player/Jump01.fbx",
+                                "run": "rom/model/player/Running.fbx"
+                            },
+                            "model": "rom/model/player/Y Bot_white.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Guard_C",
+            "tag": 0,
+            "components": {
+                "SceneTransform": {
+                    "posX": 4,
+                    "posY": 0,
+                    "posZ": -6,
+                    "rotX": 0.0,
+                    "rotY": 0,
+                    "rotZ": 0.0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "scaleZ": 1
+                },
+                "Script": {
+                    "scriptClass": "SamplePatrolScript",
+                    "properties": {
+                        "route": "Line Route"
+                    }
+                }
+            },
+            "children": [
+                {
+                    "name": "Guard_C_Model",
+                    "tag": 0,
+                    "children": [],
+                    "components": {
+                        "SceneTransform": {
+                            "posX": 0.0,
+                            "posY": 0.0,
+                            "posZ": 0.0,
+                            "rotX": 0.0,
+                            "rotY": 0.0,
+                            "rotZ": 0.0,
+                            "scaleX": 0.01,
+                            "scaleY": 0.01,
+                            "scaleZ": 0.01
+                        },
+                        "visual": {
+                            "active_clip": "idle",
+                            "animate": true,
+                            "animations": {
+                                "idle": "rom/model/player/Idle.fbx",
+                                "jump": "rom/model/player/Jump01.fbx",
+                                "run": "rom/model/player/Running.fbx"
+                            },
+                            "model": "rom/model/player/Y Bot_white.fbx",
+                            "shader": "standard"
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "settings": {
+        "render": {
+            "clearColor": [
+                0.6899999976158142,
+                0.7699999809265137,
+                0.8700000047683716,
+                1.0
+            ],
+            "defaultShader": "standard",
+            "fogColor": [
+                0.6899999976158142,
+                0.7699999809265137,
+                0.8700000047683716
+            ],
+            "fogDensity": 0.019999999552965164,
+            "fogEnabled": false,
+            "fogHeight": 5.0,
+            "fogHeightFalloff": 0.15000000596046448,
+            "fogStart": 10.0,
+            "shadowQuality": "medium",
+            "skyboxCubemap": "rom/skybox/MySkybox.dds",
+            "skyboxEnabled": true,
+            "skyboxExposure": 1.0,
+            "skyboxRotationYDeg": 0.0,
+            "skyboxTint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        "camera": {
+            "mode": "scene",
+            "node": "Camera"
+        },
+        "debugCamera": {
+            "mode": "fly",
+            "enabledOnPlay": false,
+            "yawDeg": 0.0,
+            "pitchDeg": -40.0,
+            "position": {
+                "x": 0.0,
+                "y": 11.0,
+                "z": -13.0
+            }
+        }
+    },
+    "version": 4
+}

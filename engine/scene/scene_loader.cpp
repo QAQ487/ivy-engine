@@ -24,6 +24,7 @@
 #include "engine/audio/audio_manager.h"
 #include "engine/ecs/audio_component.h"
 #include "engine/ecs/audio_listener_component.h"
+#include "engine/ecs/patrol_component.h"
 #include "engine/ecs/prefab_serializer.h"
 #include "engine/ecs/tag_registry.h"
 #include "engine/scene/scene_runtime.h"
@@ -273,6 +274,14 @@ void SceneLoader_RegisterComponentTypes() {
     ComponentFactory::Instance().Register("Cloth",
         []() -> std::unique_ptr<Component> {
             return std::make_unique<ClothComponent>();
+        });
+    ComponentFactory::Instance().Register("Waypoint",
+        []() -> std::unique_ptr<Component> {
+            return std::make_unique<WaypointComponent>();
+        });
+    ComponentFactory::Instance().Register("PatrolRoute",
+        []() -> std::unique_ptr<Component> {
+            return std::make_unique<PatrolRouteComponent>();
         });
 }
 

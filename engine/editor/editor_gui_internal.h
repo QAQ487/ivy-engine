@@ -159,6 +159,8 @@ std::unique_ptr<GameObject> CreateSpotLightObject();
 std::unique_ptr<GameObject> CreateCameraObject(bool debugFly = false);
 void SpawnRootGameObject(std::unique_ptr<GameObject> node);
 void SpawnChildGameObject(GameObject* parent);
+// Adds a Waypoint child after the last one of a PatrolRoute object and selects it.
+void SpawnWaypoint(GameObject* route);
 std::unique_ptr<GameObject> DuplicateGameObject(const GameObject& src);
 void SpawnDuplicate(GameObject* source);
 void DeleteGameObject(GameObject* toDelete, bool recordUndo = true);
