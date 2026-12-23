@@ -71,9 +71,10 @@ struct RayHit {
 };
 
 // Nearest-hit raycast against active scene colliders. skipTriggers defaults false
-// (raycast hits triggers unless the caller opts out).
+// (raycast hits triggers unless the caller opts out). accept: objects it returns false
+// for are passed through; null = all objects.
 bool PhysicsSystem_Raycast(const DirectX::XMFLOAT3& origin,
 	const DirectX::XMFLOAT3& dir, float maxDistance, RayHit& outHit,
-	bool skipTriggers = false);
+	bool skipTriggers = false, bool (*accept)(GameObject*) = nullptr);
 
 #endif // PHYSICS_SYSTEM_H

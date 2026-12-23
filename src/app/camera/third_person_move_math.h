@@ -46,4 +46,16 @@ inline float FollowDistance(float requested, float current) {
     return requested < kMinFollowDistance ? kMinFollowDistance : requested;
 }
 
+// Wall avoidance: the camera keeps `fraction` (0..1) of the way from the look-at point to its
+// wanted eye. A nearer obstacle pulls it in at once (never a frame inside a wall); it eases
+// back out when the way is clear.
+constexpr float kAvoidRecoverSpeed = 5.0f;
+inline float AvoidFraction(float fraction, float clearFraction, float dt) {
+    const float clear = clearFraction < 0.0f ? 0.0f : (clearFraction > 1.0f ? 1.0f : clearFraction);
+    if (clear <= fraction)
+        return clear;
+    const float next = clear + (fraction - clear) * std::exp(-kAvoidRecoverSpeed * dt);
+    return clear - next < 1e-3f ? clear : next;
+}
+
 } // namespace tp_move

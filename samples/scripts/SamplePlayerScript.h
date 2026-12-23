@@ -23,7 +23,8 @@ public:
     X(std::string, runClip, "run") \
     X(std::string, jumpClip, "jump") \
     X(float, blendSeconds, 0.2f) /* clip crossfade; 0 = hard cut */ \
-    X(float, cameraLookHeight, 0.0f) /* follow camera aim height; 0 = camera default */
+    X(float, cameraLookHeight, 0.0f) /* follow camera aim height; 0 = camera default */ \
+    X(bool, cameraCollision, false) /* follow camera stops at walls */
 
     SAMPLE_PLAYER_FIELDS(SCRIPT_DECLARE_FIELD)
     SCRIPT_SERIALIZE_METHODS(SAMPLE_PLAYER_FIELDS)

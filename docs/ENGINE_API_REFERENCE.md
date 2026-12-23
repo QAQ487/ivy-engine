@@ -1664,7 +1664,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void PhysicsSystem_PrepareContactFlashes();`
 - `void PhysicsSystem_ClearDebugDrawQueue();`
 - `void PhysicsSystem_FlushDebugDraw();`
-- `bool PhysicsSystem_Raycast(const DirectX::XMFLOAT3& origin, const DirectX::XMFLOAT3& dir, float maxDistance, RayHit& outHit, bool skipTriggers = false);`
+- `bool PhysicsSystem_Raycast(const DirectX::XMFLOAT3& origin, const DirectX::XMFLOAT3& dir, float maxDistance, RayHit& outHit, bool skipTriggers = false, bool (*accept)(GameObject*) = nullptr);`
 
 ### `engine/physics/core/rigidbody.h`
 **Types:** Rigidbody
@@ -3141,6 +3141,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void ThirdPersonCamera_SetDistance(float distance);`
 - `void ThirdPersonCamera_SetHeight(float height);`
 - `void ThirdPersonCamera_SetLookAtHeight(float height);`
+- `void ThirdPersonCamera_SetCollision(bool enabled, float radius = 0.3f);`
 - `void ThirdPersonCamera_SetMouseSensitivity(float sensitivity);`
 - `void ThirdPersonCamera_SetControllerSensitivity(float sensitivity);`
 - `void ThirdPersonCamera_SetPitchLimits(float minPitch, float maxPitch);`
@@ -3157,6 +3158,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 
 ### `src/app/camera/third_person_move_math.h`
 **Types:** Vec2
+- `inline float AvoidFraction(float fraction, float clearFraction, float dt) { const float clear = clearFraction < 0.0f ? 0.0f : (clearFraction > 1.0f ? 1.0f : clearFraction);`
 
 ### `src/app/rendering/anim_cull_view.h`
 - `bool AnimCullView_IsActive();`

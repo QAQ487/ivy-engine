@@ -29,7 +29,8 @@ Also wired into `api:ScriptRuntimeApi` (`thirdPersonCamera*` pointers). Prefer t
 
 - `void ThirdPersonCamera_Initialize()` — `api:ThirdPersonCamera_Initialize`
 - `void ThirdPersonCamera_SetTarget(DirectX::XMFLOAT3* positionPtr, float* yawPtr)` — `api:ThirdPersonCamera_SetTarget` (live pointers; `nullptr`/`nullptr` detaches; yaw in degrees)
-- `void ThirdPersonCamera_SetDistance(float distance)` — `api:ThirdPersonCamera_SetDistance` (default 8, minimum 0.5; eases to a new value, starts at it after `SetTarget`; the Pull / Orbit magnet modes scale it by 0.95 / 1.625; no wall avoidance)
+- `void ThirdPersonCamera_SetDistance(float distance)` — `api:ThirdPersonCamera_SetDistance` (default 8, minimum 0.5; eases to a new value, starts at it after `SetTarget`; the Pull / Orbit magnet modes scale it by 0.95 / 1.625; walls: `SetCollision`)
+- `void ThirdPersonCamera_SetCollision(bool enabled, float radius = 0.3f)` — `api:ThirdPersonCamera_SetCollision` (v59; older hosts do nothing). Off by default; call it after `Initialize`, which turns it off. The camera moves in at once to stay `radius` metres in front of a static or kinematic collider between it and the look-at point, and eases back out. Triggers, dynamic bodies and the target object do not block it. `SamplePlayerScript` field: `cameraCollision`
 - `void ThirdPersonCamera_SetHeight(float height)` — `api:ThirdPersonCamera_SetHeight`
 - `void ThirdPersonCamera_SetLookAtHeight(float height)` — `api:ThirdPersonCamera_SetLookAtHeight`
 - `void ThirdPersonCamera_SetMouseSensitivity(float sensitivity)` / `void ThirdPersonCamera_SetControllerSensitivity(float sensitivity)` — `api:ThirdPersonCamera_SetMouseSensitivity` / `api:ThirdPersonCamera_SetControllerSensitivity`

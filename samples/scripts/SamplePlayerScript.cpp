@@ -115,6 +115,7 @@ void SamplePlayerScript::OnCreate(engine::GameObject& self) {
     ThirdPersonCamera_SetPitchLimits(-20.0f, 60.0f);
     if (cameraLookHeight > 0.0f)
         ThirdPersonCamera_SetLookAtHeight(cameraLookHeight);
+    ThirdPersonCamera_SetCollision(cameraCollision);
     ThirdPersonCamera_ShowCursor(false);
 
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();

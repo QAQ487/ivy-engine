@@ -345,6 +345,9 @@ struct ScriptRuntimeApi {
     // ignored while the editor F7 scale is not 1. getGameTimeScale reads the set value.
     void (*setGameTimeScale)(float scale);
     float (*getGameTimeScale)();
+
+    // v59 - third-person camera wall avoidance (src/app/camera/third_person_camera.h).
+    void (*thirdPersonCameraSetCollision)(bool enabled, float radius);
 };
 
 const ScriptRuntimeApi* ScriptRuntimeApi_GetHost();

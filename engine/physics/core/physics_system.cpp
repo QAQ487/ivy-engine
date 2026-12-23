@@ -578,7 +578,7 @@ void PhysicsSystem_ResolveCollisions() {
 
 bool PhysicsSystem_Raycast(const DirectX::XMFLOAT3& origin,
 	const DirectX::XMFLOAT3& dir, float maxDistance, RayHit& outHit,
-	bool skipTriggers) {
+	bool skipTriggers, bool (*accept)(GameObject*)) {
 	outHit = {};
 	if (maxDistance <= 0.0f) return false;
 
@@ -602,6 +602,7 @@ bool PhysicsSystem_Raycast(const DirectX::XMFLOAT3& origin,
 		Collider* c = obj->GetCollider();
 		if (!c) continue;
 		if (skipTriggers && c->IsTrigger()) continue;
+		if (accept && !accept(obj)) continue;
 
 		// Terrain clips the ray to its own box; the sphere cull below assumes a centred shape.
 		if (!IsTerrain(c)) {

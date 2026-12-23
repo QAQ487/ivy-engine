@@ -42,8 +42,22 @@ static void TestFollowDistance() {
     Expect(Near(FollowDistance(HUGE_VALF, 8.0f), 8.0f), "infinity keeps the current distance");
 }
 
+static void TestAvoidFraction() {
+    const float dt = 1.0f / 60.0f;
+    Expect(Near(AvoidFraction(1.0f, 1.0f, dt), 1.0f), "clear way: full distance, no lag");
+    Expect(Near(AvoidFraction(1.0f, 0.3f, dt), 0.3f), "an obstacle pulls the camera in at once");
+    const float out = AvoidFraction(0.3f, 1.0f, dt);
+    Expect(out > 0.3f && out < 0.5f, "eases back out");
+    float f = 0.3f;
+    for (int i = 0; i < 180; ++i) f = AvoidFraction(f, 1.0f, dt);
+    Expect(Near(f, 1.0f), "reaches the full distance");
+    Expect(Near(AvoidFraction(0.3f, 1.0f, 0.0f), 0.3f), "paused: does not move");
+    Expect(Near(AvoidFraction(1.0f, -0.5f, dt), 0.0f), "clamped to the look-at point");
+}
+
 int main() {
     TestFollowDistance();
+    TestAvoidFraction();
     // Facing +Z (yaw 0): W forward, D right (+X), S back, A left.
     ExpectDir(0.0f, 0.0f, 1.0f, 0.0f, 1.0f, "W at yaw 0 -> +Z");
     ExpectDir(0.0f, 1.0f, 0.0f, 1.0f, 0.0f, "D at yaw 0 -> +X");

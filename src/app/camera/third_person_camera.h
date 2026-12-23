@@ -28,6 +28,10 @@ void ThirdPersonCamera_SetTarget(DirectX::XMFLOAT3* positionPtr, float* yawPtr);
 void ThirdPersonCamera_SetDistance(float distance);
 void ThirdPersonCamera_SetHeight(float height);
 void ThirdPersonCamera_SetLookAtHeight(float height);
+// Wall avoidance, off by default and after Initialize. The camera stays `radius` metres in
+// front of static / kinematic colliders between it and the look-at point; it ignores
+// triggers, dynamic bodies and the target object itself.
+void ThirdPersonCamera_SetCollision(bool enabled, float radius = 0.3f);
 void ThirdPersonCamera_SetMouseSensitivity(float sensitivity);
 void ThirdPersonCamera_SetControllerSensitivity(float sensitivity);
 void ThirdPersonCamera_SetPitchLimits(float minPitch, float maxPitch);
