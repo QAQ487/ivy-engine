@@ -361,6 +361,8 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
               vc->shadowVolume && !volumeMode ? "Needs Shadow Mode: Volume" : nullptr },
             { ICON_FA_ANCHOR, "In Place", &vc->rootMotionInPlace,
               vc->rootMotionInPlace && !vc->playAnimation ? "Needs Animate" : nullptr },
+            { ICON_FA_PALETTE, "Vertex Colors", &vc->vertexColors,
+              vc->vertexColors && vc->playAnimation ? "Not on skinned meshes" : nullptr },
         };
         Mark(insp::ToggleRow(toggles, IM_ARRAYSIZE(toggles)), dirty);
 

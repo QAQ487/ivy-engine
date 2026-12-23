@@ -391,6 +391,8 @@ ScriptApi_Visual_CrossFadeClip(visual, "Run", true, 0.25f);
 
 If the script also moves the object to where the old clip left the character (for example under its hips after a dive), pass `true` as the last argument so the fading pose stays where it was instead of moving with the object.
 
+**Vertex Colors** in the Visual section (`visual.vertexColors`) tints a static mesh with the vertex colours stored in its FBX, for example baked light. It is off by default because some art packs keep masks there.
+
 **Glow** in the Visual section (`visual.emission`, `[r, g, b]`, 0–10) makes a mesh shine without using a light slot, e.g. neon signs or lit windows. Values above 1 give stronger bloom. It is one colour for the whole mesh, does not light other objects, and the deferred shading path ignores it.
 
 ### Look — `Material`

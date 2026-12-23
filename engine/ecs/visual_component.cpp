@@ -359,6 +359,8 @@ std::string VisualComponent::Serialize() const {
         j["cullDistance"] = cullDistance;
     if (shadowVolume)
         j["shadowVolume"] = true;
+    if (vertexColors)
+        j["vertexColors"] = true;
     if (rootMotionInPlace)
         j["rootMotion"] = root_motion::ModeName(root_motion::Mode::InPlace);
     if (alphaCutoff > 0.0f)
@@ -437,6 +439,8 @@ void VisualComponent::Deserialize(const std::string& jsonStr) {
         }
         shadowVolume = j.contains("shadowVolume") && j["shadowVolume"].is_boolean()
             && j["shadowVolume"].get<bool>();
+        vertexColors = j.contains("vertexColors") && j["vertexColors"].is_boolean()
+            && j["vertexColors"].get<bool>();
         rootMotionInPlace = false;
         if (j.contains("rootMotion") && j["rootMotion"].is_string()) {
             root_motion::Mode mode = root_motion::Mode::Clip;

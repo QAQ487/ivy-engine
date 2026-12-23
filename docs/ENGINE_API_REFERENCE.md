@@ -2123,6 +2123,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool TryGetClipRootDelta(const std::string& animName, DirectX::XMFLOAT3& out);`
 - `static std::unique_ptr<Model3D> CreateAnimInstanceFrom(const Model3D& shared);`
 - `bool LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors);`
+- `ID3D11Buffer* TintedVertexBuffer();`
 - `bool EnsureShadowVolume(const char* debugName);`
 - `bool ShadowVolumeNeedsCpuRefresh() const;`
 - `void ReleaseShadowVolumeInstanceData();`

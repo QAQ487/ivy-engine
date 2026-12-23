@@ -98,6 +98,8 @@ void Model3D::Release() {
 
 	// Release D3D11 resources
 	if (m_pVB) { m_pVB->Release(); m_pVB = nullptr; }
+	if (m_pTintedVB) { m_pTintedVB->Release(); m_pTintedVB = nullptr; }
+	m_vertexColors.clear();
 	if (m_pIB) { m_pIB->Release(); m_pIB = nullptr; }
 	if (m_pSRV) { m_pSRV->Release(); m_pSRV = nullptr; }
 	m_indexCount = 0;
@@ -430,6 +432,7 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 	};
 
 	FbxShared& shared = GetFbxShared();
+	bool hasVertexColors = false;
 
 	// Import
 	FbxImporter* importer = FbxImporter::Create(shared.mgr, "");
@@ -683,6 +686,32 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 				FbxLayerElement::EMappingMode nMap = nElem ? nElem->GetMappingMode() : FbxLayerElement::eNone;
 				FbxLayerElement::EReferenceMode nRef = nElem ? nElem->GetReferenceMode() : FbxLayerElement::eDirect;
 
+				// First vertex colour set (white without one), used by Visuals with vertexColors.
+				// RGB only: exporters often leave the alpha at 0.
+				FbxLayerElementVertexColor* cElem =
+					mesh->GetElementVertexColorCount() > 0 ? mesh->GetElementVertexColor(0) : nullptr;
+				auto vertexColor = [&] (int p, int pvIndex, int cp) -> XMFLOAT3 {
+					if (!cElem) return { 1.0f, 1.0f, 1.0f };
+					int idx = 0;
+					switch (cElem->GetMappingMode()) {
+					case FbxLayerElement::eByPolygonVertex: idx = pvIndex; break;
+					case FbxLayerElement::eByControlPoint:  idx = cp; break;
+					case FbxLayerElement::eByPolygon:       idx = p; break;
+					case FbxLayerElement::eAllSame:         break;
+					default: return { 1.0f, 1.0f, 1.0f };
+					}
+					if (cElem->GetReferenceMode() != FbxLayerElement::eDirect) {
+						if (idx >= cElem->GetIndexArray().GetCount()) return { 1.0f, 1.0f, 1.0f };
+						idx = cElem->GetIndexArray().GetAt(idx);
+					}
+					if (idx < 0 || idx >= cElem->GetDirectArray().GetCount()) return { 1.0f, 1.0f, 1.0f };
+					const FbxColor c = cElem->GetDirectArray().GetAt(idx);
+					auto channel = [] (double v) {
+						return std::isfinite(v) ? (std::max)(static_cast<float>(v), 0.0f) : 1.0f;
+					};
+					return { channel(c.mRed), channel(c.mGreen), channel(c.mBlue) };
+				};
+
 				// Assign materials (per polygon)
 				FbxLayerElementMaterial* mElem = mesh->GetElementMaterialCount() > 0 ? mesh->GetElementMaterial(0) : nullptr;
 				auto getPolygonMaterial = [&] (int p) -> FbxSurfaceMaterial* {
@@ -833,6 +862,13 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 						m_verticesCPU.emplace_back(tri[order[1]]);
 						m_verticesCPU.emplace_back(tri[order[2]]);
 
+						hasVertexColors |= cElem != nullptr;
+						for (int c = 0; c < 3; ++c) {
+							const int src = order[c];
+							const int corner = (src == 0) ? 0 : (src == 1 ? i : i + 1);
+							m_vertexColors.push_back(vertexColor(p, pvBase + corner, cpIdxTri[src]));
+						}
+
 						// CP index: skinned meshes only (non-skinned must not alias skin CP buffer)
 						if (meshIsSkinned && itSkinBase != cpBase.end()) {
 							m_cpIndexOfVertex.emplace_back(cpBaseOffset + cpIdxTri[order[0]]);
@@ -875,6 +911,8 @@ bool Model3D::LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors) {
 		for (int i = 0; i < n->GetChildCount(); ++i) Traverse(n->GetChild(i));
 	};
 	Traverse(m_baseScene->GetRootNode());
+	if (!hasVertexColors)
+		std::vector<XMFLOAT3>().swap(m_vertexColors);
 
 	if (m_verticesCPU.empty() || m_cpIndexOfVertex.size() != m_verticesCPU.size()) {
 		reportError(L"FBX has no valid polygons.");
@@ -1077,6 +1115,34 @@ void Model3D::ScaleBoneAndChildren(fbxsdk::FbxNode* bone, const fbxsdk::FbxDoubl
 	}
 }
 
+ID3D11Buffer* Model3D::TintedVertexBuffer() {
+	if (m_pTintedVB)
+		return m_pTintedVB;
+	// Skinned meshes rewrite or share their buffer: drawn without the colours.
+	if (m_vbDynamic || m_isAnimInstance || m_vertexColors.empty()
+		|| m_vertexColors.size() != m_verticesCPU.size())
+		return m_pVB;
+
+	std::vector<VertexPNTC> tinted = m_verticesCPU;
+	for (size_t i = 0; i < tinted.size(); ++i) {
+		tinted[i].Diffuse.x *= m_vertexColors[i].x;
+		tinted[i].Diffuse.y *= m_vertexColors[i].y;
+		tinted[i].Diffuse.z *= m_vertexColors[i].z;
+	}
+	D3D11_BUFFER_DESC bd {};
+	bd.Usage = D3D11_USAGE_IMMUTABLE;
+	bd.ByteWidth = static_cast<UINT>(tinted.size() * sizeof(VertexPNTC));
+	bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	D3D11_SUBRESOURCE_DATA init {};
+	init.pSysMem = tinted.data();
+	if (FAILED(GetDevice()->CreateBuffer(&bd, &init, &m_pTintedVB))) {
+		m_pTintedVB = nullptr;
+		m_vertexColors.clear();  // do not retry every draw
+		return m_pVB;
+	}
+	return m_pTintedVB;
+}
+
 void Model3D::SetPosition(const XMFLOAT3& p) { m_position = p; }
 void Model3D::SetRotateEulerDeg(const XMFLOAT3& rDeg) { m_rotateDeg = rDeg; }
 void Model3D::SetScale(const XMFLOAT3& s) { m_scale = s; }
@@ -1261,7 +1327,8 @@ void Model3D::Draw() {
 
 	UINT stride = sizeof(VertexPNTC);
 	UINT offset = 0;
-	GetDeviceContext()->IASetVertexBuffers(0, 1, &m_pVB, &stride, &offset);
+	ID3D11Buffer* vertexBuffer = m_useVertexColors ? TintedVertexBuffer() : m_pVB;
+	GetDeviceContext()->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
 	GetDeviceContext()->IASetIndexBuffer(m_pIB, DXGI_FORMAT_R32_UINT, 0);
 	GetDeviceContext()->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 

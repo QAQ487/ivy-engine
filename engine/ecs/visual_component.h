@@ -72,6 +72,9 @@ public:
     // JSON rootMotion: "clip" (default, not written) / "inPlace" (root bone kept over its
     // first-frame X / Z, engine/rendering/model/root_motion.h; the script moves the object).
     bool rootMotionInPlace = false;
+    // Multiply the FBX vertex colours into the albedo (Model3D::SetVertexColors). Sits in the
+    // padding after the bools above: the class layout scripts were built with is unchanged.
+    bool vertexColors = false;
     // Foliage cut-out (Model3D::SetCutout). alphaCutoff 0 = opaque (default).
     float alphaCutoff = 0.0f;
     float translucency = 0.0f;
