@@ -485,6 +485,8 @@ exit /b 0</Command>
     <ClInclude Include="engine\ecs\effect_system_flush.h" />
     <ClInclude Include="engine\ecs\visual_system.h" />
     <ClInclude Include="engine\ecs\audio_listener_component.h" />
+    <ClInclude Include="engine\ecs\patrol_component.h" />
+    <ClInclude Include="engine\ai\patrol_route.h" />
     <ClInclude Include="engine\audio\audio_listener_sync.h" />
     <ClInclude Include="engine\ecs\game_object.h" />
     <ClInclude Include="engine\ecs\game_object_search.h" />
@@ -529,6 +531,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\ecs\spot_light_component.h" />
     <ClInclude Include="engine\editor\light_gizmo.h" />
     <ClInclude Include="engine\editor\camera_gizmo.h" />
+    <ClInclude Include="engine\editor\patrol_gizmo.h" />
     <ClInclude Include="engine\scene\scene_camera.h" />
     <ClInclude Include="engine\scene\scene_lighting.h" />
     <ClInclude Include="engine\scripting\script_dll_register.h" />
@@ -702,6 +705,7 @@ exit /b 0</Command>
     <ClCompile Include="engine\ecs\effect_system_flush.cpp" />
     <ClCompile Include="engine\ecs\visual_system.cpp" />
     <ClCompile Include="engine\ecs\audio_listener_component.cpp" />
+    <ClCompile Include="engine\ecs\patrol_component.cpp" />
     <ClCompile Include="engine\audio\audio_listener_sync.cpp" />
     <ClCompile Include="engine\ecs\game_object.cpp" />
     <ClCompile Include="engine\ecs\tag_registry.cpp" />
@@ -728,6 +732,7 @@ exit /b 0</Command>
     <ClCompile Include="engine\ecs\spot_light_component.cpp" />
     <ClCompile Include="engine\editor\light_gizmo.cpp" />
     <ClCompile Include="engine\editor\camera_gizmo.cpp" />
+    <ClCompile Include="engine\editor\patrol_gizmo.cpp" />
     <ClCompile Include="engine\scene\scene_camera.cpp" />
     <ClCompile Include="engine\scene\scene_lighting.cpp" />
     <ClCompile Include="engine\rendering\model\model.cpp" />
@@ -814,6 +819,7 @@ exit /b 0</Command>
     <ClInclude Include="samples\scripts\SampleCameraTourScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\camera_tour_math.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleOscillateScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClInclude Include="samples\scripts\SamplePatrolScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleDropperScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
@@ -823,6 +829,7 @@ exit /b 0</Command>
     <ClCompile Include="samples\scripts\SampleTriggerLogScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleCameraTourScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
+    <ClCompile Include="samples\scripts\SamplePatrolScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" Condition="'$(Configuration)|$(Platform)'=='Debug|x64' Or '$(IvySampleScripts)'=='true'" />

@@ -116,10 +116,12 @@
 #include "engine/ecs/camera_component.h"
 #include "engine/editor/light_gizmo.h"
 #include "engine/editor/camera_gizmo.h"
+#include "engine/editor/patrol_gizmo.h"
 #include "engine/ecs/collider_component_access.h"
 #include "engine/ecs/effect_component.h"
 #include "engine/ecs/audio_component.h"
 #include "engine/ecs/audio_listener_component.h"
+#include "engine/ecs/patrol_component.h"
 #include "engine/ecs/model_asset_cache.h"
 #include "engine/rendering/model/model_util.h"
 #include "engine/scene/scene_runtime.h"
@@ -698,6 +700,39 @@ void SpawnChildGameObject(GameObject* parent) {
     g_selUiElement = nullptr;
     const int index = static_cast<int>(parent->GetChildren().size()) - 1;
     EditorUndo_PushCreate(raw, parent, index);
+    EngineGUI_MarkSceneDirty();
+    SyncSceneRuntime();
+}
+
+void SpawnWaypoint(GameObject* route) {
+    if (!route) return;
+    // 2 m past the last point, in the direction of the last leg (+Z when there is none).
+    int count = 0;
+    DirectX::XMFLOAT3 last = { 0.0f, 0.0f, 0.0f }, beforeLast = last;
+    for (const auto& child : route->GetChildren()) {
+        const auto* t = child ? child->GetComponent<engine::Transform>() : nullptr;
+        if (!t || !child->GetComponent<WaypointComponent>()) continue;
+        beforeLast = last;
+        last = t->localPosition;
+        ++count;
+    }
+    auto node = std::make_unique<GameObject>("Waypoint " + std::to_string(count + 1));
+    auto* transform = node->AddComponent<engine::Transform>();
+    if (count > 0) {
+        float dx = count > 1 ? last.x - beforeLast.x : 0.0f;
+        float dz = count > 1 ? last.z - beforeLast.z : 0.0f;
+        const float length = std::sqrt(dx * dx + dz * dz);
+        dx = length > 0.001f ? dx / length : 0.0f;
+        dz = length > 0.001f ? dz / length : 1.0f;
+        transform->localPosition = { last.x + dx * 2.0f, last.y, last.z + dz * 2.0f };
+    }
+    node->AddComponent<WaypointComponent>();
+
+    GameObject* raw = node.get();
+    route->AddChild(std::move(node));
+    g_selNode = raw;
+    g_selUiElement = nullptr;
+    EditorUndo_PushCreate(raw, route, static_cast<int>(route->GetChildren().size()) - 1);
     EngineGUI_MarkSceneDirty();
     SyncSceneRuntime();
 }
@@ -1823,11 +1858,13 @@ static void DrawSelectionHighlight() {
     if (!EngineGUI_PreferPlayVisuals()) {
         LightGizmo::DrawSceneLights(g_sceneNodes, drawer);
         CameraGizmo::DrawSceneCameras(g_sceneNodes, drawer);
+        PatrolGizmo::DrawSceneRoutes(g_sceneNodes, g_selNode, drawer);
     }
 
     if (g_selNode && !EngineGUI_PreferPlayVisuals()) {
         if (const engine::Transform* t = g_selNode->GetComponent<engine::Transform>()) {
-            if (!NodeHasLightComponent(g_selNode) && !NodeHasCameraComponent(g_selNode)) {
+            if (!NodeHasLightComponent(g_selNode) && !NodeHasCameraComponent(g_selNode)
+                && !g_selNode->GetComponent<WaypointComponent>()) {
                 Model3D* model = nullptr;
                 if (auto* vc = g_selNode->GetComponent<VisualComponent>())
                     model = vc->GetModel();

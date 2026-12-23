@@ -101,6 +101,7 @@
 #include "engine/ecs/effect_component.h"
 #include "engine/ecs/audio_component.h"
 #include "engine/ecs/audio_listener_component.h"
+#include "engine/ecs/patrol_component.h"
 #include "engine/ecs/model_asset_cache.h"
 #include "engine/rendering/model/model_util.h"
 #include "engine/scene/scene_runtime.h"

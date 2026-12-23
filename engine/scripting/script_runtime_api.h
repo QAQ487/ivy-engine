@@ -25,6 +25,7 @@
 #include "engine/ui/ui_sprite.h"
 #include "engine/ui/ui_text.h"
 #include "engine/scripting/script_post_fx.h"
+#include "engine/ai/patrol_route.h"
 
 #include <cstdint>
 #include <string>
@@ -348,6 +349,12 @@ struct ScriptRuntimeApi {
 
     // v59 - third-person camera wall avoidance (src/app/camera/third_person_camera.h).
     void (*thirdPersonCameraSetCollision)(bool enabled, float radius);
+
+    // v60 - patrol routes (engine/ecs/patrol_component.h). Reads the PatrolRoute on route:
+    // returns how many points it has (0 = null object or no PatrolRoute) and writes at most
+    // capacity of them. outSettings / out may be null.
+    int (*patrolRouteGetPoints)(GameObject* route, patrol::Settings* outSettings,
+                                patrol::Point* out, int capacity);
 };
 
 const ScriptRuntimeApi* ScriptRuntimeApi_GetHost();
@@ -549,6 +556,13 @@ bool ScriptApi_TerrainSampleHeight(float x, float z, float* outHeight,
 // simulating from rest. Returns how many cloths were reset. Touches other objects:
 // call it only from scripts that are not Update_IsParallelSafe.
 int ScriptApi_ClothReset(GameObject* object = nullptr);
+
+// v60 - patrol routes: reads the points (world positions, now) and settings of the
+// PatrolRoute component on route. Returns the number of points and writes at most capacity
+// of them; call with out = nullptr, capacity = 0 to size a buffer. 0 on older hosts. Follow
+// them with patrol::Update (engine/ai/patrol_route.h) and one patrol::Cursor per mover.
+int ScriptApi_PatrolRouteGetPoints(GameObject* route, patrol::Settings* outSettings,
+                                   patrol::Point* out, int capacity);
 void ScriptApi_CameraSetPosition(DirectX::XMFLOAT3 position);
 void ScriptApi_CameraSetTarget(DirectX::XMFLOAT3 target);
 void ScriptApi_CameraSetUp(DirectX::XMFLOAT3 up);

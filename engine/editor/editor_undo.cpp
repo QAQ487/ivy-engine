@@ -7,6 +7,7 @@
 #include "engine/core/engine_gui_internal.h"
 #include "engine/ecs/audio_component.h"
 #include "engine/ecs/audio_listener_component.h"
+#include "engine/ecs/patrol_component.h"
 #include "engine/ecs/billboard_component.h"
 #include "engine/ecs/terrain_component.h"
 #include "engine/ecs/cloth_component.h"
@@ -472,6 +473,8 @@ void RemoveComponentByTypeName(GameObject* node, const std::string& typeName) {
 	else if (typeName == "Billboard") node->RemoveComponent<BillboardComponent>();
 	else if (typeName == "Terrain") node->RemoveComponent<TerrainComponent>();
 	else if (typeName == "Cloth") node->RemoveComponent<ClothComponent>();
+	else if (typeName == "Waypoint") node->RemoveComponent<WaypointComponent>();
+	else if (typeName == "PatrolRoute") node->RemoveComponent<PatrolRouteComponent>();
 	else if (typeName == "SpriteRenderer") node->RemoveComponent<SpriteRendererComponent>();
 	else if (typeName == "SpriteAnimator") node->RemoveComponent<SpriteAnimatorComponent>();
 	else if (typeName == "Effect") node->RemoveComponent<EffectComponent>();

@@ -67,6 +67,8 @@
 - [ ] #9 Lightmap（第二組 UV）。
 - [x] #4 第三人稱鏡頭避牆：`ThirdPersonCamera_SetCollision`（v59，預設關；`SamplePlayerScript` 欄位 `cameraCollision`）。
 - [x] #2 平面反射：場景 `render.reflection`（一個水平面，forward 限定）＋ 物件 `visual.reflection`／`reflectionBlur`。未做：斜面／牆身鏡、deferred、Effekseer 倒影。
+- [ ] #10 Release 版香港街左邊有霧帶、Debug 冇：2026-12-23 用 `5df598a` 重現唔到。固定鏡頭開霧，Release runtime 同 Release editor（Edit 視圖）都冇單邊霧帶；關霧時 Debug 同 Release runtime 畫面一致。仲未比較：Release 入面跟住玩家行嘅第三身鏡頭（測試副本冇夾得上嘅 Release `GameScripts.dll`）。場景檔而家 `fogEnabled: false`，但 `gen_hk_street.py` 寫 `True`，再跑 generator 會開返霧。換上 #8 嗰批舊 `.cso` 亦冇出現，所以原因未知。要喺原本見到嘅電腦用新 build 再睇；仲有就影圖，記低係 editor 定 runtime、視窗大小同顯示卡。
+- [x] Lucy（12 件 mesh × 22 骨）之前行 CPU skinning：GPU 調色盤改為只計有郁頂點嘅（mesh、骨）配對，264 格變 44 格（上限 128）。香港街 Release（1280×720，RTX 3060）：update 4.4 → 0.33 ms，GPU 7.7 → 0.9 ms。Linux：`tests/skin_palette_test.cpp`。
 
 ## 已列入目前 backlog（尚未驗收完成）
 
@@ -187,15 +189,15 @@
   - 待 Windows 確認：示範場景每次射之前網即刻返到靜止；`resetNet` 改 0 網會繼續郁；舊 `GameScripts.dll`（v53）照舊載入。
 - 步驟 5／6（標題畫面 loop、足球動作場景）：2026-12-07 連素材搬去獨立 game repo，唔再係引擎待辦。留喺引擎嘅部分係 `visual.rootMotion: "inPlace"` 同 ScriptRuntimeApi v57（`ScriptApi_Visual_SetRootMotion`／`GetClipRootDelta`，Linux：`tests/root_motion_test.cpp`），Windows 驗收見上面清單。
 
-## AI 系統套件（source audit：引擎內全部 missing）
+## AI 系統套件（source audit；Waypoint 已做，其餘 missing）
 
-`engine/`、`src/`、`game/` 冇 Blackboard、BehaviorTree、Perception、EQS、Waypoint、NavMesh、pathfinding。Village & Goblin 嘅源碼唔喺呢個 repo，遊戲自己有冇 A* 無法喺度核實。
+`engine/`、`src/`、`game/` 冇 Blackboard、BehaviorTree、Perception、EQS、NavMesh、pathfinding（Waypoint 已做）。Village & Goblin 嘅源碼唔喺呢個 repo，遊戲自己有冇 A* 無法喺度核實。
 
 可重用 hooks：`PhysicsSystem_Raycast`／script `physicsRaycast`、2D `physics2DRaycast`；`DebugSystem`（collision viz、time scale、overlay）；`DebugDrawer`（box／sphere／capsule／cylinder／line）；script `debugDrawLine`、`debugDrawSphereWire`、`lineSpriteDraw`；collider ignore 同 `OnTriggerEnter`／`Exit`；`ComponentFactory`。
 
-建議實作次序：Waypoint → Perception → BT／Blackboard → EQS。Debug visualization 跟住對應系統一齊做，唔好先做一個空視圖。
+建議實作次序：Perception → BT／Blackboard → EQS。Debug visualization 跟住對應系統一齊做，唔好先做一個空視圖。
 
-- [ ] **Waypoint component＋PatrolRoute**：editor 邏輯 marker（位置＋可選 tag）、路線陣列／current index、到達後 next。引擎內 missing。
+- [x] **Waypoint component＋PatrolRoute**（2026-12-23）：路線點係 `PatrolRoute` 物件嘅子物件（`Waypoint`，可設停留秒數），次序跟 Hierarchy；模式 loop／pingPong／once。Inspector **Add Point**、Edit 視圖路線線條。Script 用 `ScriptApi_PatrolRouteGetPoints`（v60）＋`patrol::Update`，每個角色自己一個 `Cursor`，可以共用路線。示範：`scene_patrol_demo.json`＋`SamplePatrolScript`。Linux：`tests/patrol_route_test.cpp`。未做：避開障礙（冇 pathfinding）、2D 平面（XY）、喺 viewport 直接點選路線點。
 - [ ] **Perception**：sight cone＋LOS raycast（可接現有 raycast）；LoseSightRadius > SightRadius 防 flicker，結果寫入 Blackboard。引擎內 missing。
 - [ ] **Blackboard**：key-value 短期記憶。引擎內 missing；同 BT 一齊定最小 scope。
 - [ ] **BehaviorTree runner**：Selector／Sequence／Task／Decorator＋Blackboard condition；abort 機制後補。引擎內 missing。
@@ -323,9 +325,9 @@
 
 - [x] **`GameObject` 佈局係冇版本保護嘅 ABI**（source 已做；等 Windows 驗收）：`GameScripts.dll` 匯出 `IvyScriptAbiLayout`（手動 `kAbiRevision`＋`_ITERATOR_DEBUG_LEVEL`／`_DEBUG`＋共用類型嘅 `sizeof`），`ScriptFactory::LoadScriptDll` 唔一致就拒絕載入並講原因（Debug／Release 唔夾，或者 engine header 改咗要重 build）；冇呢個匯出嘅舊 DLL 照載但會警告。`engine/scripting/script_abi_layout.h`／`script_abi_fill.h`，Linux：`tests/script_abi_layout_test.cpp`。仍然存在：script 用 inline 成員本身（只係而家會即刻報錯，唔會靜靜雞壞）；`/MTd` 跨 DLL heap 推斷未證實。
 - [ ] **音效冇快取、冇串流**（快取已做，Terry 2026-12-14 喺 Windows 確認：`engine/audio/file_cache.h`，解碼後嘅 WAV 按檔案共用，大細／寫入時間變就重讀，換場景丟棄冇人用嘅；串流、OGG 未做）：原問題：`PlaySFX3D` 等每次播都由碟同步讀成個 WAV；同一 id 會先 `Stop` 舊嗰個，同一音效唔可以疊住播；BGM 都係成個讀入記憶體；只支援 WAV。
-- [ ] **Runtime 直接讀 FBX**：`model.cpp` 喺 runtime 用 FBX SDK 解析，遊戲包要帶 `libfbxsdk.dll`。可以跟紋理 BC7 cook 一樣，Build 時轉成二進制 mesh 格式。
+- [ ] **Runtime 直接讀 FBX**：`model.cpp` 喺 runtime 用 FBX SDK 解析，遊戲包要帶 `libfbxsdk.dll`。可以跟紋理 BC7 cook 一樣，Build 時轉成二進制 mesh 格式。 2026-12-23 量度（Release）：`scene_hk_street` 載入約 4.7 秒，118 個 FBX；獨立程式淨計 FBX SDK 匯入＋轉軸約 1.6 秒；取樣見到 `LoadFBXInternal` 扣除讀圖後約佔四成，即係 cook 之後最多慳大約 2 秒。
 
-### Script API 缺口（審計時 `ScriptRuntimeApi` v49；而家 v58）
+### Script API 缺口（審計時 `ScriptRuntimeApi` v49；而家 v60）
 
 - [x] 3D Rigidbody：`ScriptApi_RigidbodyGet/SetVelocity`、`Get/SetAngularVelocity`、`AddForce`、`AddTorque`（v50；source 已做，等 Windows 驗收）
 - [x] 按名／tag 搵 GameObject：`ScriptApi_FindGameObjectByName`、`ScriptApi_FindGameObjectsByTag`（v50；深度優先、scene 次序、包括生成嘅 prefab；`engine/ecs/game_object_search.h`，Linux：`tests/game_object_search_test.cpp`）
@@ -369,7 +371,7 @@ PBR 球場已由引擎待辦移除：倉庫只有 PBR shader 同 `testbed/rom/sc
 2026-12-14 更新。
 
 1. **mesh cook**（runtime 唔再讀 FBX）→ 非同步載入場景。
-2. 玩法：AI 套件（Waypoint → Perception → BT／Blackboard → EQS）。
+2. 玩法：AI 套件（Waypoint 已做；下一項 Perception → BT／Blackboard → EQS）。
 3. 地形碰撞手感（先喺 Windows 記低具體現象）。
 4. 有需要先做：音效串流／OGG、CSM 低優先項、World-space UI（驗收範圍待設計）。
 5. 有空先清最上面剩低嘅驗收小項。

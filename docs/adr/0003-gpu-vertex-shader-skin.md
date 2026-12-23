@@ -9,3 +9,5 @@ Y Bot is two skinned meshes (`Alpha_Surface` + `Alpha_Joints`) sharing one skele
 `FbxAMatrix::MultT` is row-vector × matrix, same as DirectXMath `XMVector3Transform`. Palette matrices are stored as `FbxToXM` and transposed only in `Shader_SetSkinPalette` (same as WVP). An extra CPU-side transpose applies Mᵀ and scatters the mesh.
 
 **Considered Options**: Faster CPU skin (will not hit 32). Compute skin (no existing compute path). A “simpler” GPU bind (already produced scatter).
+
+**Update 2026-12-23**: only (mesh, bone) pairs that move a vertex get a palette slot (`engine/rendering/model/skin_palette.h`). A character split into 12 meshes on 22 bones needed 264 slots under `meshCount * boneCount`, over the 128 limit, and silently fell back to CPU skin; it uses 44. The skin formula is unchanged.

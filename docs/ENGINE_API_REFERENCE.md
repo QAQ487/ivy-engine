@@ -1,7 +1,7 @@
 # Ivy Engine — Complete Ability & API Reference
 
 Exhaustive catalog of **Ivy Engine** capabilities and public functions,
-scanned from every header under `engine/` and `src/app/` (219 headers; regenerate to refresh).
+scanned from every header under `engine/` and `src/app/` (225 headers; regenerate to refresh).
 
 **Learning how to use the engine?** Start with [`ENGINE_USER_GUIDE.md`](ENGINE_USER_GUIDE.md) (humans).  
 For JSON schemas, source map, and change rules, see [`AGENTS.md`](../AGENTS.md) (AI agents).
@@ -258,6 +258,10 @@ Full C++ signatures for every `ScriptApi_*` function are listed under `engine/sc
 Declarations below were machine-extracted from public headers under `engine/` and `src/app/`.
 Constructors, destructors, and some `private:` helpers declared in headers may appear.
 Vendor header `WICTextureLoader11.h` is omitted.
+
+### `engine/ai/patrol_route.h`
+**Types:** Point, Settings, Cursor, Step
+**Enums:** Mode
 
 ### `engine/audio/audio_listener_sync.h`
 **Types:** GameObject
@@ -835,6 +839,14 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void RebuildFolderTree();`
 - `static std::string FolderPathForDef(const ObjectDef& def);`
 
+### `engine/ecs/patrol_component.h`
+**Types:** WaypointComponent, PatrolRouteComponent
+- `std::string Serialize() const override;`
+- `void Deserialize(const std::string& jsonStr) override;`
+- `std::string Serialize() const override;`
+- `void Deserialize(const std::string& jsonStr) override;`
+- `std::vector<patrol::Point> CollectPoints() const;`
+
 ### `engine/ecs/physics2d_components.h`
 **Types:** Rigidbody2DComponent, Collider2DComponent
 **Enums:** BodyType2D, Shape2D
@@ -1121,6 +1133,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `std::unique_ptr<GameObject> CreateCameraObject(bool debugFly = false);`
 - `void SpawnRootGameObject(std::unique_ptr<GameObject> node);`
 - `void SpawnChildGameObject(GameObject* parent);`
+- `void SpawnWaypoint(GameObject* route);`
 - `std::unique_ptr<GameObject> DuplicateGameObject(const GameObject& src);`
 - `void SpawnDuplicate(GameObject* source);`
 - `void DeleteGameObject(GameObject* toDelete, bool recordUndo = true);`
@@ -1324,6 +1337,10 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `Result ComputeReferencedAssets(const Options& options);`
 - `std::string ExtractStrings(const std::string& bytes);`
 - `std::vector<std::string> CollectRomTokens(const std::string& text, bool strictStart = true);`
+
+### `engine/editor/patrol_gizmo.h`
+**Types:** DebugDrawer, GameObject
+- `void DrawSceneRoutes(const std::vector<std::unique_ptr<GameObject>>& roots, const GameObject* selected, DebugDrawer& drawer);`
 
 ### `engine/editor/playable_package_builder.h`
 **Types:** Prefs, Request
@@ -2192,6 +2209,9 @@ Vendor header `WICTextureLoader11.h` is omitted.
 **Types:** Shift
 **Enums:** Mode
 
+### `engine/rendering/model/skin_palette.h`
+**Types:** Map
+
 ### `engine/rendering/particle/particle_system.h`
 **Types:** ID3D11ShaderResourceView, ParticleEmitterConfig, ParticlePool, ParticleEmitter, ParticleSystem
 **Enums:** ParticleShape, ParticleSimulationSpace, ParticleBillboardBlendMode
@@ -2616,6 +2636,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool ScriptApi_InputSaveBindings();`
 - `bool ScriptApi_TerrainSampleHeight(float x, float z, float* outHeight, DirectX::XMFLOAT3* outNormal = nullptr);`
 - `int ScriptApi_ClothReset(GameObject* object = nullptr);`
+- `int ScriptApi_PatrolRouteGetPoints(GameObject* route, patrol::Settings* outSettings, patrol::Point* out, int capacity);`
 - `void ScriptApi_CameraSetPosition(DirectX::XMFLOAT3 position);`
 - `void ScriptApi_CameraSetTarget(DirectX::XMFLOAT3 target);`
 - `void ScriptApi_CameraSetUp(DirectX::XMFLOAT3 up);`

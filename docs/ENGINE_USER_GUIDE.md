@@ -93,7 +93,7 @@ You should get a window (design size **1920×1080**). The editor opens a **conte
 1. Run **IvyEngine**. If a recent external project opens instead, use **File → Open Testbed**. With no recent project, a Debug build opens `testbed/` on its own.
 2. The startup scene is the sample menu inside `testbed/rom/scene/`. Its buttons load the terrain demo and the 2D sprite sample; the 2D physics and top-down scenes are in the same folder. The feature showcase scenes (`scene_appeal_*.json`: cloth, terrain, hot reload, culling / LOD, shadows, animation, test bridge and more) are in a separate content project, `ivy-engine-showcase-scene`, not in the testbed.
 3. Press **F2** (or the toolbar Play button) and click **Terrain** in the menu to load `scene_terrain_demo.json`.
-4. Move with **WASD** / left stick (the character always faces where the camera looks: **W** forward, **D** right, **S** back, **A** left), turn the camera and character with the **mouse** / right stick, **Space** to jump; the cursor is hidden while playing (**F6** toggles it). The testbed has no `GameScripts` of its own: script-driven behavior only runs when a script DLL that contains those classes is loaded. The Debug editor and Debug runtime host additionally compile in `SamplePlayerScript` (WASD / jump / third-person camera) `SampleSpinScript` (spinning objects), `SampleShootBallScript` (the shots in the cloth goal demo), `SampleDropperScript` (drops a body again every `interval` seconds), `SampleOscillateScript` (swings an object such as a camera back and forth), `SampleAutoAnimScript` (cycles animation clips, optionally in slow motion), `SamplePostFxScript` (steps through post-processing looks), `SampleSweep2DScript` (moves a kinematic 2D body) and `SampleHudScript` (animates two canvas bars), so the testbed and `ivy-engine-showcase-scene` demo scenes work without any script build; a Release build leaves them still. Reference scripts live in `samples/scripts/`.
+4. Move with **WASD** / left stick (the character always faces where the camera looks: **W** forward, **D** right, **S** back, **A** left), turn the camera and character with the **mouse** / right stick, **Space** to jump; the cursor is hidden while playing (**F6** toggles it). The testbed has no `GameScripts` of its own: script-driven behavior only runs when a script DLL that contains those classes is loaded. The Debug editor and Debug runtime host additionally compile in `SamplePlayerScript` (WASD / jump / third-person camera) `SampleSpinScript` (spinning objects), `SampleShootBallScript` (the shots in the cloth goal demo), `SampleDropperScript` (drops a body again every `interval` seconds), `SampleOscillateScript` (swings an object such as a camera back and forth), `SamplePatrolScript` (walks an object along a patrol route), `SampleAutoAnimScript` (cycles animation clips, optionally in slow motion), `SamplePostFxScript` (steps through post-processing looks), `SampleSweep2DScript` (moves a kinematic 2D body) and `SampleHudScript` (animates two canvas bars), so the testbed and `ivy-engine-showcase-scene` demo scenes work without any script build; a Release build leaves them still. Reference scripts live in `samples/scripts/`.
 5. Press **F2** again to stop Play mode.
 
 ### Keys to remember
@@ -162,6 +162,7 @@ Components are small data + behavior packs attached to an object. Important ones
 | `Billboard` | Always-facing sprite in 3D |
 | `Terrain` | Heightmap ground (hills and valleys from an `.r16` file) |
 | `Cloth` | Simulated cloth (a goal net or a flat sheet) that sags and moves in Play |
+| `PatrolRoute` / `Waypoint` | A route for guards and other movers: the waypoints are its child objects |
 | `Effect` | Effekseer effect on the node |
 | `Camera` | Scene camera |
 | `Audio` | Play one WAV clip on this node (bus, loop, spatial 3D) |
@@ -485,6 +486,18 @@ A **mass-spring** cloth: a grid of small masses joined by springs, simulated eve
 Try it: open `scene_appeal_01_cloth.json` in the `ivy-engine-showcase-scene` project (a full-size goal with frame, pitch and ball, seen from the penalty area) and press Play: the net settles and ripples in a light wind, and every 3 seconds the ball is shot at a different spot of the goal (corners, low and high middle) and caught by the net (`SampleShootBallScript`, compiled into the editor and the Debug runtime host; a Release runtime leaves the ball on the spot). Before each shot the script puts the net back to rest (its `resetNet` property; set it to 0 to let the net keep moving between shots; that scene does, because a reset would also flatten the sheet beside it). The sheet on the left catches a heavy and a light ball that are dropped again every 8 seconds (`SampleDropperScript`).
 - The penalty-kick, freestyle and cross-header loops and the **FOOTBALL FEVER** title screen built on this net are game content: they live in the separate Football Fever content project, not in the testbed.
 - From scripts, `ScriptApi_ClothReset(object)` (ScriptRuntimeApi v54) puts the cloths on an object and its children back to rest, or every cloth in the scene with `nullptr`; in Play they keep simulating from there. Use it to restart a looping title-screen shot.
+
+### Patrol route — `PatrolRoute`, `Waypoint`
+
+A path for a guard or any other mover. The route is one object; its points are its **child objects** with a **Waypoint**, walked in Hierarchy order.
+
+1. Create an object, **Add** → **Patrol Route**.
+2. Press **Add Point** in Properties: it adds a Waypoint child and selects it. Move it with the gizmo, press **Add Point** again for the next one. Reorder points by dragging them in the Hierarchy.
+3. Choose the **Mode**: **Loop** (back to the first point), **Ping-pong** (back and forth) or **Once** (stop at the end). **Arrive** is how close, in metres, counts as reached. A waypoint's **Wait** is the pause there in seconds.
+
+The Edit view draws every route with arrows in walking direction and a ring of the arrive radius; the selected route is brighter and the selected waypoint yellow. Routes are invisible in Play.
+
+The components only hold the path: a script walks it (`ScriptApi_PatrolRouteGetPoints`, ScriptRuntimeApi v60, and `patrol::Update`; see `docs/agent/api/ai.md`). `SamplePatrolScript` is a ready example: set its `route` to the route object's name. Movers walk straight lines and do not avoid obstacles. Try `scene_patrol_demo.json` in the testbed.
 
 ---
 

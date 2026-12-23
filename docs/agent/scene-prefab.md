@@ -91,6 +91,8 @@ JSON type names come from each component's `GetTypeName()` (via `REGISTER_COMPON
 | `AudioListener` | `api:AudioListenerComponent` |
 | `Terrain` | `api:TerrainComponent` (heightmap terrain, ADR 0011; fields below) |
 | `Cloth` | `api:ClothComponent` (mass-spring goal net or sheet, ADR 0012; fields below) |
+| `PatrolRoute` | `api:PatrolRouteComponent` (AI patrol route; its points are child nodes) |
+| `Waypoint` | `api:WaypointComponent` (one point of the parent's `PatrolRoute`) |
 
 ### `Audio` fields
 
@@ -158,6 +160,16 @@ Heightmap terrain (ADR 0011). The node's position places the terrain's (0, 0) co
 | `collision` | `true` | Static heightfield collider on this object, unless it has its own collider component; makes its rigidbody kinematic |
 
 Shaded by the scene's `render.defaultShader`. Script height queries: `api:ScriptApi_TerrainSampleHeight` (v53).
+
+### `PatrolRoute` and `Waypoint` fields
+
+The points of a `PatrolRoute` are the node's direct children that have a `Waypoint`, in `children` order; each needs a `SceneTransform`. Nothing moves by itself: a script follows the route ([`api/ai.md`](api/ai.md)).
+
+| Component | Key | Default | Meaning |
+|-----------|-----|---------|---------|
+| `PatrolRoute` | `mode` | `"loop"` | `loop` (last point → first), `pingPong` (back and forth), `once` (stop at the last point). Anything else reads as `loop` |
+| `PatrolRoute` | `arriveRadius` | `0.3` | Metres (horizontal) from a point that count as reached, 0.05–50 |
+| `Waypoint` | `wait` | `0` | Seconds to pause after arriving, 0–3600 |
 
 ### `Cloth` fields
 

@@ -156,6 +156,12 @@
     <ClInclude Include="engine\ecs\audio_listener_component.h">
       <Filter>engine\ecs</Filter>
     </ClInclude>
+    <ClInclude Include="engine\ecs\patrol_component.h">
+      <Filter>engine\ecs</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\ai\patrol_route.h">
+      <Filter>engine\ecs</Filter>
+    </ClInclude>
     <ClInclude Include="engine\audio\audio_listener_sync.h">
       <Filter>engine\audio</Filter>
     </ClInclude>
@@ -547,6 +553,7 @@
     <ClInclude Include="engine\ecs\spot_light_component.h" />
     <ClInclude Include="engine\editor\light_gizmo.h" />
     <ClInclude Include="engine\editor\camera_gizmo.h" />
+    <ClInclude Include="engine\editor\patrol_gizmo.h" />
     <ClInclude Include="engine\scene\scene_camera.h" />
     <ClInclude Include="engine\scene\scene_lighting.h" />
     <ClInclude Include="engine\scripting\script_fields.h" />
@@ -644,6 +651,9 @@
       <Filter>engine\ecs</Filter>
     </ClCompile>
     <ClCompile Include="engine\ecs\audio_listener_component.cpp">
+      <Filter>engine\ecs</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\ecs\patrol_component.cpp">
       <Filter>engine\ecs</Filter>
     </ClCompile>
     <ClCompile Include="engine\audio\audio_listener_sync.cpp">
@@ -897,6 +907,7 @@
     <ClCompile Include="engine\ecs\spot_light_component.cpp" />
     <ClCompile Include="engine\editor\light_gizmo.cpp" />
     <ClCompile Include="engine\editor\camera_gizmo.cpp" />
+    <ClCompile Include="engine\editor\patrol_gizmo.cpp" />
     <ClCompile Include="engine\scene\scene_camera.cpp" />
     <ClCompile Include="engine\scene\scene_lighting.cpp" />
     <ClCompile Include="src\app\rendering\scene_transition.cpp" />
@@ -993,6 +1004,7 @@
     <ClInclude Include="samples\scripts\SampleCameraTourScript.h" />
     <ClInclude Include="samples\scripts\camera_tour_math.h" />
     <ClInclude Include="samples\scripts\SampleOscillateScript.h" />
+    <ClInclude Include="samples\scripts\SamplePatrolScript.h" />
     <ClInclude Include="samples\scripts\SampleAutoAnimScript.h" />
     <ClCompile Include="samples\scripts\SampleSpinScript.cpp" />
     <ClCompile Include="samples\scripts\SampleDropperScript.cpp" />
@@ -1002,6 +1014,7 @@
     <ClCompile Include="samples\scripts\SampleTriggerLogScript.cpp" />
     <ClCompile Include="samples\scripts\SampleCameraTourScript.cpp" />
     <ClCompile Include="samples\scripts\SampleOscillateScript.cpp" />
+    <ClCompile Include="samples\scripts\SamplePatrolScript.cpp" />
     <ClCompile Include="samples\scripts\SampleAutoAnimScript.cpp" />
     <ClInclude Include="samples\scripts\SampleShootBallScript.h" />
     <ClCompile Include="samples\scripts\SampleShootBallScript.cpp" />

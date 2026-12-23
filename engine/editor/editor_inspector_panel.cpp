@@ -894,6 +894,59 @@ void DrawAudioListener(GameObject* n, AudioListenerComponent* alc, bool& dirty) 
     s.Finish([n] { n->RemoveComponent<AudioListenerComponent>(); });
 }
 
+// -------------------------------------------------------------------- Patrol
+
+// Both return true when "Add Point" was pressed; the caller adds it after the sections are
+// drawn, because that changes the selection.
+bool DrawPatrolRoute(GameObject* n, PatrolRouteComponent* pr, bool& dirty) {
+    bool addPoint = false;
+    Section s(n, "PatrolRoute", ICON_FA_ROUTE, "Patrol Route", insp::Accent::Script, pr, nullptr, dirty);
+    if (s.Open()) {
+        insp::RowLabel(ICON_FA_REPEAT, "Mode", "After the last point");
+        static const char* const kIcons[] = { ICON_FA_REPEAT, ICON_FA_ARROWS_LEFT_RIGHT, ICON_FA_FLAG_CHECKERED };
+        static const char* const kTips[] = { "Loop", "Ping-pong", "Once" };
+        int mode = static_cast<int>(pr->settings.mode);
+        if (insp::ChoiceBar("mode", kIcons, kTips, 3, &mode)) {
+            pr->settings.mode = static_cast<patrol::Mode>(mode);
+            dirty = true;
+        }
+        {
+            insp::PropRow r(ICON_FA_CIRCLE, "Arrive", "Arrive radius: metres from a point that count as reached");
+            Mark(ImGui::DragFloat("##v", &pr->settings.arriveRadius, 0.01f, patrol::kMinArriveRadius,
+                patrol::kMaxArriveRadius, "%.2f", ImGuiSliderFlags_AlwaysClamp), dirty);
+        }
+        char points[16];
+        std::snprintf(points, sizeof(points), "%zu", pr->CollectPoints().size());
+        insp::ReadOnlyRow(ICON_FA_LOCATION_DOT, "Points", "Child objects with a Waypoint, in Hierarchy order", points);
+        addPoint = insp::WideButton(ICON_FA_PLUS, "Add Point", "Add a Waypoint child after the last one");
+    }
+    s.Finish([n] { n->RemoveComponent<PatrolRouteComponent>(); });
+    return addPoint;
+}
+
+bool DrawWaypoint(GameObject* n, WaypointComponent* wp, bool& dirty) {
+    bool addPoint = false;
+    GameObject* parent = n->GetParent();
+    const bool onRoute = parent && parent->GetComponent<PatrolRouteComponent>();
+    Section s(n, "Waypoint", ICON_FA_LOCATION_DOT, "Waypoint", insp::Accent::Script, wp, nullptr, dirty);
+    if (s.Open()) {
+        {
+            insp::PropRow r(ICON_FA_HOURGLASS, "Wait", "Seconds to pause after arriving");
+            Mark(ImGui::DragFloat("##v", &wp->waitSeconds, 0.05f, 0.0f, patrol::kMaxWaitSeconds, "%.2f",
+                ImGuiSliderFlags_AlwaysClamp), dirty);
+        }
+        if (onRoute) {
+            addPoint = insp::WideButton(ICON_FA_PLUS, "Add Point", "Add a Waypoint after the route's last one");
+        } else {
+            const ImVec4 warn = insp::WarningColor();
+            insp::ReadOnlyRow(ICON_FA_TRIANGLE_EXCLAMATION, "Route", "The parent object needs a Patrol Route",
+                "None", &warn);
+        }
+    }
+    s.Finish([n] { n->RemoveComponent<WaypointComponent>(); });
+    return addPoint;
+}
+
 // -------------------------------------------------------------------- Script
 
 void DrawScript(GameObject* n, ScriptComponent* sc, bool& dirty) {
@@ -1524,6 +1577,8 @@ void DrawAddComponent(GameObject* n, bool& dirty) {
     option("Physics", ICON_FA_CIRCLE, "Circle Collider 2D", "Collider2D", !has2D, [&] { n->AddComponent<Collider2DComponent>()->shape = Shape2D::Circle; });
     option("Audio", ICON_FA_VOLUME_HIGH, "Audio", "Audio", !n->GetComponent<AudioComponent>(), [&] { n->AddComponent<AudioComponent>(); });
     option("Audio", ICON_FA_EAR_LISTEN, "Audio Listener", "AudioListener", !n->GetComponent<AudioListenerComponent>(), [&] { n->AddComponent<AudioListenerComponent>(); });
+    option("AI", ICON_FA_ROUTE, "Patrol Route", "PatrolRoute", !n->GetComponent<PatrolRouteComponent>(), [&] { n->AddComponent<PatrolRouteComponent>(); });
+    option("AI", ICON_FA_LOCATION_DOT, "Waypoint", "Waypoint", !n->GetComponent<WaypointComponent>(), [&] { n->AddComponent<WaypointComponent>(); });
     if (!shown)
         ImGui::TextDisabled("None");
     ImGui::EndPopup();
@@ -1583,6 +1638,11 @@ void DrawEditorInspectorPanel(bool playVisuals, bool* open)
             if (auto* bb = n->GetComponent<BillboardComponent>()) DrawBillboard(n, bb, dirty);
             if (auto* tc = n->GetComponent<TerrainComponent>()) DrawTerrain(n, tc, dirty);
             if (auto* cl = n->GetComponent<ClothComponent>()) DrawCloth(n, cl, dirty);
+            GameObject* addPointTo = nullptr;
+            if (auto* pr = n->GetComponent<PatrolRouteComponent>())
+                if (DrawPatrolRoute(n, pr, dirty)) addPointTo = n;
+            if (auto* wp = n->GetComponent<WaypointComponent>())
+                if (DrawWaypoint(n, wp, dirty)) addPointTo = n->GetParent();
 
             DrawAddComponent(n, dirty);
 
@@ -1610,6 +1670,10 @@ void DrawEditorInspectorPanel(bool playVisuals, bool* open)
                 DeleteGameObject(g_selNode);
                 break;
             default:
+                if (addPointTo) {
+                    EditorUndo_DiscardComponentEdit();
+                    SpawnWaypoint(addPointTo);
+                }
                 break;
             }
         }
