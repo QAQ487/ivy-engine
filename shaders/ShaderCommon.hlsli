@@ -51,7 +51,7 @@ cbuffer MaterialBuffer : register(b1)
     float4 Ambient;
     float4 Diffuse; // Diffuse.a = texture flag (1=use, 0=ignore)
     float4 Specular;
-    float4 Emission;
+    float4 Emission; // Emission.a = emission map flag (1 = multiply by t15, 0 = flat colour)
     float Shininess;
     float Roughness;
     float Metallic;

@@ -503,7 +503,7 @@ static void QueueSceneHotLoad(SceneFileMonitor::Version version) {
                 return;
             }
             if ((key == "model" || key == "proxy_model") && value.get<std::string>().size()) models.push_back(value.get<std::string>());
-            if (key != "texture" && key != "texturePath" && key != "normalMap" && key != "rampTexture" && key != "surfaceFxTexture" && key != "font") return;
+            if (key != "texture" && key != "texturePath" && key != "normalMap" && key != "rampTexture" && key != "emissionMap" && key != "surfaceFxTexture" && key != "font") return;
             const auto path = value.get<std::string>();
             if (path.empty()) return;
             const auto file = PathFromUtf8(path);

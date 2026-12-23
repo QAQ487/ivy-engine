@@ -20,7 +20,7 @@ void main(
     float rimPower = max(1.0f, Shininess);
     float3 rimColor = Specular.rgb;
     float rim = EvalLightFacingRim(N, V, inPosOS, 1.0f, rimPower);
-    float3 color = ambient + base.rgb * rimColor * rim + Emission.rgb;
+    float3 color = ambient + base.rgb * rimColor * rim + EvalEmission(inTexCoord);
 
     color = ApplyHeightFog(color, inPosOS);
     outDiffuse = float4(color, base.alpha);

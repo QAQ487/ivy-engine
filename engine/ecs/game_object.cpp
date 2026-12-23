@@ -427,7 +427,11 @@ void GameObject::DrawVisual(bool useRealModel) {
                     if (animStamp)
                         vc->lastDrawnSerial = Lod_GetFrameSerial();
                     const XMFLOAT4 prevEmission = model->GetEmission();
-                    model->SetEmission(vc->emissionGlow);
+                    // A map that failed to load turns the glow off (flat, the whole mesh would shine).
+                    ID3D11ShaderResourceView* emissionMap = vc->GetEmissionMapSRV();
+                    model->SetEmission(vc->emissionMapPath.empty() || emissionMap
+                        ? vc->emissionGlow : XMFLOAT4{ 0.0f, 0.0f, 0.0f, 0.0f });
+                    model->SetEmissionMap(emissionMap);
                     Shader3DVariant variant = vc->shaderOverride.empty()
                         ? RenderSettings_GetDefaultShader()
                         : Shader3DVariantFromId(vc->shaderOverride);
@@ -509,6 +513,7 @@ void GameObject::DrawVisual(bool useRealModel) {
                     model->SetTextureOverride(nullptr);
                     model->ClearMaterialOverride();
                     model->SetEmission(prevEmission);
+                    model->SetEmissionMap(nullptr);
                 }
             }
         }

@@ -997,6 +997,8 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void EnsureAnimInstance();`
 - `void EnsureAnimationsLoaded();`
 - `void ReleaseSurfaceFxTexture();`
+- `ID3D11ShaderResourceView* GetEmissionMapSRV();`
+- `void ReleaseEmissionMap();`
 
 ### `engine/ecs/visual_system.h`
 - `void VisualSystem_UploadSkinning();`

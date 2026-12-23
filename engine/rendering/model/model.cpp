@@ -1201,6 +1201,10 @@ void UnbindRampSlot() {
 	GetDeviceContext()->PSSetShaderResources(6, 1, &nullSRV);
 }
 
+void BindEmissionMapSlot(ID3D11ShaderResourceView* srv) {
+	GetDeviceContext()->PSSetShaderResources(15, 1, &srv);
+}
+
 void InitMaterialDefaults(MATERIAL& mat, bool hasTex, const DirectX::XMFLOAT4& emission) {
 	mat.Diffuse = DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, hasTex ? 1.0f : 0.0f);
 	mat.Ambient = DirectX::XMFLOAT4(0.30f, 0.28f, 0.25f, 0.6f);
@@ -1341,10 +1345,16 @@ void Model3D::Draw() {
 		? m_materialOverride.outlineWidth
 		: 0.003f;
 
+	// Emission.a tells the lit shaders to multiply by the map.
+	const DirectX::XMFLOAT4 emission { m_emissionOverride.x, m_emissionOverride.y, m_emissionOverride.z,
+		m_pEmissionMap ? 1.0f : 0.0f };
+	if (m_pEmissionMap)
+		BindEmissionMapSlot(m_pEmissionMap);
+
 	// Inverted-hull outline pass (toon only; skip during shadow map generation)
 	if (isToon && outlineWidth > 1e-6f && Shadow::GetRenderingLightIndex() < 0) {
 		MATERIAL outlineMat{};
-		InitMaterialDefaults(outlineMat, false, m_emissionOverride);
+		InitMaterialDefaults(outlineMat, false, emission);
 		ApplyMaterialOverride(outlineMat, m_materialOverride);
 		Shader_SetMaterial(outlineMat);
 
@@ -1403,7 +1413,7 @@ void Model3D::Draw() {
 			bool hasTex = m_pTextureOverride || (s.pSRV != nullptr);
 
 			MATERIAL mat{};
-			InitMaterialDefaults(mat, hasTex, m_emissionOverride);
+			InitMaterialDefaults(mat, hasTex, emission);
 			ApplyMaterialOverride(mat, m_materialOverride);
 			Shader_SetMaterial(mat);
 			GetDeviceContext()->DrawIndexed(s.indexCount, s.startIndex, 0);
@@ -1415,7 +1425,7 @@ void Model3D::Draw() {
 		bool hasTex = m_pTextureOverride || m_hasTexture;
 
 		MATERIAL mat{};
-		InitMaterialDefaults(mat, hasTex, m_emissionOverride);
+		InitMaterialDefaults(mat, hasTex, emission);
 		ApplyMaterialOverride(mat, m_materialOverride);
 		Shader_SetMaterial(mat);
 		GetDeviceContext()->DrawIndexed(m_indexCount, 0, 0);
@@ -1426,6 +1436,8 @@ void Model3D::Draw() {
 		if (savedRasterizer) savedRasterizer->Release();
 	}
 
+	if (m_pEmissionMap)
+		BindEmissionMapSlot(nullptr);
 	if (bindNormal)
 		UnbindNormalMapSlot();
 	if (bindRamp)

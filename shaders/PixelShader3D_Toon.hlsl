@@ -62,7 +62,7 @@ void main(
     float rim = EvalLightFacingRim(N, V, inPosOS, RimStrength, 3.0f);
     ambient *= ShadowAmbientScale(overallShadow);
 
-    float3 color = ambient + lit + sumCelSpec + Emission.rgb + base.rgb * Specular.rgb * rim;
+    float3 color = ambient + lit + sumCelSpec + EvalEmission(inTexCoord) + base.rgb * Specular.rgb * rim;
 
     color = ApplyHeightFog(color, inPosOS);
     outDiffuse = float4(color, base.alpha);

@@ -384,6 +384,17 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
                 dirty = true;
             }
         }
+        {
+            std::string map = vc->emissionMapPath;
+            if (insp::AssetField(ICON_FA_IMAGE, "Glow Map", "Texture multiplied by Glow: black parts do not shine",
+                    map, kTextureExts, IM_ARRAYSIZE(kTextureExts))) {
+                DirectX::XMFLOAT4& glow = vc->emissionGlow;
+                if (vc->emissionMapPath.empty() && !map.empty() && glow.x + glow.y + glow.z <= 0.0f)
+                    glow = { 1.0f, 1.0f, 1.0f, 0.0f };
+                vc->emissionMapPath = map;
+                dirty = true;
+            }
+        }
 
         // Shader
         {

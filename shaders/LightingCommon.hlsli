@@ -63,9 +63,17 @@ Texture2D g_RampTexture : register(t6);
 TextureCube g_IrradianceMap : register(t7);
 TextureCube g_PrefilterMap : register(t8);
 Texture2D g_BrdfLut : register(t9);
+Texture2D g_EmissionMap : register(t15);
 SamplerState g_SamplerState : register(s0);
 SamplerComparisonState g_ShadowSampler : register(s1);
 SamplerState g_IblSampler : register(s2);
+
+// Glow added to the lit colour: visual.emission x visual.emissionMap.
+float3 EvalEmission(float2 inTexCoord)
+{
+    const float3 map = g_EmissionMap.Sample(g_SamplerState, inTexCoord).rgb;
+    return Emission.rgb * lerp(float3(1, 1, 1), map, saturate(Emission.a));
+}
 
 struct BaseColorResult
 {

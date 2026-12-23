@@ -90,6 +90,8 @@ public:
     // to add a constant emissive term (shines regardless of lighting).
     void SetEmission(const DirectX::XMFLOAT4& emission) { m_emissionOverride = emission; }
     DirectX::XMFLOAT4 GetEmission() const { return m_emissionOverride; }
+    // Per-draw texture multiplied into the emission (non-owning); null = flat colour.
+    void SetEmissionMap(ID3D11ShaderResourceView* srv) { m_pEmissionMap = srv; }
 
     // Non-owning per-draw albedo override (SurfaceFX detail map, etc.).
     void SetTextureOverride(ID3D11ShaderResourceView* srv) { m_pTextureOverride = srv; }
@@ -214,6 +216,7 @@ private:
 
     // Emission colour added to every draw call.  {0,0,0,0} = no glow (default).
     DirectX::XMFLOAT4 m_emissionOverride {0.0f, 0.0f, 0.0f, 0.0f};
+    ID3D11ShaderResourceView* m_pEmissionMap = nullptr;
 
     // Non-owning; cleared by caller after Draw.
     ID3D11ShaderResourceView* m_pTextureOverride = nullptr;

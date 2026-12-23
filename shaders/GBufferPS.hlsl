@@ -9,6 +9,7 @@ struct GBufferOut
     float4 albedo   : SV_Target0; // rgb base colour, a specular strength
     float4 normal   : SV_Target1; // xyz world normal (signed), w shininess
     float4 position : SV_Target2; // xyz world position, w 1 = surface (cleared to 0)
+    float4 emission : SV_Target3; // rgb glow (HDR)
 };
 
 GBufferOut main(
@@ -25,5 +26,6 @@ GBufferOut main(
     o.albedo = float4(base.rgb, max(Specular.r, max(Specular.g, Specular.b)));
     o.normal = float4(ToWorldNormal(N), max(1.0f, Shininess));
     o.position = float4(mul(float4(inPosOS, 1.0f), World).xyz, 1.0f);
+    o.emission = float4(EvalEmission(inTexCoord), 0.0f);
     return o;
 }

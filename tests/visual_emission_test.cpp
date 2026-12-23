@@ -34,6 +34,13 @@ int main() {
     visual_emission::Save(j, { 0.0f, 1.5f, 0.25f });
     Expect(Parse(j) == Rgb{ 0.0f, 1.5f, 0.25f }, "round trip");
 
+    Expect(visual_emission::ParseMap(json::parse(R"({"emissionMap":5})")).empty(), "map of the wrong type: none");
+    Expect(Parse(json::parse(R"({"emissionMap":"rom/a.png"})")) == Rgb{ 1.0f, 1.0f, 1.0f }, "map alone: white");
+    Expect(Parse(json::parse(R"({"emissionMap":""})")) == none, "empty map: no glow");
+    json m = json::object();
+    visual_emission::Save(m, none, "rom/a.png");
+    Expect(Parse(m) == none && visual_emission::ParseMap(m) == "rom/a.png", "map with black glow stays off");
+
     if (g_failed == 0)
         std::printf("visual_emission_test: all passed\n");
     return g_failed == 0 ? 0 : 1;

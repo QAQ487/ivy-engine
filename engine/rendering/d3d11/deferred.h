@@ -9,7 +9,7 @@
  then DrawPreview after the post-process resolve.
 
  Only Model3D draws into the G-buffer, always with standard shading. Terrain, cloth,
- toon / PBR / Surface FX looks, cut-outs and emission need the forward path.
+ toon / PBR / Surface FX looks and cut-outs need the forward path.
 
  ===========================================================================**/
 #ifndef DEFERRED_H

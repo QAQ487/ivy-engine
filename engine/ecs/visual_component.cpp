@@ -133,10 +133,37 @@ ID3D11ShaderResourceView* VisualComponent::GetSurfaceFxSRV() {
     return m_surfaceFxSRV;
 }
 
+void VisualComponent::ReleaseEmissionMap() {
+    if (m_emissionMapSRV) {
+        m_emissionMapSRV->Release();
+        m_emissionMapSRV = nullptr;
+    }
+    m_emissionMapTriedPath.clear();
+}
+
+ID3D11ShaderResourceView* VisualComponent::GetEmissionMapSRV() {
+    if (m_emissionMapTriedPath == emissionMapPath)
+        return m_emissionMapSRV;
+
+    ReleaseEmissionMap();
+    m_emissionMapTriedPath = emissionMapPath;
+    if (emissionMapPath.empty())
+        return nullptr;
+
+    const std::wstring wide = Utf8ToWide(emissionMapPath.c_str());
+    ID3D11ShaderResourceView* srv = nullptr;
+    if (LoadTextureWIC_SRV(wide.c_str(), &srv) && srv)
+        m_emissionMapSRV = srv;
+    else
+        hal::DebugWriteA(("[VisualComponent] Cannot load emission map (no glow): " + emissionMapPath + "\n").c_str());
+    return m_emissionMapSRV;
+}
+
 void VisualComponent::OnDetach() {
     m_animInstance.reset();
     m_animInstancePath.clear();
     ReleaseSurfaceFxTexture();
+    ReleaseEmissionMap();
 }
 
 void VisualComponent::OnReset() {
@@ -146,6 +173,7 @@ void VisualComponent::OnReset() {
     m_animationsLoaded = false;
     m_triedAnimClips.clear();
     ReleaseSurfaceFxTexture();
+    ReleaseEmissionMap();
 }
 
 void VisualComponent::EnsureAnimationsLoaded() {
@@ -367,7 +395,7 @@ std::string VisualComponent::Serialize() const {
         j["alphaCutoff"] = alphaCutoff;
     if (translucency > 0.0f)
         j["translucency"] = translucency;
-    visual_emission::Save(j, { emissionGlow.x, emissionGlow.y, emissionGlow.z });
+    visual_emission::Save(j, { emissionGlow.x, emissionGlow.y, emissionGlow.z }, emissionMapPath);
     if (hasSurfaceFx) {
         nlohmann::json sfx;
         if (!surfaceFxTexturePath.empty())
@@ -456,6 +484,8 @@ void VisualComponent::Deserialize(const std::string& jsonStr) {
         translucency = unitRange("translucency", 4.0f);
         const visual_emission::Rgb glow = visual_emission::Parse(j);
         emissionGlow = { glow[0], glow[1], glow[2], 0.0f };
+        emissionMapPath = visual_emission::ParseMap(j);
+        ReleaseEmissionMap();
         cullDistance = 0.0f;
         if (j.contains("cullDistance") && j["cullDistance"].is_number()) {
             const float d = j["cullDistance"].get<float>();

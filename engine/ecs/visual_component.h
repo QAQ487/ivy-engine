@@ -46,7 +46,7 @@ public:
     std::unordered_map<std::string, std::string> animationPaths;
     std::string activeClip;
 
-    // JSON emission [r, g, b]: glow added to the lit colour (forward path only). Per instance:
+    // JSON emission [r, g, b]: glow added to the lit colour, times emissionMapPath. Per instance:
     // the shared Model3D cache must not store emission globally.
     DirectX::XMFLOAT4 emissionGlow = {0.0f, 0.0f, 0.0f, 0.0f};
 
@@ -148,4 +148,16 @@ private:
 
     ID3D11ShaderResourceView* m_surfaceFxSRV = nullptr;
     std::string m_surfaceFxLoadedPath;
+
+    // Kept last: scripts read the members above through inline code, so their offsets must
+    // not move (sizeof(VisualComponent) is not part of the script DLL layout check).
+public:
+    // JSON emissionMap: texture multiplied into emissionGlow (mesh UVs). Empty = flat glow.
+    std::string emissionMapPath;
+    ID3D11ShaderResourceView* GetEmissionMapSRV();
+
+private:
+    void ReleaseEmissionMap();
+    ID3D11ShaderResourceView* m_emissionMapSRV = nullptr;
+    std::string m_emissionMapTriedPath;  // also set when loading failed: no retry every frame
 };

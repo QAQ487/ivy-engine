@@ -8,6 +8,7 @@
 Texture2D g_GAlbedo   : register(t16);
 Texture2D g_GNormal   : register(t17);
 Texture2D g_GPosition : register(t18);
+Texture2D g_GEmission : register(t19);
 
 float3 ShadeLight(LightParam light, float3 P, float3 N, float3 V, float3 albedo, float specStrength, float shininess)
 {
@@ -69,5 +70,5 @@ float4 main(float4 pos : SV_POSITION, float2 uv : TEXCOORD0) : SV_Target
     }
 
     const float3 ambient = EvalHemisphereAmbient(N, gAlbedo.rgb) * ShadowAmbientScale(overallShadow);
-    return float4(ApplyHeightFog(ambient + lighting, P), 1.0f);
+    return float4(ApplyHeightFog(ambient + lighting + g_GEmission.Load(texel).rgb, P), 1.0f);
 }

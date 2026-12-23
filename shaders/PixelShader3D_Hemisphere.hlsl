@@ -13,7 +13,7 @@ void main(
 {
     BaseColorResult base = SampleBaseColor(inDiffuse, inTexCoord);
     float3 N = ApplyNormalMap(inNormal, inPosOS, inTexCoord);
-    float3 color = EvalHemisphereAmbient(N, base.rgb) + Emission.rgb;
+    float3 color = EvalHemisphereAmbient(N, base.rgb) + EvalEmission(inTexCoord);
     color = ApplyHeightFog(color, inPosOS);
     outDiffuse = float4(color, base.alpha);
 }
