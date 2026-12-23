@@ -215,5 +215,87 @@
         }
       }
     }
-  ]
+  ],
+  "canvas": {
+    "elements": [
+      {
+        "type": "text",
+        "name": "DiffuseLabel",
+        "text": "DIFFUSE",
+        "anchor": "TOP_LEFT",
+        "alignment": "LEFT",
+        "position": {
+          "x": 20,
+          "y": 16
+        },
+        "fontSize": 1.2,
+        "characterSpacing": 20.4,
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32,
+          "charHeight": 32,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "NormalLabel",
+        "text": "NORMAL",
+        "anchor": "TOP_LEFT",
+        "alignment": "LEFT",
+        "position": {
+          "x": 20,
+          "y": 376
+        },
+        "fontSize": 1.2,
+        "characterSpacing": 20.4,
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32,
+          "charHeight": 32,
+          "charsPerRow": 16
+        },
+        "visible": true
+      },
+      {
+        "type": "text",
+        "name": "PositionLabel",
+        "text": "PIXEL POSITION",
+        "anchor": "TOP_LEFT",
+        "alignment": "LEFT",
+        "position": {
+          "x": 20,
+          "y": 736
+        },
+        "fontSize": 1.2,
+        "characterSpacing": 20.4,
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "font": {
+          "texture": "builtin:font/IBMPlexMono-Regular.ttf",
+          "charWidth": 32,
+          "charHeight": 32,
+          "charsPerRow": 16
+        },
+        "visible": true
+      }
+    ]
+  }
 }
