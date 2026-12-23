@@ -37,4 +37,13 @@ inline float HeadingDeg(const Vec2& dir) {
     return std::atan2(dir.x, dir.z) * kRadToDeg;
 }
 
+// Follow distance to use for a requested one: a non-finite request keeps `current`, and the
+// camera never gets closer than kMinFollowDistance.
+constexpr float kMinFollowDistance = 0.5f;
+inline float FollowDistance(float requested, float current) {
+    if (!std::isfinite(requested))
+        return current;
+    return requested < kMinFollowDistance ? kMinFollowDistance : requested;
+}
+
 } // namespace tp_move

@@ -29,7 +29,7 @@ Also wired into `api:ScriptRuntimeApi` (`thirdPersonCamera*` pointers). Prefer t
 
 - `void ThirdPersonCamera_Initialize()` — `api:ThirdPersonCamera_Initialize`
 - `void ThirdPersonCamera_SetTarget(DirectX::XMFLOAT3* positionPtr, float* yawPtr)` — `api:ThirdPersonCamera_SetTarget` (live pointers; `nullptr`/`nullptr` detaches; yaw in degrees)
-- `void ThirdPersonCamera_SetDistance(float distance)` — `api:ThirdPersonCamera_SetDistance`
+- `void ThirdPersonCamera_SetDistance(float distance)` — `api:ThirdPersonCamera_SetDistance` (default 8, minimum 0.5; eases to a new value, starts at it after `SetTarget`; the Pull / Orbit magnet modes scale it by 0.95 / 1.625; no wall avoidance)
 - `void ThirdPersonCamera_SetHeight(float height)` — `api:ThirdPersonCamera_SetHeight`
 - `void ThirdPersonCamera_SetLookAtHeight(float height)` — `api:ThirdPersonCamera_SetLookAtHeight`
 - `void ThirdPersonCamera_SetMouseSensitivity(float sensitivity)` / `void ThirdPersonCamera_SetControllerSensitivity(float sensitivity)` — `api:ThirdPersonCamera_SetMouseSensitivity` / `api:ThirdPersonCamera_SetControllerSensitivity`

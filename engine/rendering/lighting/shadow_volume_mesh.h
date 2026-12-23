@@ -28,6 +28,9 @@
 #include <utility>
 #include <vector>
 
+// (std::min)(...) / (std::max)(...): GameScripts reaches this header with the windows.h
+// min / max macros defined.
+
 namespace shadow_volume {
 
 struct Vec3 {
@@ -90,11 +93,11 @@ Topology Build(size_t vertexCount, PositionFn pos, const uint32_t* indices, size
     Vec3 mn = pos(0), mx = pos(0);
     for (size_t i = 1; i < vertexCount; ++i) {
         const Vec3 p = pos(i);
-        mn = { std::min(mn.x, p.x), std::min(mn.y, p.y), std::min(mn.z, p.z) };
-        mx = { std::max(mx.x, p.x), std::max(mx.y, p.y), std::max(mx.z, p.z) };
+        mn = { (std::min)(mn.x, p.x), (std::min)(mn.y, p.y), (std::min)(mn.z, p.z) };
+        mx = { (std::max)(mx.x, p.x), (std::max)(mx.y, p.y), (std::max)(mx.z, p.z) };
     }
-    const float extent = std::max({ mx.x - mn.x, mx.y - mn.y, mx.z - mn.z, 0.0f });
-    const double cell = std::max(static_cast<double>(extent) * 1e-6, 1e-7);
+    const float extent = (std::max)({ mx.x - mn.x, mx.y - mn.y, mx.z - mn.z, 0.0f });
+    const double cell = (std::max)(static_cast<double>(extent) * 1e-6, 1e-7);
 
     using Key = std::tuple<long long, long long, long long>;
     std::map<Key, uint32_t> weldMap;
@@ -159,7 +162,7 @@ Topology Build(size_t vertexCount, PositionFn pos, const uint32_t* indices, size
             const uint32_t c1 = static_cast<uint32_t>(t * 3 + (k + 1) % 3);
             const uint32_t w0 = weld[tris[t].v[k]];
             const uint32_t w1 = weld[tris[t].v[(k + 1) % 3]];
-            edges[{ std::min(w0, w1), std::max(w0, w1) }].push_back({ c0, c1, w0 < w1 });
+            edges[{ (std::min)(w0, w1), (std::max)(w0, w1) }].push_back({ c0, c1, w0 < w1 });
         }
     }
     out.stats.edges = edges.size();

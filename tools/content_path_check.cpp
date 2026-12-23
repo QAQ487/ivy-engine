@@ -141,6 +141,19 @@ int main() {
     const fs::path shader = content_path::ResolveRomForRead("rom/shader/VertexShader3D.cso", roots);
     Expect(shader == (resources / "shader" / "VertexShader3D.cso").lexically_normal(),
            "missing project file falls back to resources");
+    // Stale project copy of an engine shader: the one built with the exe still wins; a
+    // package (no resources/) and a project-only shader use the project file.
+    fs::create_directories(project / "rom" / "shader");
+    { std::ofstream(project / "rom" / "shader" / "VertexShader3D.cso") << "old"; }
+    { std::ofstream(project / "rom" / "shader" / "Custom.cso") << "own"; }
+    Expect(content_path::ResolveRomForRead("rom/shader/VertexShader3D.cso", roots) == shader,
+           "engine shader wins over a project copy");
+    Expect(content_path::ResolveRomForRead("rom/shader/Custom.cso", roots)
+               == (project / "rom" / "shader" / "Custom.cso").lexically_normal(),
+           "project-only shader is found");
+    Expect(content_path::ResolveRomForRead("rom/shader/VertexShader3D.cso", { project, scratch / "none" })
+               == (project / "rom" / "shader" / "VertexShader3D.cso").lexically_normal(),
+           "package without resources/ uses rom/shader");
     Expect(content_path::ResolveRomForRead("rom\\shader\\VertexShader3D.cso", roots) == shader,
            "backslash rom path uses the same fallback");
     Expect(content_path::ResolveRomForRead("rom/../../resources/shader/VertexShader3D.cso", roots).empty(),

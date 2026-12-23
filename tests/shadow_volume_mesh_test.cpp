@@ -7,7 +7,21 @@
 // face the light move along the light direction) and check that the stretched volume
 // is closed and outward-oriented, which is what the stencil z-fail count relies on.
 
+// GameScripts reaches the header with the windows.h min / max macros defined; it must
+// still compile then (standard headers first: only this header is under test).
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <tuple>
+#include <utility>
+#include <vector>
+#define min(a, b) (((a) < (b)) ? (a) : (b))
+#define max(a, b) (((a) > (b)) ? (a) : (b))
 #include "engine/rendering/lighting/shadow_volume_mesh.h"
+#undef min
+#undef max
 
 #include <cmath>
 #include <cstdio>

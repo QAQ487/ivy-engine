@@ -6,7 +6,7 @@
 
 ## Windows 驗收清單
 
-只列未驗嘅項目。全部用 **Debug x64** editor（sample script 只編入 Debug）。開場景：File → Open Testbed，再喺 Asset Browser 開 `rom/scene/...`；F2 = Play。出事就記低場景、步驟同 Console 內容。
+只列未驗嘅項目。全部用 **Debug x64** editor（sample script 編入 editor 嘅 Debug 同 Release；runtime 只有 Debug）。開場景：File → Open Testbed，再喺 Asset Browser 開 `rom/scene/...`；F2 = Play。出事就記低場景、步驟同 Console 內容。
 
 2026-12-14 之後 testbed 清走咗 22 個舊場景（展示改用 `scene_appeal_*.json`）。下面同歷史紀錄提到、但而家唔喺 `testbed/rom/scene/` 嘅場景，可以由 commit `dec27c9` 取返。
 
@@ -45,6 +45,27 @@
 1. Runtime 唔理場景嘅 `debugCamera.enabledOnPlay`，所以冇 game camera 嘅 `*_fly` 場景喺 runtime 全黑；只可以喺 editor 睇。
 2. Directional light 喺非等比放大嘅物件上，法線仍然喺 local space 計。
 3. Debug build 開 Mesh LOD 仍然比關慢約 1.3 ms（未查；Release 未量）。
+
+## 展示項目嘅引擎需求
+
+來源：`ivy-engine-showcase-scene` 嘅 `docs/engine-requests.md`（2026-12-17）。編號跟原檔。
+
+第一批（2026-12-23 source 已做；Debug runtime 截圖驗過發光、billboard 排序／粒子、鏡頭 4／8／12／20 m；剩低未勾嘅等 editor 同遊戲驗收）：
+
+- [ ] #1 純色自發光：`visual.emission`，Inspector **Glow**；開 bloom 睇霓虹招牌，Undo／儲存／重載正常。
+- [x] #3 `min`／`max` macro：`shadow_volume_mesh.h` 加括號，GameScripts 範本加 `NOMINMAX`。
+- [ ] #4 `ThirdPersonCamera_SetDistance` 之前冇效，而家生效。FrisbeeArena（18）同 GravitySwing（7）重新 build 引擎後鏡頭距離會變，要睇返構圖。
+- [x] #5 `Billboard` 欄位寫入 `docs/agent/scene-prefab.md`。
+- [ ] #6 Billboard 唔再寫深度，唔會遮住後面嘅 billboard／粒子；遠至近排序搬去 `Billboard::Draw`（之前場景 `Billboard` 喺排序之後先加入，等於冇排序）。
+- [x] #7 FBX 錯誤對話框有檔案路徑；開機預載失敗嘅 log 有場景檔名。
+
+未做：
+
+- [x] #8 **點光／聚光喺 editor Play 唔著**：原因係 `x64/<config>/rom/shader` 留低 2026-11-01 之前嘅舊 `.cso`，editor 開機時 cwd 係 exe 資料夾，所以先讀到舊 shader。而家 `rom/shader/` 優先讀 `resources/shader`（`ResolveRomForRead`）。
+- [ ] #1／#9 自發光貼圖；deferred 路徑支援自發光。
+- [ ] #9 頂點色：shader 會乘 `COLOR0`，但 `model.cpp` 載入 FBX 時用材質色蓋過。Lightmap（第二組 UV）未有。
+- [ ] #4 第三人稱鏡頭避牆。
+- [ ] #2 平面／screen-space 反射。
 
 ## 已列入目前 backlog（尚未驗收完成）
 

@@ -81,20 +81,26 @@ struct RomRoots {
     std::filesystem::path resourcesRoot;
 };
 
+//
+// The project file wins, except for rom/shader/: compiled shaders must match the exe, so
+// the ones built with it (resources/shader) win over copies left in a project or in an old
+// output rom/. A package has no resources/ and reads its own rom/shader.
 inline std::filesystem::path ResolveRomForRead(std::string_view path, const RomRoots& roots) {
     std::string normalized;
     if (!IsSafeRomPath(path, &normalized))
         return {};
-    const std::filesystem::path projectFile =
+    std::filesystem::path first =
         (roots.projectRoot / PathFromUtf8(normalized)).lexically_normal();
-    std::error_code ec;
-    if (std::filesystem::is_regular_file(projectFile, ec))
-        return projectFile;
-    ec.clear();
-    const std::filesystem::path resourceFile =
+    std::filesystem::path second =
         (roots.resourcesRoot / PathFromUtf8(normalized.substr(4))).lexically_normal();
-    if (std::filesystem::is_regular_file(resourceFile, ec))
-        return resourceFile;
+    if (normalized.compare(0, 11, "rom/shader/") == 0)
+        first.swap(second);
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(first, ec))
+        return first;
+    ec.clear();
+    if (std::filesystem::is_regular_file(second, ec))
+        return second;
     return {};
 }
 

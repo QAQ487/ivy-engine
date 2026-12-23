@@ -4,7 +4,7 @@
 
 `mod:content_path` helpers (`engine/core/content_path.h`):
 
-- `api:IsSafeRomPath` / `api:ResolveRomForRead` — project `rom/` file if present, else `<exe-dir>/resources/<rest>`
+- `api:IsSafeRomPath` / `api:ResolveRomForRead` — project `rom/` file if present, else `<exe-dir>/resources/<rest>` (`rom/shader/` the other way round: engine shaders win)
 - `api:ResolveRomForWrite` — **project only**
 - Process helpers: `api:CurrentRomRoots`, `api:ReadableFileCurrent`, `api:WritableFileCurrent`
 

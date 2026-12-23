@@ -5,6 +5,7 @@
  ===========================================================================**/
 #include "third_person_camera.h"
 #include "camera_pose.h"
+#include "third_person_move_math.h"
 #include "engine/input/mouse.h"
 #include "engine/input/controller.h"
 #include "engine/rendering/d3d11/renderer.h"
@@ -26,7 +27,7 @@ constexpr float kBaseHeight = 3.0f;
 constexpr float kBaseFov = 45.0f;
 constexpr float kLookAtHeight = 1.5f;
 constexpr float kPullDistanceScale = 0.95f;
-constexpr float kOrbitDistance = 13.0f;
+constexpr float kOrbitDistanceScale = 1.625f;  // 13 m at the default distance
 constexpr float kOrbitPitchBias = 12.0f;
 constexpr float kPushFovBump = 5.0f;
 constexpr float kPushLagDuration = 0.20f;
@@ -220,11 +221,11 @@ void WriteFollowPose(const CameraPose& pose) {
 
 float DesiredDistanceForMode(ThirdPersonMagnetMode mode) {
 	switch (mode) {
-	case ThirdPersonMagnetMode::Pull:  return kBaseDistance * kPullDistanceScale;
-	case ThirdPersonMagnetMode::Orbit: return kOrbitDistance;
+	case ThirdPersonMagnetMode::Pull:  return s_distance * kPullDistanceScale;
+	case ThirdPersonMagnetMode::Orbit: return s_distance * kOrbitDistanceScale;
 	case ThirdPersonMagnetMode::Push:
 	case ThirdPersonMagnetMode::Normal:
-	default:                           return kBaseDistance;
+	default:                           return s_distance;
 	}
 }
 
@@ -424,7 +425,10 @@ void ThirdPersonCamera_Update(double elapsed_time) {
 
 	const float desiredDistance = DesiredDistanceForMode(s_magnetMode);
 	const float desiredFov = DesiredFovForMode(s_magnetMode);
-	s_currentDistance = ExpSmoothToward(s_currentDistance, desiredDistance, kParamBlendSpeed, dt);
+	// First frame on a target: start at the requested distance instead of easing from the default.
+	s_currentDistance = s_hasSmoothedEye
+		? ExpSmoothToward(s_currentDistance, desiredDistance, kParamBlendSpeed, dt)
+		: desiredDistance;
 	s_currentFov = ExpSmoothToward(s_currentFov, desiredFov, kParamBlendSpeed, dt);
 
 	XMFLOAT3 playerPos = *s_targetPos;
@@ -508,7 +512,7 @@ void ThirdPersonCamera_SetTarget(XMFLOAT3* positionPtr, float* yawPtr) {
 }
 
 void ThirdPersonCamera_SetDistance(float distance) {
-	s_distance = distance;
+	s_distance = tp_move::FollowDistance(distance, s_distance);
 }
 
 void ThirdPersonCamera_SetHeight(float height) {

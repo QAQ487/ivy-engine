@@ -158,15 +158,16 @@ void Billboard::Finalize() {
 	s_ptr_context = nullptr;
 }
 
-void Billboard::Update(double elapsed_time) {
-	(void) elapsed_time;  // Reserved for future expansion (animations, etc.)
+void Billboard::Draw() {
+	if (s_draw_list.empty()) return;
 
-	// Sort by distance from camera (draw far to near)
+	// Sort by distance from camera (draw far to near). Done here, not in the scene update:
+	// Billboard components are only submitted right before this call.
 	XMMATRIX inv_view = XMMatrixInverse(nullptr, s_view_matrix);
 	XMFLOAT3 camera_position;
 	XMStoreFloat3(&camera_position, inv_view.r[3]);
 
-	std::sort(s_draw_list.begin(), s_draw_list.end(),
+	std::stable_sort(s_draw_list.begin(), s_draw_list.end(),
 		[&camera_position] (const BillboardData& a, const BillboardData& b) {
 		float dist_a = (a.position.x - camera_position.x) * (a.position.x - camera_position.x)
 			+ (a.position.y - camera_position.y) * (a.position.y - camera_position.y)
@@ -176,10 +177,6 @@ void Billboard::Update(double elapsed_time) {
 			+ (b.position.z - camera_position.z) * (b.position.z - camera_position.z);
 		return dist_a > dist_b;
 	});
-}
-
-void Billboard::Draw() {
-	if (s_draw_list.empty()) return;
 
 	// Frustum-cull the list (order preserved, so the far-to-near sort stays valid).
 	if (RenderSettings_GetConst().billboardCullingEnabled) {
@@ -257,6 +254,10 @@ void Billboard::Draw() {
 			whiteSrv = TextureGetSRV(whiteId);
 	}
 
+	// Alpha-blended and sorted far to near: test depth but never write it, or a see-through
+	// texel would hide the billboards and particles behind it.
+	s_ptr_context->OMSetDepthStencilState(s_ptr_depth_read_only, 0);
+
 	for (const auto& data : s_draw_list) {
 		CB_Billboard cb;
 		cb.position = data.position;
@@ -268,11 +269,6 @@ void Billboard::Draw() {
 		cb.uvOffset = data.uvOffset;
 		cb.uvScale = data.uvScale;
 		s_ptr_context->UpdateSubresource(s_ptr_cb_billboard, 0, nullptr, &cb, 0, 0);
-
-		if (data.groundAligned && s_ptr_depth_read_only)
-			s_ptr_context->OMSetDepthStencilState(s_ptr_depth_read_only, 0);
-		else
-			SetDepthEnable(true);
 
 		ID3D11ShaderResourceView* srv = data.ptr_texture ? data.ptr_texture : whiteSrv;
 		if (srv)

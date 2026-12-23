@@ -7,6 +7,7 @@
 #include "editor_gui_common_includes.h"
 #include "engine/editor/inspector_widgets.h"
 #include "engine/editor/terrain_editor.h"
+#include "engine/ecs/visual_emission.h"
 namespace fs = std::filesystem;
 using json = nlohmann::json;
 
@@ -370,6 +371,16 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
         if (vc->alphaCutoff > 0.0f) {
             insp::PropRow row(ICON_FA_SUN, "Backlight", "Light shining through the leaves");
             dirty |= ImGui::SliderFloat("##v", &vc->translucency, 0.0f, 4.0f, "%.2f");
+        }
+
+        {
+            insp::PropRow row(ICON_FA_LIGHTBULB, "Glow", "Emission: added to the lit colour (above 1 = stronger bloom)");
+            if (ImGui::ColorEdit3("##v", &vc->emissionGlow.x,
+                    ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR)) {
+                for (float* c : { &vc->emissionGlow.x, &vc->emissionGlow.y, &vc->emissionGlow.z })
+                    *c = std::min(std::max(*c, 0.0f), visual_emission::kMaxChannel);
+                dirty = true;
+            }
         }
 
         // Shader

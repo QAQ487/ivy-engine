@@ -741,6 +741,9 @@
     <ClInclude Include="engine\scene\post_fx_settings.h">
       <Filter>engine\core</Filter>
     </ClInclude>
+    <ClInclude Include="engine\ecs\visual_emission.h">
+      <Filter>engine\core</Filter>
+    </ClInclude>
     <ClInclude Include="engine\scene\render_setting_access.h">
       <Filter>engine\core</Filter>
     </ClInclude>

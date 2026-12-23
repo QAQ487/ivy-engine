@@ -397,6 +397,7 @@ FodyWeavers.xsd
 /resources/shader/PostProcessPS.cso
 /resources/shader/BloomExtractPS.cso
 /resources/shader/BloomBlurPS.cso
+/resources/shader/*.cso
 /interactive-visual-engine.code-workspace
 /tools/collider-components-test-build/
 

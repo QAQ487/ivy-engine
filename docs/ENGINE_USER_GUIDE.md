@@ -391,6 +391,8 @@ ScriptApi_Visual_CrossFadeClip(visual, "Run", true, 0.25f);
 
 If the script also moves the object to where the old clip left the character (for example under its hips after a dive), pass `true` as the last argument so the fading pose stays where it was instead of moving with the object.
 
+**Glow** in the Visual section (`visual.emission`, `[r, g, b]`, 0–10) makes a mesh shine without using a light slot, e.g. neon signs or lit windows. Values above 1 give stronger bloom. It is one colour for the whole mesh, does not light other objects, and the deferred shading path ignores it.
+
 ### Look — `Material`
 
 Optional PBR / toon tuning on top of the mesh: color, roughness, metallic, normal map, ramp, outline width, rim, etc. Prefer scene default shader for global look; use Material or `visual.shader` for per-object exceptions.
@@ -442,7 +444,7 @@ Place a camera node with FOV / near / far. Activate it from scripts or editor ca
 
 ### Billboard / Effect
 
-- **Billboard** — textured quad that faces the camera (or ground-aligned)
+- **Billboard** — textured quad that faces the camera (or ground-aligned); see-through, so it never hides billboards or particles behind it
 - **Effect** — Effekseer path on the node; play/stop from script
 
 ### Terrain — `Terrain`

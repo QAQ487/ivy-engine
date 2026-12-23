@@ -323,6 +323,7 @@ exit /b 0</Command>
     <ClInclude Include="engine\scene\shading_path.h" />
     <ClInclude Include="engine\scene\light_shaft_settings.h" />
     <ClInclude Include="engine\scene\post_fx_settings.h" />
+    <ClInclude Include="engine\ecs\visual_emission.h" />
     <ClInclude Include="engine\scene\render_setting_access.h" />
     <ClInclude Include="engine\rendering\environment\skybox.h" />
     <ClInclude Include="engine\rendering\environment\ibl.h" />

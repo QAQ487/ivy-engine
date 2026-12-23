@@ -20,6 +20,8 @@ struct SceneAssetPreloadTask {
 	// clip name -> FBX path (EnsureAnimation needs both)
 	std::vector<std::pair<std::string, std::string>> animations;
 	std::string displayLabel;
+	// Scene file that first referenced the asset (scene-file scan only; for error logs).
+	std::string sourceScene;
 };
 
 std::vector<SceneAssetPreloadTask> SceneAssetPreload_BuildTaskList(
@@ -50,6 +52,7 @@ private:
 		std::string clipName;
 		std::string animPath;
 		std::string fileLabel;
+		std::string sourceScene;
 	};
 
 	void RebuildLabel();
