@@ -14,7 +14,7 @@ Starter: `external_content_template/`. In-repo exercise project: `testbed/`. Ful
 
 ## Asset resolution (`rom/` vs `resources/`)
 
-Safe `rom/<rest>` paths resolve **project first**, then `<exe-dir>/resources/<rest>` (`api:ResolveRomForRead` in `mod:content_path`). **Writes always go to the project** (`api:ResolveRomForWrite`) — never into exe `resources/`. Engine defaults (shaders, fonts, branding, primitives, IBL/skybox) live in repo-root `resources/` and are mirrored beside the exe.
+Safe `rom/<rest>` paths resolve **project first**, then `<exe-dir>/resources/<rest>` (`api:ResolveRomForRead` in `mod:content_path`); `rom/shader/` is the exception: the engine's compiled shaders win over project copies. **Writes always go to the project** (`api:ResolveRomForWrite`) — never into exe `resources/`. Engine defaults (shaders, fonts, branding, primitives, IBL/skybox) live in repo-root `resources/` and are mirrored beside the exe.
 
 ## Drift markers
 
