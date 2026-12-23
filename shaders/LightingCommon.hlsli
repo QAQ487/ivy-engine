@@ -63,9 +63,31 @@ Texture2D g_RampTexture : register(t6);
 TextureCube g_IrradianceMap : register(t7);
 TextureCube g_PrefilterMap : register(t8);
 Texture2D g_BrdfLut : register(t9);
+Texture2D g_EmissionMap : register(t15);
+Texture2D g_ReflectionMap : register(t10);
 SamplerState g_SamplerState : register(s0);
 SamplerComparisonState g_ShadowSampler : register(s1);
 SamplerState g_IblSampler : register(s2);
+SamplerState g_ReflectionSampler : register(s3);
+
+// Planar reflection (engine/rendering/environment/planar_reflection.cpp). Bound only while
+// a reflective Visual draws; unbound reads as 0 = no reflection.
+cbuffer ReflectionBuffer : register(b9)
+{
+    float2 ReflectionOrigin;  // game viewport, pixels
+    float2 ReflectionInvSize;
+    float ReflectionStrength; // visual.reflection
+    float ReflectionBlur;     // visual.reflectionBlur
+    float ReflectionHeight;   // world Y of the mirror plane
+    float ReflectionMaxMip;
+}
+
+// Glow added to the lit colour: visual.emission x visual.emissionMap.
+float3 EvalEmission(float2 inTexCoord)
+{
+    const float3 map = g_EmissionMap.Sample(g_SamplerState, inTexCoord).rgb;
+    return Emission.rgb * lerp(float3(1, 1, 1), map, saturate(Emission.a));
+}
 
 struct BaseColorResult
 {
@@ -775,6 +797,43 @@ float3 EvalPbrAmbient(float3 N, float3 posOS, float3 baseRGB, float roughness, f
     if (IblEnabled > 0.5f)
         ambient = EvalIBL(N, posOS, baseRGB, roughness, metallic);
     return ambient;
+}
+
+// Blends the mirrored scene over a lit colour (call after fog: the picture has its own).
+// geomN / N: object-space normal before / after the normal map, whose tilt bends the image.
+// Only surfaces that face up and lie near the mirror plane reflect.
+float3 ApplyReflection(float3 color, float4 screenPos, float3 geomN, float3 N, float3 posOS)
+{
+    float3 result = color;
+    if (ReflectionStrength > 0.0f)
+    {
+        const float3 P = mul(float4(posOS, 1.0f), World).xyz;
+        const float3 flatN = ToWorldNormal(normalize(geomN));
+        const float facing = smoothstep(0.7f, 0.95f, flatN.y);
+        const float nearPlane = 1.0f - smoothstep(0.25f, 0.75f, abs(P.y - ReflectionHeight));
+
+        const float3 V = normalize(CameraPosWS - P);
+        const float grazing = pow(1.0f - saturate(dot(flatN, V)), 3.0f);
+        const float amount = saturate(ReflectionStrength * lerp(0.3f, 1.0f, grazing) * facing * nearPlane);
+
+        float2 uv = (screenPos.xy - ReflectionOrigin) * ReflectionInvSize;
+        uv.y = 1.0f - uv.y;
+        uv += (ToWorldNormal(N).xz - flatN.xz) * 0.1f;
+
+        // Rough ground smears a reflection mostly along the view, i.e. up and down the screen.
+        const float mip = ReflectionBlur * ReflectionMaxMip * 0.6f;
+        const float2 spread = float2(0.006f, 0.04f) * ReflectionBlur;
+        float3 mirrored = 0.0f;
+        [unroll]
+        for (int i = -3; i <= 3; ++i)
+        {
+            const float side = (i & 1) ? 1.0f : -1.0f;
+            mirrored += g_ReflectionMap.SampleLevel(g_ReflectionSampler,
+                uv + spread * float2(side, i / 3.0f), mip).rgb * (4 - abs(i));
+        }
+        result = lerp(color, mirrored / 16.0f, amount);
+    }
+    return result;
 }
 
 #endif // LIGHTING_COMMON_HLSLI

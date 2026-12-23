@@ -62,10 +62,11 @@
 未做：
 
 - [x] #8 **點光／聚光喺 editor Play 唔著**：原因係 `x64/<config>/rom/shader` 留低 2026-11-01 之前嘅舊 `.cso`，editor 開機時 cwd 係 exe 資料夾，所以先讀到舊 shader。而家 `rom/shader/` 優先讀 `resources/shader`（`ResolveRomForRead`）。
-- [ ] #1／#9 自發光貼圖；deferred 路徑支援自發光。
-- [ ] #9 頂點色：shader 會乘 `COLOR0`，但 `model.cpp` 載入 FBX 時用材質色蓋過。Lightmap（第二組 UV）未有。
-- [ ] #4 第三人稱鏡頭避牆。
-- [ ] #2 平面／screen-space 反射。
+- [x] #1／#9 自發光貼圖：`visual.emissionMap`（乘 `emission`；`surface_fx` 未支援）；deferred 路徑支援自發光。
+- [x] #9 頂點色：`visual.vertexColors`（預設關，因為有素材用頂點色做遮罩；skinned mesh 未支援）。
+- [ ] #9 Lightmap（第二組 UV）。
+- [x] #4 第三人稱鏡頭避牆：`ThirdPersonCamera_SetCollision`（v59，預設關；`SamplePlayerScript` 欄位 `cameraCollision`）。
+- [x] #2 平面反射：場景 `render.reflection`（一個水平面，forward 限定）＋ 物件 `visual.reflection`／`reflectionBlur`。未做：斜面／牆身鏡、deferred、Effekseer 倒影。
 
 ## 已列入目前 backlog（尚未驗收完成）
 

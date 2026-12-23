@@ -61,7 +61,7 @@
 #include <vector>
 
 namespace {
-constexpr std::uint32_t kScriptRuntimeApiVersion = 58;
+constexpr std::uint32_t kScriptRuntimeApiVersion = 59;
 
 template <typename T>
 T* FindComponentByTypeName(GameObject& object, const char* typeName) {
@@ -1242,6 +1242,7 @@ const ScriptRuntimeApi g_scriptRuntimeApi = {
     &Host_VisualGetClipRootDelta,
     &Host_SetGameTimeScale,
     &Host_GetGameTimeScale,
+    &ThirdPersonCamera_SetCollision,
 };
 #else
 using GetApiFn = const ScriptRuntimeApi* (*)();
@@ -1534,6 +1535,12 @@ void ThirdPersonCamera_SetDistance(float distance) {
     const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
     if (api && api->thirdPersonCameraSetDistance)
         api->thirdPersonCameraSetDistance(distance);
+}
+
+void ThirdPersonCamera_SetCollision(bool enabled, float radius) {
+    const ScriptRuntimeApi* api = ScriptRuntimeApi_GetHost();
+    if (api && api->version >= 59 && api->thirdPersonCameraSetCollision)
+        api->thirdPersonCameraSetCollision(enabled, radius);
 }
 
 void ThirdPersonCamera_SetHeight(float height) {

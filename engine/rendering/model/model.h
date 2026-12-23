@@ -90,6 +90,8 @@ public:
     // to add a constant emissive term (shines regardless of lighting).
     void SetEmission(const DirectX::XMFLOAT4& emission) { m_emissionOverride = emission; }
     DirectX::XMFLOAT4 GetEmission() const { return m_emissionOverride; }
+    // Per-draw texture multiplied into the emission (non-owning); null = flat colour.
+    void SetEmissionMap(ID3D11ShaderResourceView* srv) { m_pEmissionMap = srv; }
 
     // Non-owning per-draw albedo override (SurfaceFX detail map, etc.).
     void SetTextureOverride(ID3D11ShaderResourceView* srv) { m_pTextureOverride = srv; }
@@ -123,6 +125,14 @@ public:
         m_alphaCutoff = alphaCutoff;
         m_translucency = translucency;
     }
+
+    // Per-draw: multiply the FBX vertex colours into the albedo (off = ignored; many art
+    // packs store masks there). No effect without colours or on skinned meshes.
+    void SetReflection(float strength, float blur) {  // per-draw planar reflection, 0 = none
+        m_reflection = strength;
+        m_reflectionBlur = blur;
+    }
+    void SetVertexColors(bool enabled) { m_useVertexColors = enabled; }
 
     void SetShaderVariant(Shader3DVariant variant) { m_shaderVariant = variant; }
     Shader3DVariant GetShaderVariant() const { return m_shaderVariant; }
@@ -210,6 +220,7 @@ private:
 
     // Emission colour added to every draw call.  {0,0,0,0} = no glow (default).
     DirectX::XMFLOAT4 m_emissionOverride {0.0f, 0.0f, 0.0f, 0.0f};
+    ID3D11ShaderResourceView* m_pEmissionMap = nullptr;
 
     // Non-owning; cleared by caller after Draw.
     ID3D11ShaderResourceView* m_pTextureOverride = nullptr;
@@ -218,6 +229,13 @@ private:
 
     float m_alphaCutoff = 0.0f;
     float m_translucency = 0.0f;
+    bool  m_useVertexColors = false;
+    float m_reflection = 0.0f;
+    float m_reflectionBlur = 0.0f;
+    // RGB per entry of m_verticesCPU; empty when the FBX has no vertex colours.
+    std::vector<DirectX::XMFLOAT3> m_vertexColors;
+    ID3D11Buffer* m_pTintedVB = nullptr;  // built on first use by TintedVertexBuffer()
+    ID3D11Buffer* TintedVertexBuffer();
 
     Shader3DVariant m_shaderVariant = Shader3DVariant::Standard;
 

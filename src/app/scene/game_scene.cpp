@@ -17,6 +17,7 @@
 
 #include "engine/rendering/d3d11/shader.h"
 #include "engine/rendering/d3d11/deferred.h"
+#include "engine/rendering/environment/planar_reflection.h"
 #include "engine/scene/render_settings.h"
 #include "engine/core/builtin_paths.h"
 #include "engine/rendering/culling/frustum_cull.h"
@@ -69,6 +70,7 @@
 #include "engine/rendering/environment/ibl.h"
 #include "engine/rendering/effect/effect_system.h"
 #include "engine/ecs/billboard_component.h"
+#include "engine/ecs/visual_component.h"
 #include "engine/ecs/directional_light_component.h"
 #include "engine/scene/scene_lighting.h"
 #include "engine/scene/scene_loader.h"
@@ -307,6 +309,15 @@ void ApplyRuntimeWindowTitleFromNearbyProject() {
 
 namespace {
 bool s_scene3DReady=false;
+bool AnyReflectiveVisual(const std::vector<std::unique_ptr<GameObject>>& nodes) {
+	for (const auto& node : nodes) {
+		if (!node || !node->IsActive()) continue;
+		const auto* visual = node->GetComponent<VisualComponent>();
+		if ((visual && visual->reflection > 0.0f) || AnyReflectiveVisual(node->GetChildren()))
+			return true;
+	}
+	return false;
+}
 void ReleaseScene3D() {
     if(!s_scene3DReady) return;
     engine::ParticleSystem::Instance().Finalize(); Billboard::Finalize();
@@ -314,6 +325,7 @@ void ReleaseScene3D() {
     TerrainRenderer_Finalize();
     ClothRenderer_Finalize();
     Deferred::Finalize();
+    PlanarReflection::Finalize();
     s_scene3DReady=false;
 }
 void EnsureScene3D() {
@@ -332,6 +344,8 @@ void EnsureScene3D() {
 	ShadowVolume::Initialize(GetDevice(), GetDeviceContext());
 	// Deferred shading (render.shadingPath = "deferred"). Optional too: falls back to forward.
 	Deferred::Initialize(GetDevice(), GetDeviceContext());
+	// Planar reflection (render.reflection). Optional: surfaces stay unreflective without it.
+	PlanarReflection::Initialize(GetDevice(), GetDeviceContext());
 
 	// Billboard system
 	if (!Skybox_Initialize()) {
@@ -724,7 +738,8 @@ void GameScene::SetRenderObject(RENDER_OBJECT_TYPE type) {
 	case RENDER_MAIN:
 #ifndef GAME_RUNTIME
 		// Deferred: the grid is drawn after the lighting pass (Object_Draw).
-		if (!EngineGUI_PreferPlayVisuals() && !Deferred::IsGeometryPassActive())
+		if (!EngineGUI_PreferPlayVisuals() && !Deferred::IsGeometryPassActive()
+			&& !PlanarReflection::IsPassActive())
 			Grid_Draw();
 #endif
 		for (auto* obj : m_objects) {
@@ -739,6 +754,34 @@ void GameScene::SetRenderObject(RENDER_OBJECT_TYPE type) {
 #endif
 		break;
 	}
+}
+
+// The scene seen from below the reflection plane, for this frame's reflective Visuals.
+// Uses the shadow and light state of the camera pass. True when it submitted the scene's
+// billboards (kept in the list for the camera pass).
+bool GameScene::DrawReflectionPass(float vx, float vy, float vw, float vh) {
+	if (RenderSettings_GetConst().shadingPath != ShadingPath::Forward
+		|| !RenderSettings_GetConst().reflection.enabled
+		|| !AnyReflectiveVisual(SceneLoader_GetSceneNodes()))
+		return false;
+	PlanarReflection::PassView pass;
+	if (!PlanarReflection::BeginPass(GetCamera(), vx, vy, vw, vh, pass))
+		return false;
+
+	Skybox_Draw(pass.view, pass.proj);
+	FrustumCull_BeginMainPass(pass.view * pass.proj);
+	SetRenderObject(RENDER_MAIN);
+	FrustumCull_EndMainPass();
+
+	BillboardComponent::SubmitSceneBillboards(SceneLoader_GetSceneNodes());
+	Billboard::SetViewMatrix(pass.view);
+	Billboard::SetProjectionMatrix(pass.proj);
+	FxCull_SetRecording(false);
+	Billboard::DrawAndKeep();
+	engine::ParticleSystem::Instance().Render(pass.view, pass.proj);
+	FxCull_SetRecording(true);
+	PlanarReflection::EndPass();
+	return true;
 }
 
 void GameScene::Object_Draw() {
@@ -797,6 +840,8 @@ void GameScene::Object_Draw() {
 	// Camera pass into offscreen PostRT (shadows use their own DSVs).
 	Renderer_BindPostTarget();
 
+	bool billboardsSubmitted = false;
+
 	// Camera pass
 	{
 		Shader3D_Begin(RenderSettings_GetDefaultShader());
@@ -820,6 +865,14 @@ void GameScene::Object_Draw() {
 		ID3D11ShaderResourceView* srvs[Shadow::MAX_CASCADES] = {};
 		for (int i = 0; i < cascadeCount; ++i) srvs[i] = Shadow::GetShadowSRV(i);
 		Shader_BindShadowMaps(srvs, cascadeCount);
+
+		// Planar reflection first: the surfaces drawn below read its picture.
+		billboardsSubmitted = DrawReflectionPass(vx, vy, vw, vh);
+		if (billboardsSubmitted) {
+			Shader3D_Begin(RenderSettings_GetDefaultShader());
+			SetDepthEnable(true);
+			Shader_SetViewMatrix(view);
+		}
 
 		// "compare" splits the viewport: forward left, deferred right, a thin gap between.
 		struct View { float x, w; bool deferred; };
@@ -868,6 +921,7 @@ void GameScene::Object_Draw() {
 				ShadowVolume::EndPass(RenderSettings_GetConst().shadowVolumeStrength);
 			}
 		}
+		PlanarReflection::EndFrame();
 		SetRenderViewport(vx, vy, vw, vh);
 	}
 
@@ -878,7 +932,8 @@ void GameScene::Object_Draw() {
 		Billboard::SetViewMatrix(cam.GetViewMatrix());
 		Billboard::SetProjectionMatrix(cam.GetProjMatrix(GetRenderViewportWidth(), GetRenderViewportHeight()));
 		SetRenderObject(RENDER_BILLBOARD);
-		BillboardComponent::SubmitSceneBillboards(SceneLoader_GetSceneNodes());
+		if (!billboardsSubmitted)
+			BillboardComponent::SubmitSceneBillboards(SceneLoader_GetSceneNodes());
 		Billboard::Draw();
 		engine::ParticleSystem::Instance().Render(
 			cam.GetViewMatrix(),

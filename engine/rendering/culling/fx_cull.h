@@ -15,6 +15,8 @@ struct FxCullStats {
 // Call once per frame before the billboard pass; the previous frame's totals
 // become "last" (billboards, particles and effects are drawn at different points).
 void FxCull_BeginFrame();
+// Off while an extra view (planar reflection) draws: the counters describe the camera pass.
+void FxCull_SetRecording(bool enabled);
 
 void FxCull_RecordBillboards(int considered, int culled);
 void FxCull_RecordParticles(int considered, int culled);

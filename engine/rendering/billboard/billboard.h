@@ -85,6 +85,7 @@ public:
 	static bool Initialize();
 	static void Finalize();
 	static void Draw();
+	static void DrawAndKeep(); // Draw for an extra view; the list stays for the next Draw
 
 	// View/Proj settings
 	static void SetViewMatrix(const XMMATRIX& view) { s_view_matrix = view; }

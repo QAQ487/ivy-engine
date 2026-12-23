@@ -46,7 +46,7 @@ public:
     std::unordered_map<std::string, std::string> animationPaths;
     std::string activeClip;
 
-    // JSON emission [r, g, b]: glow added to the lit colour (forward path only). Per instance:
+    // JSON emission [r, g, b]: glow added to the lit colour, times emissionMapPath. Per instance:
     // the shared Model3D cache must not store emission globally.
     DirectX::XMFLOAT4 emissionGlow = {0.0f, 0.0f, 0.0f, 0.0f};
 
@@ -72,6 +72,9 @@ public:
     // JSON rootMotion: "clip" (default, not written) / "inPlace" (root bone kept over its
     // first-frame X / Z, engine/rendering/model/root_motion.h; the script moves the object).
     bool rootMotionInPlace = false;
+    // Multiply the FBX vertex colours into the albedo (Model3D::SetVertexColors). Sits in the
+    // padding after the bools above: the class layout scripts were built with is unchanged.
+    bool vertexColors = false;
     // Foliage cut-out (Model3D::SetCutout). alphaCutoff 0 = opaque (default).
     float alphaCutoff = 0.0f;
     float translucency = 0.0f;
@@ -145,4 +148,20 @@ private:
 
     ID3D11ShaderResourceView* m_surfaceFxSRV = nullptr;
     std::string m_surfaceFxLoadedPath;
+
+    // Kept last: scripts read the members above through inline code, so their offsets must
+    // not move (sizeof(VisualComponent) is not part of the script DLL layout check).
+public:
+    // JSON emissionMap: texture multiplied into emissionGlow (mesh UVs). Empty = flat glow.
+    std::string emissionMapPath;
+    ID3D11ShaderResourceView* GetEmissionMapSRV();
+    // Planar reflection on up-facing parts near the scene's mirror plane
+    // (render.reflection): strength and blur, both 0..1. 0 = none.
+    float reflection = 0.0f;
+    float reflectionBlur = 0.3f;
+
+private:
+    void ReleaseEmissionMap();
+    ID3D11ShaderResourceView* m_emissionMapSRV = nullptr;
+    std::string m_emissionMapTriedPath;  // also set when loading failed: no retry every frame
 };

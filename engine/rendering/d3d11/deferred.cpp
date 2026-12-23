@@ -18,13 +18,15 @@
 #include <vector>
 
 namespace {
-	enum Target { kAlbedo, kNormal, kPosition, kTargetCount };
+	enum Target { kAlbedo, kNormal, kPosition, kEmission, kTargetCount };
+	constexpr int kPreviewCount = 3; // the preview shows albedo, normal and position
 	constexpr DXGI_FORMAT kFormats[kTargetCount] = {
 		DXGI_FORMAT_R8G8B8A8_UNORM,     // base colour, specular strength
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // signed world normal, shininess
 		DXGI_FORMAT_R32G32B32A32_FLOAT, // world position, surface flag
+		DXGI_FORMAT_R11G11B10_FLOAT,    // emission, above 1 for bloom
 	};
-	constexpr UINT kSrvSlot = 16; // t16..t18, clear of the lit shaders' slots
+	constexpr UINT kSrvSlot = 16; // t16..t19, clear of the lit shaders' slots
 	constexpr UINT kPreviewCbSlot = 10;
 	constexpr float kPositionPreviewScale = 0.1f; // 10 world units = full colour
 
@@ -193,8 +195,10 @@ namespace Deferred {
 		// Empty texels show the background colour in the preview; alpha 0 = no surface.
 		const DirectX::XMFLOAT4& cc = RenderSettings_GetConst().clearColor;
 		const float clear[4] = { cc.x, cc.y, cc.z, 0.0f };
-		for (ID3D11RenderTargetView* rtv : g_rtv)
-			g_ctx->ClearRenderTargetView(rtv, clear);
+		for (int i = 0; i < kPreviewCount; ++i)
+			g_ctx->ClearRenderTargetView(g_rtv[i], clear);
+		const float black[4] = {};
+		g_ctx->ClearRenderTargetView(g_rtv[kEmission], black);
 
 		g_geometryActive = true;
 		return true;
@@ -235,7 +239,7 @@ namespace Deferred {
 		const float w = viewWidth / 3.0f;
 		const float h = viewHeight / 3.0f;
 		g_ctx->PSSetConstantBuffers(kPreviewCbSlot, 1, &g_cbPreview);
-		for (int i = 0; i < kTargetCount; ++i) {
+		for (int i = 0; i < kPreviewCount; ++i) {
 			const bool position = (i == kPosition);
 			const PreviewCB cb {
 				{ viewX, viewY }, { viewWidth, viewHeight }, { viewWidth / w, viewHeight / h },

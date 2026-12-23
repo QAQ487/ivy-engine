@@ -997,6 +997,8 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void EnsureAnimInstance();`
 - `void EnsureAnimationsLoaded();`
 - `void ReleaseSurfaceFxTexture();`
+- `ID3D11ShaderResourceView* GetEmissionMapSRV();`
+- `void ReleaseEmissionMap();`
 
 ### `engine/ecs/visual_system.h`
 - `void VisualSystem_UploadSkinning();`
@@ -1664,7 +1666,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void PhysicsSystem_PrepareContactFlashes();`
 - `void PhysicsSystem_ClearDebugDrawQueue();`
 - `void PhysicsSystem_FlushDebugDraw();`
-- `bool PhysicsSystem_Raycast(const DirectX::XMFLOAT3& origin, const DirectX::XMFLOAT3& dir, float maxDistance, RayHit& outHit, bool skipTriggers = false);`
+- `bool PhysicsSystem_Raycast(const DirectX::XMFLOAT3& origin, const DirectX::XMFLOAT3& dir, float maxDistance, RayHit& outHit, bool skipTriggers = false, bool (*accept)(GameObject*) = nullptr);`
 
 ### `engine/physics/core/rigidbody.h`
 **Types:** Rigidbody
@@ -1698,6 +1700,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `static bool Initialize();`
 - `static void Finalize();`
 - `static void Draw();`
+- `static void DrawAndKeep();`
 - `static void Add(const XMFLOAT3& position, const XMFLOAT2& size, const XMFLOAT4& color, ID3D11ShaderResourceView* ptr_texture, float rotation = 0.0f, bool groundAligned = false);`
 - `static void Add(const XMFLOAT3& position, const XMFLOAT2& size, const XMFLOAT4& color, ID3D11ShaderResourceView* ptr_texture, float rotation, bool groundAligned, const XMFLOAT2& uvOffset, const XMFLOAT2& uvScale);`
 - `static void Add(const BillboardData& data);`
@@ -1731,6 +1734,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 ### `engine/rendering/culling/fx_cull.h`
 **Types:** FxCullStats
 - `void FxCull_BeginFrame();`
+- `void FxCull_SetRecording(bool enabled);`
 - `void FxCull_RecordBillboards(int considered, int culled);`
 - `void FxCull_RecordParticles(int considered, int culled);`
 - `void FxCull_RecordEffects(int considered, int culled);`
@@ -2005,6 +2009,17 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `const Prep& CurrentPrep();`
 - `bool CookProjectPanoramas(const std::filesystem::path& projectRoot, const std::filesystem::path& resourcesRoot, std::string* error);`
 
+### `engine/rendering/environment/planar_reflection.h`
+**Types:** Camera, PassView
+- `bool Initialize(ID3D11Device* device, ID3D11DeviceContext* context);`
+- `void Finalize();`
+- `bool BeginPass(const Camera& camera, float x, float y, float width, float height, PassView& out);`
+- `void EndPass();`
+- `bool IsPassActive();`
+- `void EndFrame();`
+- `bool BindSurface(float strength, float blur);`
+- `void UnbindSurface();`
+
 ### `engine/rendering/environment/skybox.h`
 - `bool Skybox_Initialize();`
 - `void Skybox_Finalize();`
@@ -2039,6 +2054,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void SetAmbientColor(const DirectX::XMFLOAT3& col);`
 - `Params GetParams();`
 - `DirectX::XMFLOAT3 GetDirection();`
+- `void SetEyeOverride(const DirectX::XMFLOAT3* eye);`
 - `void UpdatePerObject(const DirectX::XMMATRIX& world);`
 - `void Bind();`
 
@@ -2123,6 +2139,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `bool TryGetClipRootDelta(const std::string& animName, DirectX::XMFLOAT3& out);`
 - `static std::unique_ptr<Model3D> CreateAnimInstanceFrom(const Model3D& shared);`
 - `bool LoadFBXInternal(const wchar_t* fbxPath, bool reportErrors);`
+- `ID3D11Buffer* TintedVertexBuffer();`
 - `bool EnsureShadowVolume(const char* debugName);`
 - `bool ShadowVolumeNeedsCpuRefresh() const;`
 - `void ReleaseShadowVolumeInstanceData();`
@@ -2308,6 +2325,11 @@ Vendor header `WICTextureLoader11.h` is omitted.
 
 ### `engine/scene/prepared_scene.h`
 **Types:** PreparedScene
+
+### `engine/scene/reflection_settings.h`
+**Types:** Settings
+- `inline float ClampScale(float v) { return (std::min)((std::max)(v, 0.1f), 1.0f);`
+- `inline Settings Parse(const nlohmann::json& j, Settings base = {}) { if (!j.is_object()) throw std::runtime_error("settings.render.reflection must be an object");`
 
 ### `engine/scene/render_settings.h`
 **Types:** ShadowQualityPreset, RenderSettingsData
@@ -3141,6 +3163,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void ThirdPersonCamera_SetDistance(float distance);`
 - `void ThirdPersonCamera_SetHeight(float height);`
 - `void ThirdPersonCamera_SetLookAtHeight(float height);`
+- `void ThirdPersonCamera_SetCollision(bool enabled, float radius = 0.3f);`
 - `void ThirdPersonCamera_SetMouseSensitivity(float sensitivity);`
 - `void ThirdPersonCamera_SetControllerSensitivity(float sensitivity);`
 - `void ThirdPersonCamera_SetPitchLimits(float minPitch, float maxPitch);`
@@ -3157,6 +3180,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 
 ### `src/app/camera/third_person_move_math.h`
 **Types:** Vec2
+- `inline float AvoidFraction(float fraction, float clearFraction, float dt) { const float clear = clearFraction < 0.0f ? 0.0f : (clearFraction > 1.0f ? 1.0f : clearFraction);`
 
 ### `src/app/rendering/anim_cull_view.h`
 - `bool AnimCullView_IsActive();`
@@ -3215,6 +3239,7 @@ Vendor header `WICTextureLoader11.h` is omitted.
 - `void Update(double elapsed_time) override;`
 - `void Draw() override;`
 - `void SetRenderObject(RENDER_OBJECT_TYPE type);`
+- `bool DrawReflectionPass(float vx, float vy, float vw, float vh);`
 - `void Object_Draw();`
 
 ### `src/app/scene/game_scene_script_hooks.h`

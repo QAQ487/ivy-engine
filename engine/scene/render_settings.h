@@ -11,6 +11,7 @@
 #include "engine/scene/shadow_mode.h"
 #include "engine/scene/shading_path.h"
 #include "engine/scene/light_shaft_settings.h"
+#include "engine/scene/reflection_settings.h"
 #include "engine/rendering/d3d11/post_process.h"
 
 enum class ShadowQuality {
@@ -106,6 +107,9 @@ struct RenderSettingsData {
     // Screen-space light shafts from the shadow-casting sun (JSON "lightShafts",
     // engine/rendering/d3d11/post_process.cpp). intensity 0 = off.
     light_shaft_settings::Settings lightShafts;
+
+    // Planar reflection plane (JSON "reflection", engine/rendering/environment/planar_reflection.h).
+    reflection_settings::Settings reflection;
 };
 
 void RenderSettings_ResetToDefaults();

@@ -158,6 +158,12 @@ void Billboard::Finalize() {
 	s_ptr_context = nullptr;
 }
 
+void Billboard::DrawAndKeep() {
+	const auto kept = s_draw_list;
+	Draw();
+	s_draw_list = kept;
+}
+
 void Billboard::Draw() {
 	if (s_draw_list.empty()) return;
 

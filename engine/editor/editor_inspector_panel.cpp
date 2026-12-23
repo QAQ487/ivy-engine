@@ -361,6 +361,8 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
               vc->shadowVolume && !volumeMode ? "Needs Shadow Mode: Volume" : nullptr },
             { ICON_FA_ANCHOR, "In Place", &vc->rootMotionInPlace,
               vc->rootMotionInPlace && !vc->playAnimation ? "Needs Animate" : nullptr },
+            { ICON_FA_PALETTE, "Vertex Colors", &vc->vertexColors,
+              vc->vertexColors && vc->playAnimation ? "Not on skinned meshes" : nullptr },
         };
         Mark(insp::ToggleRow(toggles, IM_ARRAYSIZE(toggles)), dirty);
 
@@ -381,6 +383,28 @@ void DrawVisual(GameObject* n, VisualComponent* vc, bool& dirty) {
                     *c = std::min(std::max(*c, 0.0f), visual_emission::kMaxChannel);
                 dirty = true;
             }
+        }
+        {
+            std::string map = vc->emissionMapPath;
+            if (insp::AssetField(ICON_FA_IMAGE, "Glow Map", "Texture multiplied by Glow: black parts do not shine",
+                    map, kTextureExts, IM_ARRAYSIZE(kTextureExts))) {
+                DirectX::XMFLOAT4& glow = vc->emissionGlow;
+                if (vc->emissionMapPath.empty() && !map.empty() && glow.x + glow.y + glow.z <= 0.0f)
+                    glow = { 1.0f, 1.0f, 1.0f, 0.0f };
+                vc->emissionMapPath = map;
+                dirty = true;
+            }
+        }
+        {
+            const bool sceneOff = !RenderSettings_GetConst().reflection.enabled;
+            insp::PropRow row(ICON_FA_DROPLET, "Reflect", sceneOff
+                ? "Mirror image on up-facing parts. Off: tick Planar Reflection in Rendering"
+                : "Mirror image on up-facing parts near the reflection height");
+            dirty |= ImGui::SliderFloat("##v", &vc->reflection, 0.0f, 1.0f, "%.2f");
+        }
+        if (vc->reflection > 0.0f) {
+            insp::PropRow row(ICON_FA_WATER, "Blur", "Reflection blur (0 = mirror, 1 = rough)");
+            dirty |= ImGui::SliderFloat("##v", &vc->reflectionBlur, 0.0f, 1.0f, "%.2f");
         }
 
         // Shader

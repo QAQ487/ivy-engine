@@ -14,6 +14,7 @@
 #include "engine/ecs/game_object.h"
 #include "engine/ecs/transform.h"
 #include "engine/core/easing.h"
+#include "engine/physics/core/physics_system.h"
 #include <cmath>
 #include <cstdio>
 #include <memory>
@@ -71,6 +72,9 @@ bool s_hasMagnetTarget = false;
 
 float s_currentDistance = kBaseDistance;
 float s_currentFov = kBaseFov;
+bool  s_collision = false;
+float s_collisionRadius = 0.3f;
+float s_avoidFraction = 1.0f;
 float s_pushBurstT = 1.0f;
 bool  s_hasSmoothedEye = false;
 XMFLOAT3 s_smoothedEye = { 0.0f, 0.0f, 0.0f };
@@ -256,6 +260,45 @@ float FollowSharpnessForMode(ThirdPersonMagnetMode mode) {
 	}
 }
 
+// Colliders the camera stops at: not the target, not bodies that move by themselves.
+bool BlocksCamera(GameObject* object) {
+	if (&object->m_position == s_targetPos)
+		return false;
+	// const: the non-const GetRigidbody() would add a dynamic body to a plain wall.
+	return static_cast<const GameObject*>(object)->GetRigidbody().IsKinematic();
+}
+
+// Free part (0..1) of the way from the look-at point to the eye. Five parallel rays (centre
+// and four at the radius) so the view corners do not cut into a wall seen at a low angle.
+float ClearEyeFraction(const XMFLOAT3& lookAt, const XMFLOAT3& eye) {
+	const XMVECTOR from = XMLoadFloat3(&lookAt);
+	const XMVECTOR way = XMVectorSubtract(XMLoadFloat3(&eye), from);
+	const float length = XMVectorGetX(XMVector3Length(way));
+	if (length < 1e-3f)
+		return 1.0f;
+	const XMVECTOR dir = XMVectorScale(way, 1.0f / length);
+	XMVECTOR right = XMVector3Cross(XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f), dir);
+	if (XMVectorGetX(XMVector3LengthSq(right)) < 1e-6f)
+		right = XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f);
+	right = XMVector3Normalize(right);
+	const XMVECTOR up = XMVector3Cross(dir, right);
+
+	XMFLOAT3 d;
+	XMStoreFloat3(&d, dir);
+	float reach = length;
+	const float r = s_collisionRadius;
+	const float offsets[5][2] = { { 0, 0 }, { r, 0 }, { -r, 0 }, { 0, r }, { 0, -r } };
+	for (const auto& o : offsets) {
+		XMFLOAT3 origin;
+		XMStoreFloat3(&origin, XMVectorAdd(from,
+			XMVectorAdd(XMVectorScale(right, o[0]), XMVectorScale(up, o[1]))));
+		RayHit hit;
+		if (PhysicsSystem_Raycast(origin, d, length + r, hit, true, &BlocksCamera))
+			reach = fminf(reach, fmaxf(hit.distance - r, 0.0f));
+	}
+	return reach / length;
+}
+
 void OnMagnetModeChanged(ThirdPersonMagnetMode prev, ThirdPersonMagnetMode next) {
 	if (next == ThirdPersonMagnetMode::Push && prev != ThirdPersonMagnetMode::Push)
 		s_pushBurstT = 0.0f;
@@ -297,6 +340,8 @@ void ThirdPersonCamera_Initialize() {
 	s_distance = kBaseDistance;
 	s_height = kBaseHeight;
 	s_lookAtHeight = kLookAtHeight;
+	s_collision = false;
+	s_avoidFraction = 1.0f;
 	s_trauma = 0.0f;
 	s_traumaShakeTime = 0.0f;
 	s_speedFactor01 = 0.0f;
@@ -462,6 +507,12 @@ void ThirdPersonCamera_Update(double elapsed_time) {
 
 	CameraPose pose;
 	pose.eye = s_smoothedEye;
+	// Applied to the pose only, so the smoothed follow position is not disturbed.
+	if (s_collision) {
+		s_avoidFraction = tp_move::AvoidFraction(s_avoidFraction, ClearEyeFraction(lookAt, pose.eye), dt);
+		XMStoreFloat3(&pose.eye, XMVectorLerp(
+			XMLoadFloat3(&lookAt), XMLoadFloat3(&s_smoothedEye), s_avoidFraction));
+	}
 	pose.lookAt = lookAt;
 	pose.up = { 0.0f, 1.0f, 0.0f };
 	pose.fov = s_currentFov;
@@ -513,6 +564,13 @@ void ThirdPersonCamera_SetTarget(XMFLOAT3* positionPtr, float* yawPtr) {
 
 void ThirdPersonCamera_SetDistance(float distance) {
 	s_distance = tp_move::FollowDistance(distance, s_distance);
+}
+
+void ThirdPersonCamera_SetCollision(bool enabled, float radius) {
+	s_collision = enabled;
+	s_collisionRadius = std::isfinite(radius) ? Clampf(radius, 0.05f, 2.0f) : 0.3f;
+	if (!enabled)
+		s_avoidFraction = 1.0f;
 }
 
 void ThirdPersonCamera_SetHeight(float height) {

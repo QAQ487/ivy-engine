@@ -30,7 +30,7 @@ void main(
         }
     }
 
-    float3 color = ambient + sumLighting + Emission.rgb;
+    float3 color = ambient + sumLighting + EvalEmission(inTexCoord);
     color = ApplyHeightFog(color, inPosOS);
     outDiffuse = float4(color, base.alpha);
 }

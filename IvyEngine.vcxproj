@@ -274,6 +274,9 @@ exit /b 0</Command>
     <ClInclude Include="engine\rendering\d3d11\shader.h" />
     <ClInclude Include="engine\rendering\d3d11\post_process.h" />
     <ClInclude Include="engine\rendering\d3d11\deferred.h" />
+    <ClInclude Include="engine\scene\reflection_settings.h" />
+    <ClInclude Include="engine\rendering\environment\planar_reflection.h" />
+    <ClInclude Include="engine\rendering\environment\planar_reflection_math.h" />
     <ClInclude Include="engine\rendering\effect\effect_object.h" />
     <ClInclude Include="engine\rendering\effect\effect_system.h" />
     <ClInclude Include="engine\core\engine_gui.h" />
@@ -558,6 +561,7 @@ exit /b 0</Command>
     <ClCompile Include="engine\rendering\d3d11\shader.cpp" />
     <ClCompile Include="engine\rendering\d3d11\post_process.cpp" />
     <ClCompile Include="engine\rendering\d3d11\deferred.cpp" />
+    <ClCompile Include="engine\rendering\environment\planar_reflection.cpp" />
     <ClCompile Include="engine\rendering\effect\effect_object.cpp" />
     <ClCompile Include="engine\rendering\effect\effect_system.cpp" />
     <ClCompile Include="engine\core\content_path.cpp" />
