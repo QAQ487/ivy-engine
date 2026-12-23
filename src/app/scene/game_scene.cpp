@@ -604,6 +604,13 @@ static void ClearLetterboxBars(float vx, float vy, float vw, float vh) {
 }
 #endif // GAME_RUNTIME
 
+// render.shadingPath = "compare" splits the picture in Play only, so editor picking and
+// gizmos keep matching the full viewport.
+static bool IsCompareView() {
+	return RenderSettings_GetConst().shadingPath == ShadingPath::Compare
+		&& EngineGUI_PreferPlayVisuals();
+}
+
 void GameScene::Draw() {
 	float vx, vy, vw, vh;
 	EngineGUI_GetGameViewportRect(vx, vy, vw, vh);
@@ -668,7 +675,7 @@ void GameScene::Draw() {
 
 	// Effekseer into PostRT (same game viewport as the 3D scene).
 	SetRenderViewport(vx, vy, vw, vh);
-	if (!preloadActive && !SceneLoader_Is2D())
+	if (!preloadActive && !SceneLoader_Is2D() && !IsCompareView())
 		EffectSystem::Draw3D();
 
 	// Debug view's top-down camera: after every depth-tested draw (it clears depth).
@@ -785,20 +792,19 @@ void GameScene::Object_Draw() {
 	}
 	ShadowCascadeCull_EndFrame();
 
+	const ShadingPath shadingPath = RenderSettings_GetConst().shadingPath;
+	const bool compare = IsCompareView();
+
 	// Camera pass into offscreen PostRT (shadows use their own DSVs).
 	Renderer_BindPostTarget();
 
 	// Camera pass
 	{
-		SetRenderViewport(vx, vy, vw, vh);
-
 		Shader3D_Begin(RenderSettings_GetDefaultShader());
 		SetDepthEnable(true);
 
 		const auto& cam = GetCamera();
 		const DirectX::XMMATRIX view = cam.GetViewMatrix();
-		const DirectX::XMMATRIX proj = cam.GetProjMatrix(vw, vh);
-		Shader_SetProjectionMatrix(proj);
 		Shader_SetViewMatrix(view);
 
 		std::vector<DirectX::XMMATRIX> vps;
@@ -816,42 +822,58 @@ void GameScene::Object_Draw() {
 		for (int i = 0; i < cascadeCount; ++i) srvs[i] = Shadow::GetShadowSRV(i);
 		Shader_BindShadowMaps(srvs, cascadeCount);
 
-		Skybox_Draw(view, proj);
+		// "compare" splits the viewport: forward left, deferred right, a thin gap between.
+		struct View { float x, w; bool deferred; };
+		const float half = std::floor(vw * 0.5f);
+		const View views[2] = {
+			{ vx, compare ? half - 2.0f : vw, !compare && shadingPath != ShadingPath::Forward },
+			{ vx + half + 2.0f, vw - half - 2.0f, true },
+		};
+		const int viewCount = compare ? 2 : 1;
+		for (int viewIndex = 0; viewIndex < viewCount; ++viewIndex) {
+			const View& v = views[viewIndex];
+			SetRenderViewport(v.x, vy, v.w, vh);
+			const DirectX::XMMATRIX proj = cam.GetProjMatrix(v.w, vh);
+			Shader_SetProjectionMatrix(proj);
 
-		// Cull against this viewport's camera (editor debug cam or play cam).
-		// Shadow passes above use per-cascade light-ortho cull (open near).
-		FrustumCull_BeginMainPass(view * proj);
-		const bool deferred = RenderSettings_GetConst().shadingPath == ShadingPath::Deferred
-			&& Deferred::BeginGeometryPass();
-		SetRenderObject(RENDER_MAIN);
-		if (deferred) {
-			Deferred::EndGeometryPass();
-			Deferred::DrawLighting();
+			Skybox_Draw(view, proj);
+
+			// Cull against this viewport's camera (editor debug cam or play cam).
+			// Shadow passes above use per-cascade light-ortho cull (open near).
+			FrustumCull_BeginMainPass(view * proj);
+			const bool deferred = v.deferred && Deferred::BeginGeometryPass();
+			SetRenderObject(RENDER_MAIN);
+			if (deferred) {
+				Deferred::EndGeometryPass();
+				Deferred::DrawLighting();
 #ifndef GAME_RUNTIME
-			if (!EngineGUI_PreferPlayVisuals())
-				Grid_Draw();
+				if (!EngineGUI_PreferPlayVisuals())
+					Grid_Draw();
 #endif
-		}
-		FrustumCull_EndMainPass();
-		Lod_EndFrame();
+			}
+			FrustumCull_EndMainPass();
+			if (&v == &views[viewCount - 1])
+				Lod_EndFrame();
 
-		// Stencil shadow volumes over the opaque scene (before billboards / particles).
-		if (shadowMode == ShadowMode::Volume && Shadow::IsCasterActive()
-			&& ShadowVolume::BeginPass(Shadow::GetLightDirection(0),
-				shadow_volume_policy::ExtrusionLength(GetCamera().farClip))) {
+			// Stencil shadow volumes over the opaque scene (before billboards / particles).
+			if (shadowMode == ShadowMode::Volume && Shadow::IsCasterActive()
+				&& ShadowVolume::BeginPass(Shadow::GetLightDirection(0),
+					shadow_volume_policy::ExtrusionLength(GetCamera().farClip))) {
 #ifdef GAME_RUNTIME
-			const bool useRealModel = true;
+				const bool useRealModel = true;
 #else
-			const bool useRealModel = EngineGUI_PreferPlayVisuals();
+				const bool useRealModel = EngineGUI_PreferPlayVisuals();
 #endif
-			for (const auto& root : SceneLoader_GetSceneNodes())
-				if (root) root->DrawVisual(useRealModel);
-			ShadowVolume::EndPass(RenderSettings_GetConst().shadowVolumeStrength);
+				for (const auto& root : SceneLoader_GetSceneNodes())
+					if (root) root->DrawVisual(useRealModel);
+				ShadowVolume::EndPass(RenderSettings_GetConst().shadowVolumeStrength);
+			}
 		}
+		SetRenderViewport(vx, vy, vw, vh);
 	}
 
-	// Billboard pass
-	{
+	// Billboard pass (not split into the two compare views)
+	if (!compare) {
 		FxCull_BeginFrame();
 		const auto& cam = GetCamera();
 		Billboard::SetViewMatrix(cam.GetViewMatrix());

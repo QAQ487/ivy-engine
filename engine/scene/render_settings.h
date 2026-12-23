@@ -41,7 +41,7 @@ struct RenderSettingsData {
     std::string iblBrdfLutPath = builtin_paths::kBrdfLut;
     DirectX::XMFLOAT4 clearColor = { 0.69f, 0.77f, 0.87f, 1.0f };
     std::string defaultShader = "standard";
-    // Forward (default) or deferred shading of opaque Visuals. See engine/scene/shading_path.h.
+    // Forward (default), deferred, or both side by side, for opaque Visuals. See engine/scene/shading_path.h.
     ShadingPath shadingPath = ShadingPath::Forward;
     // Deferred only: show albedo / normal / position down the left third of the screen.
     bool gbufferPreview = false;

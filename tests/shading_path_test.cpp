@@ -20,11 +20,12 @@ int main() {
     using namespace shading_path;
     Expect(FromId("forward") == ShadingPath::Forward, "forward id");
     Expect(FromId("deferred") == ShadingPath::Deferred, "deferred id");
+    Expect(FromId("compare") == ShadingPath::Compare, "compare id");
     Expect(FromId("") == ShadingPath::Forward, "empty id falls back to forward");
     Expect(FromId("Deferred") == ShadingPath::Forward, "ids are case-sensitive (JSON contract)");
     Expect(FromId("tiled") == ShadingPath::Forward, "unknown id falls back to forward");
 
-    for (ShadingPath p : { ShadingPath::Forward, ShadingPath::Deferred }) {
+    for (ShadingPath p : { ShadingPath::Forward, ShadingPath::Deferred, ShadingPath::Compare }) {
         Expect(FromId(Id(p)) == p, "Id round-trips through FromId");
         Expect(std::strlen(Label(p)) > 0, "every path has a label");
     }

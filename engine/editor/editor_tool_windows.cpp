@@ -325,7 +325,7 @@ void DrawRenderingSettingsBody() {
     ImGui::Separator();
     ImGui::SetNextItemWidth(-1);
     if (ImGui::BeginCombo("##ShadingPath", shading_path::Label(rs.shadingPath))) {
-        for (ShadingPath p : { ShadingPath::Forward, ShadingPath::Deferred }) {
+        for (ShadingPath p : { ShadingPath::Forward, ShadingPath::Deferred, ShadingPath::Compare }) {
             const bool selected = (p == rs.shadingPath);
             if (ImGui::Selectable(shading_path::Label(p), selected))
                 rs.shadingPath = p;
@@ -334,8 +334,11 @@ void DrawRenderingSettingsBody() {
         }
         ImGui::EndCombo();
     }
-    if (rs.shadingPath == ShadingPath::Deferred) {
-        ImGui::Checkbox("G-Buffer Preview", &rs.gbufferPreview);
+    if (rs.shadingPath != ShadingPath::Forward) {
+        if (rs.shadingPath == ShadingPath::Deferred)
+            ImGui::Checkbox("G-Buffer Preview", &rs.gbufferPreview);
+        else
+            ImGui::TextDisabled("Split view in Play only; no billboards or effects.");
         ImGui::TextDisabled("Opaque models only, standard shading.");
         ImGui::TextDisabled("Terrain and cloth are not drawn.");
         if (!Deferred::IsReady())
