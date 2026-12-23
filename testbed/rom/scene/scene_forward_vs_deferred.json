@@ -45,8 +45,8 @@
           "posX": -7.0,
           "posY": 6.0,
           "posZ": -7.0,
-          "rotX": 26.0,
-          "rotY": 45.0,
+          "rotX": 34.6,
+          "rotY": 39.46,
           "rotZ": 0.0,
           "scaleX": 1,
           "scaleY": 1,
@@ -72,8 +72,8 @@
           "posX": 0,
           "posY": 12,
           "posZ": 0,
-          "rotX": 31.0,
-          "rotY": 225.0,
+          "rotX": 139.4,
+          "rotY": -37.21,
           "rotZ": 0.0,
           "scaleX": 1,
           "scaleY": 1,
@@ -87,7 +87,7 @@
             0.96,
             0.9
           ],
-          "intensity": 0.6,
+          "intensity": 0.5,
           "specColor": [
             0.5,
             0.48,
@@ -102,8 +102,47 @@
             "moveX": 0.0,
             "moveY": 0.0,
             "moveZ": 0.0,
-            "yawDegrees": 30.0
+            "yawDegrees": 18.0
           }
+        }
+      }
+    },
+    {
+      "name": "Fill Point Light",
+      "tag": 0,
+      "children": [],
+      "components": {
+        "SceneTransform": {
+          "posX": -4.0,
+          "posY": 3.5,
+          "posZ": -1.5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "scaleX": 1.0,
+          "scaleY": 1.0,
+          "scaleZ": 1.0
+        },
+        "PointLight": {
+          "enabled": true,
+          "color": [
+            1.0,
+            0.93,
+            0.82
+          ],
+          "intensity": 0.6,
+          "specColor": [
+            0.2,
+            0.19,
+            0.17
+          ],
+          "specPower": 32.0,
+          "range": 20.0,
+          "attenuation": [
+            1.0,
+            0.05,
+            0.05
+          ]
         }
       }
     },
